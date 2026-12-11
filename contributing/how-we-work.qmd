@@ -57,7 +57,7 @@ Each change then gets a **short-lived feature branch** off `develop`, which is m
 | `odelia`, `regnans`, `phylloptim`, `overstorey`, `plantpress` | `master` |
 | `fieldtrial`, `logpile`, `phytofile`, `plant-parameter-calibration`, `floracle`, `plant-meta` | `main` |
 
-: Verified 2026-11-16 with `gh api repos/traitecoevo/<repo> --jq .default_branch`.
+: Verified 2026-12-12 with `gh api repos/traitecoevo/<repo> --jq .default_branch`.
 
 Nothing is committed straight to a default branch. Every change is a branch and a pull request, and the PR body carries `Closes #NNN` so the issue closes itself on merge and the commit points back at the reasoning.
 
