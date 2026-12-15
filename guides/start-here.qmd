@@ -1,0 +1,41 @@
+---
+title: "Start here"
+---
+::: {.eyebrow}
+guide · a first path
+:::
+
+This page is a route through the guides for someone who has not used `plant`
+before. Each step ends with something you can run, and the steps build on one
+another, so take them in order.
+
+1. **See what is in the family.** Read [The plant family](../family.qmd), which
+   says what `plant` and the five packages around it are for. You will need
+   only `plant` and `fieldtrial` for the steps below.
+2. **Install it.** Use the block on the family page, or the shorter
+   [install guide](install.qmd) if you only want `plant` and `fieldtrial`.
+   Either ends with a check that the package loads.
+3. **Meet one plant.** [Your first individual](first-individual.qmd) grows a
+   single plant and reads its state, rates and trajectory.
+4. **Let plants compete.** [Patch dynamics](patch-dynamics.qmd) grows a patch
+   and shows the light environment its plants make for one another.
+5. **Change the plants.** [Strategies & traits](strategies.qmd) shows how to
+   change a parameter or give a plant measured traits.
+6. **Pick a model.** [Which model should I use?](which-model.qmd) says when
+   to use FF16, K93 or TF24, and which variants are experimental.
+7. **See a whole analysis.** [Example analysis](example-analysis.qmd) runs the
+   pipeline from setup to results.
+
+## Then go where your question leads
+
+- To understand the model, read the [big picture](../theory/overview.qmd),
+  then the [theory](../theory/index.qmd) in the order its contents pane gives.
+- To drive a stand with rainfall or changing recruitment, see
+  [Extrinsic drivers](extrinsic-drivers.qmd).
+- To run many parameter sets at once, see
+  [Running sweeps in parallel](running-in-parallel.qmd).
+- To work with water and drought, see the [TF24 guides](index.qmd#tf24-in-depth).
+- To find which strategies coexist or evolve, the work of `regnans`, begin
+  with the theory on [adaptive dynamics](../theory/adaptive-dynamics.qmd).
+- To fit parameters to data, read [Calibration](calibration.qmd) before you
+  start.

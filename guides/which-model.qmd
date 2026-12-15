@@ -1,0 +1,75 @@
+---
+title: "Which model should I use?"
+---
+::: {.eyebrow}
+guide
+:::
+
+`plant` runs one of several models, and the choice changes the biology while
+leaving the rest of your code alone. Three are supported, which means the
+family stands behind their numbers and a numerical defect in them is fixed when
+it is found. Three more are experimental: they run and are tested, but their
+interface may change and their results should be checked before you rely on
+them. The lists are the family's, and are decided in
+[plant-meta](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md).
+
+| Model | Tier | Choose it when |
+|---|---|---|
+| [FF16](../theory/models/ff16.qmd) | Supported | You want the published trait-based model, with growth from photosynthesis and light competition, and water left out |
+| [K93](../theory/models/k93.qmd) | Supported | You want the smallest complete model, in which growth and mortality depend on stem diameter and the basal area above |
+| [TF24](../theory/models/tf24.qmd) | Supported | Water supply and atmospheric dryness matter to the question |
+| [TF24f](../theory/models/tf24.qmd) | Experimental | You want TF24 with a hydraulic operating point that adjusts gradually, not instantly |
+| [TF24t](../theory/models/tf24t-thermal-damage.qmd) | Experimental | You want TF24 with a leaf energy balance and lasting heat damage |
+| TF24w | Experimental | You want TF24 with a private soil column under each cohort's crown |
+
+## The supported models
+
+**FF16** is where to begin. It is the model of Falster *et al.* (2016), it is
+the model every downstream package in the [family](../family.qmd) uses, and the
+guides use it for most examples. Its leaf responds to light, and it has no
+below-ground state, so water is not part of the model. Pick it
+when light competition is the process you are studying, or when you want to
+learn the machinery before adding physiology.
+
+**K93** is Kohyama's 1993 model. It has no leaf physiology: growth, fecundity
+and mortality are functions of a tree's stem diameter and of the basal area of
+larger trees. It has no height or crown, which is why `plantpress` draws its
+stands as a map of stems seen from above. Pick it for a compact contrast with
+FF16, or when you want a model small enough to reason about by hand.
+
+**TF24** builds on FF16 by adding explicit plant hydraulics. The leaf chooses
+its stomatal opening to maximise carbon gain after the hydraulic cost of
+transpiration, and a multi-layer soil carries the water balance that the roots
+draw on. Pick it when drought, rainfall pulses or atmospheric dryness are part
+of the question. Because it is also where parameter sets for named species and
+sites live (every set in `fieldtrial` is a TF24 set), it is the model to use
+for a particular species at a particular place. The
+[TF24 guides](index.qmd#tf24-in-depth) go through its parts.
+
+## The experimental models
+
+All three are variants of TF24 and share its physiology, so a run of any of
+them is experimental as a whole. None has a parameter set in `fieldtrial`.
+
+- **TF24f** carries the hydraulic operating point as a state, so a plant's
+  optimum is tracked gradually when the environment changes instead of being
+  solved afresh at each step. The guide on
+  [hydraulics and acclimation](tf24-hydraulics-and-acclimation.qmd) compares it
+  with TF24.
+- **TF24t** adds a leaf energy balance and lasting heat damage, repair and
+  acclimation. The guide on
+  [thermal damage](tf24t-thermal-damage.qmd) follows it from one leaf to a
+  stand.
+- **TF24w** gives each cohort its own soil column under its crown, which
+  mixes towards the patch's mean. The [soil water](../theory/soil-water.qmd)
+  page describes it. No guide runs it yet.
+
+## Ways of running a model
+
+The model is only one of the choices. The deterministic run (`run()` and
+`scenario()`) is the supported route for all three supported models. The
+stochastic runner, landscapes, the continuous patch, stand gradients,
+fixed-step Euler and PPA shading are experimental whatever the model, so a
+run that uses one of them is experimental even with FF16. The
+[plant-meta page](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md)
+has the full list.

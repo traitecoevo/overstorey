@@ -1,0 +1,161 @@
+---
+title: "The plant family"
+toc: true
+---
+::: {.eyebrow}
+orientation · six packages, one model
+:::
+
+`plant` is the model. Five other packages sit around it: two that it is built
+on, and three that use it. This page says what each is for, how they connect,
+and how to install the set so that you end with one known `plant` in your
+library. If you only want to run the model, you need `plant` and `fieldtrial`;
+the rest are there when a question calls for them.
+
+If you are new, go to [Start here](guides/start-here.qmd). To choose between
+FF16, K93 and TF24, read [Which model should I use?](guides/which-model.qmd).
+
+## How the packages connect
+
+An arrow means "builds on". The C++ headers of the two packages at the bottom
+are compiled into `plant`; the three packages beside it call `plant` from R.
+
+```{mermaid}
+%%| fig-align: center
+flowchart TB
+    odelia["odelia<br/>ODE solver"]
+    phylloptim["phylloptim<br/>leaf gas exchange"]
+    plant["plant<br/>the forest model"]
+    fieldtrial["fieldtrial<br/>parameter sets and drivers"]
+    regnans["regnans<br/>community assembly"]
+    plantpress["plantpress<br/>figures and 3D stands"]
+    phylloptim --> odelia
+    plant --> odelia
+    plant --> phylloptim
+    fieldtrial --> plant
+    regnans --> plant
+    regnans --> odelia
+    plantpress --> plant
+```
+
+## What each package is for
+
+### plant {#plant}
+
+The size- and trait-structured forest model. It solves the demography of a
+population of plants competing for light, by the method of characteristics or
+as a stochastic finite stand, and it holds the models (FF16, K93, TF24 and its
+variants) and the verbs you use to run them: `run()`, `scenario()`, `tidy()`.
+Everything else on this page either feeds `plant` or reads what it returns.
+[Source](https://github.com/traitecoevo/plant) ·
+[reference](https://traitecoevo.github.io/plant/reference/)
+
+### odelia {#odelia}
+
+An ODE solver written as C++ header files, with an R interface. It offers
+adaptive explicit and stiff steppers, and it can record and differentiate a
+run exactly. `plant` uses it to step the size distribution through time, and
+`regnans` uses its stiff stepper to follow the canonical equation. You rarely
+call it yourself unless you are writing a model of your own.
+[Source](https://github.com/traitecoevo/odelia)
+
+### phylloptim {#phylloptim}
+
+Leaf gas exchange in which stomatal behaviour emerges from plant hydraulics,
+rather than from an empirical conductance function. It is the leaf inside the
+TF24 models. It is also usable on its own, from R, C++ or Python.
+[Source](https://github.com/traitecoevo/phylloptim)
+
+### fieldtrial {#fieldtrial}
+
+The parameters that go with a model: named parameter sets for species and
+sites, the trait trade-offs that derive a strategy's parameters from its
+traits, and adapters that turn climate data into the driver series `plant`
+reads. `plant` applies no trade-offs unless they are attached, which is why
+the guides call `fieldtrial::tradeoffs()`.
+[Source](https://github.com/traitecoevo/fieldtrial)
+
+### regnans {#regnans}
+
+Community assembly on top of `plant`: resident equilibria, invasion fitness,
+selection gradients, singular strategies, and the adaptive dynamics that
+follow. Reach for it when the question is which strategies coexist or evolve,
+and not how one stand grows.
+[Source](https://github.com/traitecoevo/regnans)
+
+### plantpress {#plantpress}
+
+Figures of a run. It draws the stand `plant` simulated as individual trees in
+an interactive page in the browser, and it draws 2D figures of the run and
+assembles them into a report.
+[Source](https://github.com/traitecoevo/plantpress)
+
+## Installing the set {#install}
+
+Each of these packages names a `plant` of its own in its `DESCRIPTION`, so
+installing them one after another from their READMEs replaces the `plant` you
+installed before, and nothing tells you. The block below installs the
+packages in an order that avoids this, at the commits this site's guides were
+rendered against, and ends with a check that says which `plant` is loaded.
+
+```r
+# The family at the commits the guides were rendered against.
+install.packages("remotes")
+
+# 1. plant, with the two packages compiled into it.
+remotes::install_github(
+  c("traitecoevo/odelia@v0.12.4",
+    "traitecoevo/phylloptim@1272b903742a0bce71bf76a32361806a30bf2e2c",
+    "traitecoevo/plant@cbc3be0c47ee5846ef8de9bd92a0a63d51515987"),
+  upgrade = "never")
+
+# 2. The packages that use plant. With upgrade = "never" they leave the plant
+#    above alone and add only what they need besides it.
+remotes::install_github(
+  c("traitecoevo/fieldtrial@4eba1976f336d440ee142a4b726b2033f2500ebc",
+    "traitecoevo/regnans@e1d30718703efb942ef42cc223d94a2b10f30007",
+    "traitecoevo/plantpress@474600e81d6a0071935c5db6269c3123e8a083e2"),
+  upgrade = "never")
+
+# 3. The packages the guides call besides the family.
+install.packages(c("deSolve", "dplyr", "tidyr", "ggplot2", "patchwork"))
+```
+
+Then check what you have. This prints each package's version and the commit it
+was installed from, and stops if the `plant` in your library is not the one
+above.
+
+```r
+family <- c("plant", "odelia", "phylloptim", "fieldtrial", "regnans",
+            "plantpress")
+for (pkg in family) {
+  d <- packageDescription(pkg)
+  cat(sprintf("%-11s %-10s %s\n", pkg, d$Version, substr(d$RemoteSha, 1, 8)))
+}
+library(plant)
+cat("plant loaded from", find.package("plant"), "\n")
+stopifnot(startsWith(packageDescription("plant")$RemoteSha, "cbc3be0c"))
+```
+
+A first install compiles `plant`, `odelia` and `phylloptim` from source and
+needs R 4.5.0 or newer and a C++20 compiler, as on the
+[install page](guides/install.qmd). Expect it to take several minutes, most of
+it dependencies from CRAN.
+
+::: {.callout-note}
+## Pinned to commits for now
+
+No family package has a release that includes the others yet, so the block
+pins commits. When the family is released as a set, with matching tags, this
+block will move to those tags and the check will compare against the tag.
+Until then, if you install any one of these packages by itself from its
+README, run the check again: it shows which `plant` you now have.
+:::
+
+## Names that two packages export
+
+`plant` and `regnans` both export `trait_matrix`, and `plant` and `phylloptim`
+both export `Leaf`, `model_registry` and `registry_values`. Attach one of each
+pair at a time, or write `plant::trait_matrix()` and `regnans::trait_matrix()`
+so that it is clear which one you call. The guides here use `plant` alone, so
+they do not meet the clash.

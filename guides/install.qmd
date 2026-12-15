@@ -6,7 +6,10 @@ guide
 :::
 
 `plant` is an R package with compiled C++ code. This page gives you the shortest
-route from a new R session to a working installation.
+route from a new R session to a working installation of `plant` and
+`fieldtrial`. To install the whole [plant family](../family.qmd) so that a
+known `plant` is left in your library, use
+[the block on that page](../family.qmd#install) instead.
 
 ## Before you install
 

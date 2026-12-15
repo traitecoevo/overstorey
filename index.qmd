@@ -101,5 +101,5 @@ Every page here is frozen against a pinned `renv` lockfile and a recorded packag
 :::
 
 ::: {.callout-tip}
-New here? Start with [installation](guides/install.qmd), then [your first individual](guides/first-individual.qmd). Looking for function-level docs? They live in the [reference site](https://traitecoevo.github.io/plant/reference/).
+New here? Read [Start here](guides/start-here.qmd), or go straight to [installation](guides/install.qmd) and [your first individual](guides/first-individual.qmd). `plant` is one of six packages, and [the plant family](family.qmd) says what each is for and how to install them together. Looking for function-level docs? They live in the [reference site](https://traitecoevo.github.io/plant/reference/).
 :::
