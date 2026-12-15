@@ -36,8 +36,8 @@ then shows the problem with it. **Through a single drought, thinning saves the
 plant nothing.** We have tested two different triggers for it, and neither changes
 whether a plant survives, while thinning costs it metres of height. That rules the
 trigger out and points somewhere else, which is the useful part. In a stand under
-seasonal rain it *does* raise survivorship — and costs more in seed production
-than the survival is worth.
+seasonal rain it does not raise survivorship either, and it costs seed
+production.
 
 The mechanism is off by default. Everything here runs with it switched on.
 
@@ -451,7 +451,7 @@ wet soil, `r sprintf("%.2fx", ctl_peak[["0.2"]])` in moist and
 `r sprintf("%.2fx", ctl_peak[["0.15"]])` as it dries. **A drier plant wants more
 stem per leaf**, which is the hydraulic acclimation a single fixed $\theta$ cannot
 express, and it is why the pipe model is wrong in a way no re-tuning of $\theta$
-could fix: a 10 m plant in wet soil wants *less* stem than the pipe model gives
+could fix: a 10 m plant in wet soil wants no more stem than the pipe model gives
 it, and the same plant in drying soil wants more.
 
 One honest wart sits just off the dry end of this plot. At soil 0.12 a 10 m plant
@@ -789,14 +789,13 @@ data.frame(allometry = c("fixed", "flexible"),
   knitr::kable()
 ```
 
-The shedding plants **survive better** — by a factor of
-`r round(seasonal[[2]]$survivorship / seasonal[[1]]$survivorship)` at 25 years,
-the one place on this page where thinning buys survival — but they do it by
-thinning every dry season and rebuilding every wet one out of the growth flux, so
-they finish with `r round(100 * seasonal[[2]]$canopy_fraction)` per cent of a
-canopy and shorter, and make far fewer seeds. Why that trade comes out so badly,
-and whether the survival bought this way would count for anything in competition,
-is open.
+The shedding plants do not survive better: at 25 years their survivorship is
+`r signif(seasonal[[2]]$survivorship, 2)`, against
+`r signif(seasonal[[1]]$survivorship, 2)` for the fixed plants. They thin every
+dry season and rebuild every wet one out of the growth flux, so they finish with
+`r round(100 * seasonal[[2]]$canopy_fraction)` per cent of a canopy and shorter,
+and the stand makes fewer seeds. Why thinning buys no survival here, as it buys
+none through a drought, is open.
 
 ::: {.callout-note}
 ## Earlier versions of this table said something else, twice
@@ -886,8 +885,9 @@ cliff |>
   knitr::kable()
 ```
 
-Everything happens between 0.15 and 0.14. Nearly eight orders of magnitude of
-survivorship are crossed in one hundredth of volumetric soil water.
+For the 10 m plant everything happens between 0.15 and 0.14: more than eight
+orders of magnitude of survivorship are crossed in one hundredth of volumetric
+soil water. The 20 m plant collapses a little earlier, between 0.17 and 0.15.
 
 **And the two thresholds are in the wrong order in time.** This is the decisive
 measurement. Sweeping intensity at three sizes, and reading the lowest canopy the
@@ -904,10 +904,11 @@ ordering |>
   knitr::kable()
 ```
 
-At soil 0.150 no plant thins: its leaves are still profitable, so it has no
-reason to — quite right — and yet the 24 m plant dies there anyway. At 0.145 the
-10 m and 20 m plants die too, with canopies that have barely moved, and only the
-24 m plant thins, slightly. At 0.140 every plant thins, and every plant dies.
+At soil 0.150 no plant thins appreciably: its leaves are still profitable, so it
+has no reason to — quite right — and yet the 20 m and 24 m plants die there
+anyway. At 0.145 the 10 m plant dies too, with a canopy that has barely moved,
+while the two taller plants thin to about half and a third of a full canopy and
+die regardless. At 0.140 every plant thins, and every plant dies.
 Following the 10 m plant through that drought shows the order:
 
 ```{r ordering-course}
@@ -1031,9 +1032,9 @@ data.frame(
   knitr::kable()
 ```
 
-The open questions are the sections above: through a drought thinning does not buy
-survival, under seasonal rain the survival it does buy costs more seed than it is
-worth, and nothing bounds the departures for a plant that never recovers.
+The open questions are the sections above: thinning buys no survival, through a
+drought or under seasonal rain, and costs seed under seasonal rain; and nothing
+bounds the departures for a plant that never recovers.
 
 ## Future refinements
 
