@@ -215,8 +215,8 @@ data_species_tot %>%
 ```
 
 
-In this run, the thin-leaved strategy initially deploys more total leaf area but
-is later overtaken by the thicker-leaved strategy.
+In this run, the thin-leaved strategy deploys far more total leaf area
+throughout, and the thicker-leaved strategy stays suppressed beneath it.
 
 The expanded totals also show how above-ground biomass is divided among leaf,
 bark, sapwood, and heartwood through time:
