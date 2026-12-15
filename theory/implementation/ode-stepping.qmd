@@ -245,6 +245,13 @@ These fields have the following effects:
   error well below the target permits expansion at the next step.
 - `ode_a_y`, `ode_a_dydt`: Weights on y and dy/dt when calculating allowable
   relative error (see `OdeControl::errlevel`).
+- `ode_tol_scale_soil`: TF24 only. Multiplies the tolerance on the soil layers,
+  3 by default, so the soil's step control is looser than the plants'. Set it
+  to 1 when soil water is the result of interest, as `control_accurate()` does.
+- `ode_soil_substep`, `ode_soil_substep_tol`: TF24 only. Whether the soil is
+  stepped in substeps of its own where a step is past the stepper's stability
+  limit on it, and the relative tolerance that chooses those substeps. A step
+  that spans a change in rain is substepped either way.
 
 Changing these values can change the number of steps taken.
 
