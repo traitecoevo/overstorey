@@ -1,0 +1,184 @@
+---
+title: "A crown solved at its mean light"
+---
+::: {.eyebrow}
+implementation
+:::
+
+::: {.callout-note}
+## Prerequisites
+This page builds on [Canopy & light-environment models](canopy-models.qmd),
+which introduces the shading models, and on [the TF24
+model](../models/tf24.qmd).
+:::
+
+## The idea first
+
+The `"mean-light"` shading model averages the light over a plant's crown and
+solves the leaf once, at that average. Read as a shortcut for integrating
+photosynthesis over crown depth, it is biased: photosynthesis saturates with
+light, so the rate at the mean light is higher than the mean of the rates.
+
+That comparison assumes a particular crown, one that holds the same leaf at
+every depth, which is the crown the `"deep-crown"` model describes. Plants do
+not build crowns that way. A leaf in the shade holds less nitrogen and less
+photosynthetic machinery per unit area than a leaf in the sun, because machinery
+that the light cannot drive is wasted.
+
+Take instead a crown that matches each leaf to its light, holding capacity in
+proportion to light. For that crown the single solve at the mean light is not an
+approximation. It is exact. So the two shading models are better read as two
+crowns than as an accurate calculation and a cheap one: `"deep-crown"` is a
+crown that does not adjust its leaves to their light, and `"mean-light"` is a
+crown that adjusts them fully. This page gives the argument, lists what has to
+scale with light for it to hold, and says where it stops holding. `TF24` uses
+`"mean-light"` by default.
+
+## Whose nitrogen is being distributed
+
+Many vegetation models treat a stand's whole canopy as one big leaf, with
+nitrogen distributed through it so as to maximise the photosynthesis of the
+stand. The assumption is convenient, because canopy photosynthesis then follows
+from the leaf area index and the total nitrogen.
+
+It does not suit a model of competing plants. A stand's canopy is the
+overlapping crowns of many plants, and a distribution that is best for the stand
+asks short plants to hold less nitrogen than they would choose to, in favour of
+the tall plants above them. No transfer of nitrogen between plants of that kind
+is known, and selection would not favour a plant that made one.
+
+Within a plant the case is different, since a plant moves nitrogen among its own
+leaves. The distribution is therefore taken to be the best one for each plant,
+across its own crown, in whatever light the rest of the stand leaves it. Plants
+of different heights and strategies then keep competing for light, and each
+makes the most of what it gets.
+
+## The crown that mean light describes
+
+A plant of height $H$ holds its leaf area with density $q(z, H)$ over height
+$z$, where $q$ integrates to one over the crown. Its leaves stand in a canopy
+openness $E(z)$, so a leaf at height $z$ intercepts light $Q(z) = k_{\rm I} \,
+E(z) \, Q_{\rm above}$. The mean openness of the crown is
+
+$$
+\bar E = \int_0^H E(z) \, q(z, H) \, {\rm d}z .
+$$ {#eq-crown-mean-openness}
+
+Write $a(Q, c)$ for a rate per unit leaf area, such as assimilation, of a leaf
+in light $Q$ that holds an amount $c$ per unit area of everything the rate
+depends on: its photosynthetic capacity, and the conductances that supply it.
+Suppose the leaf is *homogeneous of degree one*, meaning that a leaf with twice
+the light and twice the machinery does twice the work:
+
+$$
+a(\lambda Q, \, \lambda c) = \lambda \, a(Q, c) .
+$$ {#eq-crown-homogeneous}
+
+Now let the crown hold a mean amount $\bar c$, distributed in proportion to
+light:
+
+$$
+c(z) = \bar c \, \frac{E(z)}{\bar E} .
+$$ {#eq-crown-proportional}
+
+The leaf-area-weighted mean of $c(z)$ is $\bar c$, by @eq-crown-mean-openness. A
+leaf at height $z$ has $E(z)/\bar E$ times the mean light and $E(z)/\bar E$
+times the mean amount, so by @eq-crown-homogeneous its rate is $E(z)/\bar E$
+times that of a leaf with the mean of both. Averaging over the crown,
+
+$$
+\int_0^H a\big(Q(z), c(z)\big) \, q(z, H) \, {\rm d}z
+  = a\big(k_{\rm I} \, \bar E \, Q_{\rm above}, \ \bar c\big) ,
+$$ {#eq-crown-mean-rate}
+
+because $E(z)/\bar E$ averages to one. The right-hand side is one leaf solved at
+the crown's mean light with the crown's mean traits, which is the `"mean-light"`
+model.
+
+The proportional distribution is also the best one. A plant with a fixed total
+to distribute gains most by equalising, across its leaves, the return on the
+last unit placed in each [@Field-1983; @Sands-1995]. The derivative of a
+function that is homogeneous of degree one depends only on the ratio $Q/c$, and
+@eq-crown-proportional makes that ratio the same at every depth, so every leaf
+has the same marginal return. Because a leaf's rate rises ever more slowly with
+$c$, no other distribution of the same total does better.
+
+@eq-crown-mean-rate holds at each instant, so it holds for a day's or a year's
+total, as long as the openness profile is the same throughout. Nitrogen moves
+between leaves far more slowly than the sun moves, so it is the daily total that
+a distribution can equalise [@Buckley-2002].
+
+## Why the leaf is homogeneous
+
+The property is not special to one formula. It follows from how each part of the
+leaf model is built.
+
+- **Electron transport.** The rate $J$ solves $\theta J^2 - (\alpha Q + J_{\rm
+  max}) J + \alpha Q J_{\rm max} = 0$. Every term is of degree two in $Q$,
+  $J_{\rm max}$ and $J$ together, so doubling $Q$ and $J_{\rm max}$ doubles $J$.
+- **Carboxylation and respiration.** At a given intercellular CO~2~
+  concentration the Rubisco-limited rate is proportional to $V_{\rm cmax}$, the
+  smooth minimum of the two limiting rates has the same form as the equation for
+  $J$, and day respiration is proportional to capacity.
+- **Stomata.** Assimilation is supplied through the stomata as a conductance
+  times the drop in CO~2~ from the air to the inside of the leaf. The same
+  intercellular concentration therefore needs a conductance, and so a
+  transpiration, in proportion to the rate.
+- **Water supply.** Flow to the leaf is a conductance times a difference in
+  water potential. The same potentials therefore need a conductance per unit
+  leaf area in proportion to the transpiration, from the soil to the leaf.
+  Distributing hydraulic conductance with nitrogen in this way is the joint
+  distribution analysed by @Peltoniemi-2012.
+- **The cost of water.** `TF24` chooses stomatal conductance to maximise carbon
+  gain less a hydraulic cost. The cost is a function of the water potentials
+  times a scale, and the scale has to grow in proportion as well.
+
+In `TF24`'s terms, the quantities that scale with a leaf's light are `vcmax_25`,
+`jmax_25`, `R_d_25`, `g_min`, the stem's conductance per unit leaf area, the
+root carbon per unit leaf area, and `TF24_cost_scale`. The intercellular CO~2~
+concentration and the water potentials of the leaf and the root collar are then
+the same for every leaf of the crown, and every flux is in proportion to light.
+The `phylloptim` package, which supplies `TF24`'s leaf, holds this identity in
+its tests: with one soil water potential it is met to rounding error, and over a
+layered soil to the tolerance of the solve.
+
+## Reading TF24's traits
+
+Three things follow for anyone setting or interpreting `TF24`'s leaf traits
+under `"mean-light"`.
+
+- **A strategy's leaf traits are crown means**, weighted by leaf area. The
+  leaves at the top of the crown hold more than the stated `vcmax_25`, by the
+  factor $E(H)/\bar E$, and the leaves at its base hold less.
+- **The mean itself does not respond to light.** The distribution is within a
+  crown. A plant in deep shade and a plant in the open have the same mean
+  capacity per unit leaf area if they share a strategy; only the spread around
+  the mean differs.
+- **Costs that are linear in what a leaf holds depend only on the total.** Leaf
+  maintenance respiration and construction are charged on the crown's leaf mass,
+  so how capacity is spread through the crown does not change them.
+
+## Where it stops holding
+
+- **Leaf temperature.** With the leaf energy balance on, as in `TF24t`, leaf
+  temperature follows the light a leaf absorbs per unit area, and nothing a leaf
+  holds scales that away. The single solve is then an approximation to the
+  proportional crown.
+- **Direct light.** The argument needs every leaf to see the same share of the
+  light above the canopy at all times of day. That is true of diffuse light.
+  With direct sunlight the best distribution is steeper than proportional
+  [@Hikosaka-2016].
+- **Real crowns adjust less than fully.** Measured nitrogen gradients are close
+  to the optimal distribution but always less steep than it [@Hikosaka-2016]. A
+  real crown therefore lies between the two shading models. For a crown whose
+  distribution is a blend of the uniform and the proportional ones, assimilation
+  lies between the `"deep-crown"` and `"mean-light"` values, because the crown's
+  total is a concave function of the distribution and the proportional
+  distribution is its maximum.
+- **One supply path.** The single solve gives every leaf of the crown the same
+  path from the soil. Leaves at the top of a tall crown in fact sit at the end
+  of a longer path and a larger gravitational head.
+- **A leaf with a scale of its own.** If the return on what a leaf holds
+  saturates at some fixed amount per unit area, the leaf is no longer
+  homogeneous and the best gradient is shallower than proportional.
+

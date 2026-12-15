@@ -73,6 +73,10 @@ Read [Canopy models](canopy-models.qmd) for the available shading models, their
 computational cost, and the reason PPA requires a smoothed light profile under
 adaptive ODE stepping.
 
+Read [A crown solved at its mean light](crown-mean-light.qmd) for what the
+`"mean-light"` model assumes about a crown, and why it is exact for a crown
+that holds capacity in proportion to light.
+
 ## Numerical tools inside the solver
 
 The methods above rely on several smaller numerical operations. Most users do

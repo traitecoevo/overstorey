@@ -139,6 +139,7 @@ website:
             - theory/implementation/ode-stepping.qmd
             - theory/implementation/node-spacing.qmd
             - theory/implementation/canopy-models.qmd
+            - theory/implementation/crown-mean-light.qmd
         - section: "5. Prediction and reproducibility"
           contents:
             - theory/models/scientific-versioning.qmd
