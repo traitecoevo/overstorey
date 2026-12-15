@@ -298,7 +298,7 @@ holds one species' strategy.
 
 [Spline]{#spline}
 :   A smooth piecewise curve fitted through sampled points. `plant` computes
-    canopy openness at an adaptively chosen set of heights and evaluates a
+    canopy openness at a fixed set of evenly spaced heights and evaluates a
     spline elsewhere, rather than recomputing it for every node.
 
 [Finite difference]{#finite-difference}

@@ -285,7 +285,7 @@ sw <- list(
   beta_R_V = 9.4e3
 )
 
-leaf <- Leaf(
+leaf <- plant:::Leaf(
   vcmax_25 = sw$vcmax_25,
   stem_c = sw$stem_c,
   stem_P50 = sw$stem_P50,

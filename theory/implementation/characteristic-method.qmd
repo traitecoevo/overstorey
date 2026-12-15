@@ -252,23 +252,28 @@ We reduce the computational cost from $O(k^2)$ to $O(k)$ by approximating
 $E_a(z)$ with a spline. Canopy openness increases monotonically with height, so
 a piecewise-continuous spline can represent it using a limited number of
 points. Once fitted, the spline provides cheap additional evaluations of the
-competitive environment. A new spline is constructed at every time step.
+competitive environment. The spline is rebuilt every time the light environment
+is recalculated.
 
-The accuracy of the spline interpolation depends on the number of points used in
-its construction and on their placement along the size axis. We select the
-number and locations of points via an adaptive algorithm. Starting with an
-initial set of `light_availability_spline_nbase` points (17 by default), we
-assess how much each point contributes to the
-accuracy of the spline fit at the location of each node, first via exact
-calculation, and second by linearly interpolating from adjacent nodes. The
-absolute difference in these values is compared to the spline tolerance
-`light_availability_spline_tol` (default `1e-4`). Note that this is a property of
-the light spline configured on the *environment* (e.g. `FF16_Environment`), not a
-field of the `Control` object. If the error is greater than this tolerance,
-the interval is bisected and the process repeated, up to
-`light_availability_spline_max_depth` (16 by default) levels (see odelia's
-[spline.hpp](https://github.com/traitecoevo/odelia/blob/master/inst/include/odelia/spline.hpp)
-for details).
+The accuracy of the spline depends on the number of points used in its
+construction and on their placement along the size axis. `plant` uses 65
+points, or knots, spaced evenly between the ground and the top of the canopy
+(the height of the tallest node), and it keeps them at those fractions of
+canopy height for the whole run. At each rebuild the integral above is
+evaluated at every knot, together with its exact derivative with respect to
+height, and a cubic Hermite interpolant is fitted through those values and
+slopes (see `ResourceSpline` in
+[resource_spline.h](https://github.com/traitecoevo/plant/blob/develop/inst/include/plant/models/resource_spline.h),
+which builds on odelia's
+[spline.hpp](https://github.com/traitecoevo/odelia/blob/master/inst/include/odelia/spline.hpp)).
+Supplying the slopes matters because canopy openness can change steeply over a
+short range of heights, where a spline fitted to values alone is least
+accurate. The number of knots is fixed in the code and is not a field of the
+`Control` object. It was chosen so that the light averaged over a crown differs
+from an adaptively refined fit by no more than about 0.002, and halving the
+spacing would reduce that difference about fivefold. Earlier versions of
+`plant` refined the knots adaptively at every step, to a tolerance set by the
+`light_availability_spline_*` settings, which no longer exist.
 
 ### Integration over light environment {#sec-integrating-over-light-environment}
 
