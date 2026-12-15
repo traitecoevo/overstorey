@@ -258,7 +258,7 @@ did not advance the individual through time:
 ```{r}
 #| label: disturbance-mortality
 # average disturbance frequency
-disturbance <- Weibull_Disturbance_Regime(K93_Parameters()$max_patch_lifetime)
+disturbance <- Weibull_Disturbance_Regime(base_parameters("K93")$max_patch_lifetime)
 disturbance$mean_interval()
 
 # current death probability implied by the accumulated hazard
@@ -306,7 +306,7 @@ library(ggplot2)
 library(dplyr)
 
 class(s)
-par <- K93_Parameters()
+par <- base_parameters("K93")
 par$strategies[[1]] <- s
 
 results <- tidy(run(par, record = "steps"))

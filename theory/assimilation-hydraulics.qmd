@@ -259,10 +259,10 @@ to hold the fixed parameters. Unlike an `Individual` or a patch, this object
 represents the physiology of a unit of leaf area rather than a whole plant or
 population.
 
-The following executable example uses `plant`'s `Leaf()` interface, whose
-arguments carry the names `phylloptim` gives them. Each vulnerability curve is
-given by its P50 and shape, and the root resistances are not `Leaf()`
-arguments: they reach the leaf with the conditions below.
+The following executable example uses `phylloptim::Leaf()`, the R binding of
+the leaf that `plant` compiles in; `plant` itself no longer exports one. Each
+vulnerability curve is given by its P50 and shape, and the root resistances
+are not `Leaf()` arguments: they reach the leaf with the conditions below.
 
 ```{r}
 sw <- list(
@@ -285,7 +285,7 @@ sw <- list(
   beta_R_V = 9.4e3
 )
 
-leaf <- Leaf(
+leaf <- phylloptim::Leaf(
   vcmax_25 = sw$vcmax_25,
   stem_c = sw$stem_c,
   stem_P50 = sw$stem_P50,
@@ -328,6 +328,9 @@ root_network <- phylloptim::root_network_from_carbon(
   mass_root_prop_ / area_leaf_, soil_depth = soil_depth,
   beta_R_H = sw$beta_R_H, beta_R_V = sw$beta_R_V)
 
+# phylloptim's leaf starts on the single-potential supply path; a root network
+# needs the multi-layer one.
+leaf$set_supply_multilayer()
 leaf$set_physiology(root_network = root_network, PPFD = PPFD, psi_soil = psi_soil, soil_depth = soil_depth, leaf_specific_conductance_max = leaf_specific_conductance_max, atm_vpd = atm_vpd, ca = ca, leaf_temp = leaf_temp_, atm_o2_kpa = atm_o2_kpa_, atm_kpa = atm_kpa_)
 
 ```
@@ -572,23 +575,23 @@ The first example calculates the revenue, cost, and profit curves step by step.
 
 
 ```{r}
-f <- function(psi_stem) {
-  leaf$set_leaf_states_rates_from_psi_stem(psi_stem, psi_soil)
+f <- function(psi_leaf) {
+  leaf$set_leaf_states_rates_from_psi_leaf(psi_leaf, psi_soil)
   R = leaf$assim_colimited_
-  H = leaf$hydraulic_cost_TF(psi_stem)
+  H = leaf$hydraulic_cost_TF24(psi_leaf)
   P = R-H
   tibble(R, H, P)
 }
 
 data <-
-  tibble(psi_stem = seq(1, 4, length.out = 100)) %>%
-  mutate(outcomes = map(psi_stem, f)) %>%
+  tibble(psi_leaf = seq(1, 4, length.out = 100)) %>%
+  mutate(outcomes = map(psi_leaf, f)) %>%
   unnest(outcomes)
 
 
 data %>%
   pivot_longer(cols = c(P, R, H)) %>%
-  ggplot(aes(x = psi_stem, y = value)) +
+  ggplot(aes(x = psi_leaf, y = value)) +
   geom_line(aes(colour = name, group = name)) +
   theme_classic() +
   geom_vline(xintercept = 2.05, linetype = "dashed")
@@ -596,22 +599,22 @@ data %>%
 
 The explicit calculation is useful for seeing where the three curves come from.
 In normal use, TF24 performs the same sequence through its built-in
-`profit_psi_stem_TF` function.
+`profit_psi_leaf_TF24` function.
 
 ```{r}
-f <- function(psi_stem){
-  leaf$profit_psi_stem_TF(psi_stem, psi_soil)
+f <- function(psi_leaf){
+  leaf$profit_psi_leaf_TF24(psi_leaf, psi_soil)
   tibble(H = leaf$hydraulic_cost_, R = leaf$assim_colimited_, P = R-H)
   }
 
 data <-
-  tibble(psi_stem = seq(1, 4, length.out = 100)) %>%
-  mutate(outcomes = map(psi_stem, f))%>%
+  tibble(psi_leaf = seq(1, 4, length.out = 100)) %>%
+  mutate(outcomes = map(psi_leaf, f))%>%
   unnest(outcomes)
 
 data  %>%
   pivot_longer(cols = c(H,R,P)) %>%
-  ggplot(aes(x = psi_stem, y = value)) +
+  ggplot(aes(x = psi_leaf, y = value)) +
   geom_line(aes(colour = name, group = name)) +
   theme_classic()
 ```
@@ -659,8 +662,8 @@ bound_d = bound_a + (bound_b - bound_a) / gr;
 
 while (abs(bound_b - bound_a) > delta_crit) {
 
-  profit_at_c = leaf$profit_psi_stem_TF(bound_c, psi_soil);
-  profit_at_d = leaf$profit_psi_stem_TF(bound_d, psi_soil);
+  profit_at_c = leaf$profit_psi_leaf_TF24(bound_c, psi_soil);
+  profit_at_d = leaf$profit_psi_leaf_TF24(bound_d, psi_soil);
 
   if (profit_at_c > profit_at_d) {
         bound_b = bound_d;
@@ -674,7 +677,7 @@ while (abs(bound_b - bound_a) > delta_crit) {
       }
 
 (opt_psi_leaf = ((bound_b + bound_a) / 2))
-(profit = leaf$profit_psi_stem_TF(opt_psi_leaf, psi_soil))
+(profit = leaf$profit_psi_leaf_TF24(opt_psi_leaf, psi_soil))
 (transpiration = leaf$transpiration_)
 ```
 

@@ -10,14 +10,6 @@ plant. It arises from many individuals growing, recruiting, dying, and changing
 one another's light environment. This example moves from node-density profiles
 to leaf area and growth, then averages patch profiles across a metapopulation.
 
-::: {.callout-note}
-A few steps below reach into plant's internal helpers (`plant:::trapezium`,
-`plant:::pad_list_to_array`). These are not part of the public API and may
-change or disappear between releases. They are kept here exactly as written
-because the example depends on them; treat them as implementation detail
-rather than something to build on.
-:::
-
 We'll work with a single species and an illustrative constant birth rate:
 
 ```{r}
@@ -236,20 +228,21 @@ f <- function(height, density, hout) {
 }
 ```
 
-Interpolate every patch-age profile onto the shared height grid:
+Interpolate every patch-age profile onto the shared height grid, one column per
+patch age:
 
 ```{r}
 #| label: interpolate-patches
 xx <- lapply(seq_along(result$steps$time),
              function(i) f(height[, i], density[, i], hh))
-n_hh <- plant:::pad_list_to_array(xx)
+n_hh <- do.call(cbind, xx)
 ```
 
 At each height, integrate across patch ages while weighting by patch abundance:
 
 ```{r}
 #| label: integrate-metapopulation
-trapezium <- plant:::trapezium
+trapezium <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1))) / 2
 n_av <- apply(n_hh, 1,
               function(x) trapezium(result$steps$time, x * result$steps$patch_density))
 ```

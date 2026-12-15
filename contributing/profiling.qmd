@@ -87,8 +87,10 @@ timestamped directory so runs are comparable.
 
 ## The two scenarios
 
-`run_plant_benchmarks()` in [`R/benchmark.R`](https://github.com/traitecoevo/plant/blob/develop/R/benchmark.R)
-defines the cases everything else builds on:
+`plant:::run_plant_benchmarks()` in
+[`R/benchmark.R`](https://github.com/traitecoevo/plant/blob/develop/R/benchmark.R)
+defines the cases everything else builds on. It is internal, so call it with
+the three colons:
 
 - **`run`** — `run()` on a one-species FF16 patch. Exercises the steady
   per-step solve.
@@ -278,8 +280,8 @@ Apple's Xcode ships **Instruments**, which can profile the R process directly:
 AMD's [uProf](https://www.amd.com/en/developer/uprof.html) has been used
 successfully on Linux for `plant`. An earlier uProf run
 ([issue #361](https://github.com/traitecoevo/plant/issues/361)) found roughly 40%
-of `run_plant_benchmarks()` time in libm `pow`, which directly motivated the
-eta-specialised canopy-shape work in
+of `plant:::run_plant_benchmarks()` time in libm `pow`, which directly motivated
+the eta-specialised canopy-shape work in
 [issue #465](https://github.com/traitecoevo/plant/issues/465).
 
 ## Google gperftools
@@ -368,7 +370,7 @@ context to be useful immediately:
 
 ````md
 We are optimising performance in the `plant` R package, focusing on FF16
-benchmarks from `run_plant_benchmarks()` in `R/benchmark.R`. Compile via
+benchmarks from `plant:::run_plant_benchmarks()` in `R/benchmark.R`. Compile via
 `make compile` before timing — `devtools::load_all()` alone is not representative.
 
 Profile/time with `scripts/profile-benchmarks.R FF16`, using longer runs via:

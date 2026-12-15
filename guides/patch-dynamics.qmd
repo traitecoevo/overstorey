@@ -379,7 +379,8 @@ To find the average value over the metapopulation we weight by patch abundance:
 ```{r}
 #| label: plot-metapopulation-lai
 metapopulation <- function(x){
-  plant:::trapezium(t2, x*result_2sp$steps$patch_density)
+  y <- x * result_2sp$steps$patch_density
+  sum(diff(t2) * (head(y, -1) + tail(y, -1))) / 2
 }
 
 lai2_av <- metapopulation(lai2$total)
