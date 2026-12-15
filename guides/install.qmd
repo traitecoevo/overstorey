@@ -18,30 +18,15 @@ of clang and gcc work on macOS and Linux. On Windows, install the version of
 [Rtools](https://cran.r-project.org/bin/windows/Rtools/) that matches your R
 installation.
 
-`plant` is installed from GitHub rather than CRAN. Install the `remotes`
-package once, then use it to install `plant` and its dependencies:
-
-```r
-install.packages("remotes")
-remotes::install_github("traitecoevo/plant", dependencies = TRUE)
-```
-
-This installs the current default branch. If you need a particular release for
-a reproducible analysis, choose a tag from the
-[`plant` releases](https://github.com/traitecoevo/plant/releases) and include it
-after `@`. For example:
-
-```r
-remotes::install_github("traitecoevo/plant@v2.0.0", dependencies = TRUE)
-```
-
-The guides also use the `fieldtrial` package, which supplies the recommended
-trait trade-offs; `plant` applies none unless they are attached. Install it the
-same way:
-
-```r
-remotes::install_github("traitecoevo/fieldtrial")
-```
+`plant` is installed from GitHub rather than CRAN, and it is built on
+`odelia` and `phylloptim`. The guides also use `fieldtrial`, which supplies the
+recommended trait trade-offs (`plant` applies none unless they are attached), and
+a few CRAN packages such as `deSolve`. Install them all with the block on
+[the family page](../family.qmd#install). It installs the packages at commits
+that work together and leaves one known `plant` in your library, whereas
+installing `plant` and then `fieldtrial` in the usual way replaces the `plant`
+you installed first. There is no tagged release of the set yet, and the oldest
+`plant` tag, `v2.0.0`, predates `odelia`, so the block pins commits.
 
 ## Check the installation
 

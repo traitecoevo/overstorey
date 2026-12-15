@@ -11,13 +11,12 @@ local family = {
 }
 
 local packages = {
-  ["calibration"] = {"plant", "regnans"},
-  ["emergent-properties"] = {"plant", "fieldtrial", "dplyr", "tidyr"},
+    ["emergent-properties"] = {"plant", "fieldtrial", "dplyr", "tidyr"},
   ["example-analysis"] = {"plant", "fieldtrial", "plantpress", "dplyr", "tidyr", "ggplot2", "patchwork"},
   ["extrinsic-drivers"] = {"plant", "fieldtrial"},
   ["first-individual"] = {"plant", "fieldtrial", "deSolve"},
   ["initialising-a-patch"] = {"plant", "fieldtrial", "plantpress", "dplyr", "tidyr", "ggplot2"},
-  ["install"] = {"plant", "odelia", "phylloptim", "fieldtrial", "regnans", "plantpress"},
+  ["install"] = {"plant", "fieldtrial", "remotes"},
   ["patch-dynamics"] = {"plant", "fieldtrial", "dplyr", "tidyr"},
   ["running-in-parallel"] = {"plant", "fieldtrial", "dplyr", "ggplot2", "targets", "crew", "future", "pkgload", "parallel"},
   ["self-thinning"] = {"plant", "fieldtrial", "dplyr", "ggplot2"},
@@ -30,14 +29,19 @@ local packages = {
   ["tf24t-thermal-damage"] = {"plant", "dplyr", "tidyr", "ggplot2", "patchwork", "knitr"},
 }
 
+-- Guides that run no code: the packages they discuss.
+local discussed = {
+  ["calibration"] = {"plant", "regnans"},
+}
+
 local function is_guide_slug()
   local input = quarto.doc.input_file or ""
   if not input:match("/guides/[^/]+%.qmd$") then return nil end
   return input:match("([^/]+)%.qmd$")
 end
 
-local function make_packages_line(names)
-  local inlines = {pandoc.Strong(pandoc.Str("Packages used:")), pandoc.Space()}
+local function make_packages_line(names, label)
+  local inlines = {pandoc.Strong(pandoc.Str(label)), pandoc.Space()}
   for i, name in ipairs(names) do
     if i > 1 then
       table.insert(inlines, pandoc.Str(","))
@@ -56,10 +60,11 @@ end
 
 function Pandoc(doc)
   local slug = is_guide_slug()
-  local names = slug and packages[slug]
+  local names = slug and (packages[slug] or discussed[slug])
   if not names then return nil end
+  local label = packages[slug] and "Packages used:" or "Packages discussed (no code runs):"
 
-  local line = pandoc.Div({make_packages_line(names)}, pandoc.Attr("", {"packages-used"}))
+  local line = pandoc.Div({make_packages_line(names, label)}, pandoc.Attr("", {"packages-used"}))
   for i, block in ipairs(doc.blocks) do
     if block.t == "Div" and block.classes:includes("eyebrow") then
       doc.blocks:insert(i + 1, line)

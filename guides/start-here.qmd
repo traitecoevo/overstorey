@@ -9,12 +9,14 @@ This page is a route through the guides for someone who has not used `plant`
 before. Each step ends with something you can run, and the steps build on one
 another, so take them in order.
 
-1. **See what is in the family.** Read [The plant family](../family.qmd), which
-   says what `plant` and the five packages around it are for. You will need
-   only `plant` and `fieldtrial` for the steps below.
-2. **Install it.** Use the block on the family page, or the shorter
-   [install guide](install.qmd) if you only want `plant` and `fieldtrial`.
-   Either ends with a check that the package loads.
+1. **See what is in the family.** Read [The plant family](../family.qmd),
+   which says what `plant` and the five packages around it are for. Most of
+   the steps below need only `plant` and `fieldtrial`, and the example analysis
+   adds `plantpress`.
+2. **Install it.** Use the block on the family page, which also installs
+   `deSolve`, `ggplot2`, `patchwork` and the other CRAN packages the guides
+   call. It ends with a check that says which `plant` you have. The
+   [install guide](install.qmd) explains the requirements.
 3. **Meet one plant.** [Your first individual](first-individual.qmd) grows a
    single plant and reads its state, rates and trajectory.
 4. **Let plants compete.** [Patch dynamics](patch-dynamics.qmd) grows a patch

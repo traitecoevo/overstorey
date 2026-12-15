@@ -34,7 +34,6 @@ flowchart TB
     plant --> phylloptim
     fieldtrial --> plant
     regnans --> plant
-    regnans --> odelia
     plantpress --> plant
 ```
 
@@ -54,9 +53,8 @@ Everything else on this page either feeds `plant` or reads what it returns.
 
 An ODE solver written as C++ header files, with an R interface. It offers
 adaptive explicit and stiff steppers, and it can record and differentiate a
-run exactly. `plant` uses it to step the size distribution through time, and
-`regnans` uses its stiff stepper to follow the canonical equation. You rarely
-call it yourself unless you are writing a model of your own.
+run exactly. `plant` uses it to step the size distribution through time. You
+rarely call it yourself unless you are writing a model of your own.
 [Source](https://github.com/traitecoevo/odelia)
 
 ### phylloptim {#phylloptim}
@@ -77,10 +75,12 @@ the guides call `fieldtrial::tradeoffs()`.
 
 ### regnans {#regnans}
 
-Community assembly on top of `plant`: resident equilibria, invasion fitness,
-selection gradients, singular strategies, and the adaptive dynamics that
-follow. Reach for it when the question is which strategies coexist or evolve,
-and not how one stand grows.
+Community assembly on top of `plant`: solving a community to its demographic
+equilibrium, selection gradients, viable trait bounds, and the evolutionary
+attractors that assembly leads to. Reach for it when the question is which
+strategies coexist or evolve, and not how one stand grows. The commit in the
+install block below is from July 2026, and regnans's current `master` has
+since added more, such as a canonical-equation solver that uses odelia.
 [Source](https://github.com/traitecoevo/regnans)
 
 ### plantpress {#plantpress}
@@ -92,7 +92,8 @@ assembles them into a report.
 
 ## Installing the set {#install}
 
-Each of these packages names a `plant` of its own in its `DESCRIPTION`, so
+fieldtrial, regnans and plantpress each name a `plant` of their own in their
+`DESCRIPTION`, so
 installing them one after another from their READMEs replaces the `plant` you
 installed before, and nothing tells you. The block below installs the
 packages in an order that avoids this, at the commits this site's guides were
@@ -117,8 +118,10 @@ remotes::install_github(
     "traitecoevo/plantpress@474600e81d6a0071935c5db6269c3123e8a083e2"),
   upgrade = "never")
 
-# 3. The packages the guides call besides the family.
-install.packages(c("deSolve", "dplyr", "tidyr", "ggplot2", "patchwork"))
+# 3. The packages the guides call besides the family. The last three are for
+#    the parallel guide and the tables in the TF24 guides.
+install.packages(c("deSolve", "dplyr", "tidyr", "ggplot2", "patchwork",
+                   "knitr", "targets", "crew"))
 ```
 
 Then check what you have. This prints each package's version and the commit it
@@ -137,10 +140,10 @@ cat("plant loaded from", find.package("plant"), "\n")
 stopifnot(startsWith(packageDescription("plant")$RemoteSha, "cbc3be0c"))
 ```
 
-A first install compiles `plant`, `odelia` and `phylloptim` from source and
-needs R 4.5.0 or newer and a C++20 compiler, as on the
-[install page](guides/install.qmd). Expect it to take several minutes, most of
-it dependencies from CRAN.
+A first install compiles `plant`, `odelia`, `phylloptim` and `regnans` from
+source and needs R 4.5.0 or newer and a C++20 compiler, as on the
+[install page](guides/install.qmd). Expect it to take between 10 and 30
+minutes, most of it dependencies from CRAN.
 
 ::: {.callout-note}
 ## Pinned to commits for now
@@ -157,5 +160,5 @@ README, run the check again: it shows which `plant` you now have.
 `plant` and `regnans` both export `trait_matrix`, and `plant` and `phylloptim`
 both export `Leaf`, `model_registry` and `registry_values`. Attach one of each
 pair at a time, or write `plant::trait_matrix()` and `regnans::trait_matrix()`
-so that it is clear which one you call. The guides here use `plant` alone, so
-they do not meet the clash.
+so that it is clear which one you call. No guide attaches `regnans` or
+`phylloptim`, so the guides do not meet the clash.
