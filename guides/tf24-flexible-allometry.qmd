@@ -921,8 +921,8 @@ course |>
 ```
 
 By the time the canopy has moved by a tenth of a per cent, survivorship is already
-down to `r signif(course_moves$survivorship, 2)`: two-thirds of the plants have
-died before the canopy moves. By the time it is below 0.9, survivorship is
+down to `r signif(course_moves$survivorship, 2)`: more than half of the plants
+have died before the canopy moves. By the time it is below 0.9, survivorship is
 `r signif(course$survivorship[which(course$canopy < 0.9)[1]], 2)`. **Mortality
 saturates ahead of shedding**, so there is no intensity at which a plant is both
 stressed enough to thin and alive enough to profit from it.

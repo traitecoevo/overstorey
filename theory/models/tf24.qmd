@@ -216,9 +216,9 @@ described on their own core theory page:
 
 The notebooks below record the original prototyping and benchmarking work:
 
-- [The AWRA soil-water bucket model](../../posts/index.qmd) <!-- TODO: point at the migrated awra-soil-water post slug once created -->
-- [Multi-layer root water uptake](../../posts/index.qmd) <!-- TODO: point at the migrated root-water-uptake post slug -->
-- [Root water-uptake performance work](../../posts/index.qmd) <!-- TODO: point at the test-root summary post slug -->
+- [A soil-water bucket model from AWRA-L](../../posts/2026-06-15-awra-soil-water/index.qmd)
+- [A reference prototype for root water uptake](../../posts/2026-06-19-root-water-uptake-prototype/index.qmd)
+- [Making root water uptake fast](../../posts/2026-06-19-root-water-uptake-performance/index.qmd)
 
 ::: {.callout-note}
 ## Scope of this page
