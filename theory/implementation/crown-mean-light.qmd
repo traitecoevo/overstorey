@@ -17,7 +17,8 @@ model](../models/tf24.qmd).
 The `"mean-light"` shading model averages the light over a plant's crown and
 solves the leaf once, at that average. Read as a shortcut for integrating
 photosynthesis over crown depth, it is biased: photosynthesis saturates with
-light, so the rate at the mean light is higher than the mean of the rates.
+light, so over most of the range of light the rate at the mean light is higher
+than the mean of the rates.
 
 That comparison assumes a particular crown, one that holds the same leaf at
 every depth, which is the crown the `"deep-crown"` model describes. Plants do
@@ -57,21 +58,23 @@ makes the most of what it gets.
 
 A plant of height $H$ holds its leaf area with density $q(z, H)$ over height
 $z$, where $q$ integrates to one over the crown. Its leaves stand in a canopy
-openness $E(z)$, so a leaf at height $z$ intercepts light $Q(z) = k_{\rm I} \,
-E(z) \, Q_{\rm above}$. The mean openness of the crown is
+openness $E(z)$, so a leaf at height $z$ intercepts light $Q_{\rm int}(z) =
+k_{\rm I} \, E(z) \, Q_{\rm above}$. The mean openness of the crown is
 
 $$
 \bar E = \int_0^H E(z) \, q(z, H) \, {\rm d}z .
 $$ {#eq-crown-mean-openness}
 
-Write $a(Q, c)$ for a rate per unit leaf area, such as assimilation, of a leaf
-in light $Q$ that holds an amount $c$ per unit area of everything the rate
-depends on: its photosynthetic capacity, and the conductances that supply it.
-Suppose the leaf is *homogeneous of degree one*, meaning that a leaf with twice
-the light and twice the machinery does twice the work:
+Write $a(Q_{\rm int}, c)$ for a rate per unit leaf area, such as assimilation,
+of a leaf in light $Q_{\rm int}$ that holds an amount $c$ per unit area. Here
+$c$ stands for one bundle, everything the rate depends on that a leaf holds per
+unit area: its photosynthetic capacity and the conductances that supply it,
+moved together in fixed ratio. Suppose the leaf is *homogeneous of degree one*,
+meaning that a leaf with twice the light and twice the machinery does twice the
+work:
 
 $$
-a(\lambda Q, \, \lambda c) = \lambda \, a(Q, c) .
+a(\lambda Q_{\rm int}, \, \lambda c) = \lambda \, a(Q_{\rm int}, c) .
 $$ {#eq-crown-homogeneous}
 
 Now let the crown hold a mean amount $\bar c$, distributed in proportion to
@@ -87,7 +90,7 @@ times the mean amount, so by @eq-crown-homogeneous its rate is $E(z)/\bar E$
 times that of a leaf with the mean of both. Averaging over the crown,
 
 $$
-\int_0^H a\big(Q(z), c(z)\big) \, q(z, H) \, {\rm d}z
+\int_0^H a\big(Q_{\rm int}(z), c(z)\big) \, q(z, H) \, {\rm d}z
   = a\big(k_{\rm I} \, \bar E \, Q_{\rm above}, \ \bar c\big) ,
 $$ {#eq-crown-mean-rate}
 
@@ -95,13 +98,16 @@ because $E(z)/\bar E$ averages to one. The right-hand side is one leaf solved at
 the crown's mean light with the crown's mean traits, which is the `"mean-light"`
 model.
 
-The proportional distribution is also the best one. A plant with a fixed total
-to distribute gains most by equalising, across its leaves, the return on the
-last unit placed in each [@Field-1983; @Sands-1995]. The derivative of a
-function that is homogeneous of degree one depends only on the ratio $Q/c$, and
-@eq-crown-proportional makes that ratio the same at every depth, so every leaf
-has the same marginal return. Because a leaf's rate rises ever more slowly with
-$c$, no other distribution of the same total does better.
+Over most of the range of light the proportional distribution is also the best
+one. A plant with a fixed total of the bundle to distribute gains most by
+equalising, across its leaves, the return on the last unit placed in each
+[@Field-1983; @Sands-1995]. The derivative of a function that is homogeneous of
+degree one depends only on the ratio $Q_{\rm int}/c$, and @eq-crown-proportional
+makes that ratio the same at every depth, so every leaf has the same marginal
+return. Where a leaf's rate rises ever more slowly with $c$, that is, where $a$
+is concave in $c$, no other distribution of the same total does better. The leaf
+is concave in this sense except in deep shade, which is taken up at the end of
+the page.
 
 @eq-crown-mean-rate holds at each instant, so it holds for a day's or a year's
 total, as long as the openness profile is the same throughout. Nitrogen moves
@@ -113,13 +119,17 @@ a distribution can equalise [@Buckley-2002].
 The property is not special to one formula. It follows from how each part of the
 leaf model is built.
 
-- **Electron transport.** The rate $J$ solves $\theta J^2 - (\alpha Q + J_{\rm
-  max}) J + \alpha Q J_{\rm max} = 0$. Every term is of degree two in $Q$,
-  $J_{\rm max}$ and $J$ together, so doubling $Q$ and $J_{\rm max}$ doubles $J$.
+- **Electron transport.** The rate $J$ solves $\theta_J J^2 - (I + J_{\rm max})
+  J + I \, J_{\rm max} = 0$, where $I$ is the photon flux the leaf puts to use,
+  in proportion to the light it intercepts (see [Assimilation &
+  hydraulics](../assimilation-hydraulics.qmd)). Every term is of degree two in
+  $I$, $J_{\rm max}$ and $J$ together, so doubling the light and $J_{\rm max}$
+  doubles $J$.
 - **Carboxylation and respiration.** At a given intercellular CO~2~
-  concentration the Rubisco-limited rate is proportional to $V_{\rm cmax}$, the
-  smooth minimum of the two limiting rates has the same form as the equation for
-  $J$, and day respiration is proportional to capacity.
+  concentration the Rubisco-limited rate is proportional to $V_{\rm cmax}$, and
+  the smooth minimum of the two limiting rates has the same form as the equation
+  for $J$. Day respiration is a parameter of its own in `TF24`, so it belongs to
+  the bundle only if it is set in proportion to capacity.
 - **Stomata.** Assimilation is supplied through the stomata as a conductance
   times the drop in CO~2~ from the air to the inside of the leaf. The same
   intercellular concentration therefore needs a conductance, and so a
@@ -155,8 +165,11 @@ under `"mean-light"`.
   capacity per unit leaf area if they share a strategy; only the spread around
   the mean differs.
 - **Costs that are linear in what a leaf holds depend only on the total.** Leaf
-  maintenance respiration and construction are charged on the crown's leaf mass,
-  so how capacity is spread through the crown does not change them.
+  maintenance respiration and construction are charged per unit of the crown's
+  leaf mass, at rates that are constants of a strategy. Where a trade-off
+  derives the respiration rate from `vcmax_25` and `jmax_25`, it does so
+  linearly, so the crown means give the crown's total however capacity is
+  spread.
 
 ## Where it stops holding
 
@@ -172,13 +185,23 @@ under `"mean-light"`.
   to the optimal distribution but always less steep than it [@Hikosaka-2016]. A
   real crown therefore lies between the two shading models. For a crown whose
   distribution is a blend of the uniform and the proportional ones, assimilation
-  lies between the `"deep-crown"` and `"mean-light"` values, because the crown's
-  total is a concave function of the distribution and the proportional
-  distribution is its maximum.
+  lies between the `"deep-crown"` and `"mean-light"` values wherever the leaf's
+  rate is concave in what it holds, because the crown's total is then a concave
+  function of the distribution and the proportional distribution is its maximum.
+- **Deep shade.** A leaf opens its stomata only above a threshold of light,
+  below which it does not pay for itself, so near that threshold its rate is not
+  concave. A proportional crown puts every leaf in the same state, and if the
+  crown's mean light is near the threshold all of its leaves are barely open,
+  whereas a uniform crown still has leaves near its top that earn. With `TF24`'s
+  default traits the uniform crown assimilates more than the proportional one
+  where the crown's mean intercepted light is below about 45 $\mu$mol m^-2^
+  s^-1^, which is a few per cent of full sunlight. @eq-crown-mean-rate still
+  holds there. What fails is the proportional crown being the better of the two,
+  so in deep shade `"mean-light"` gives less assimilation than `"deep-crown"`,
+  not more.
 - **One supply path.** The single solve gives every leaf of the crown the same
   path from the soil. Leaves at the top of a tall crown in fact sit at the end
   of a longer path and a larger gravitational head.
 - **A leaf with a scale of its own.** If the return on what a leaf holds
   saturates at some fixed amount per unit area, the leaf is no longer
   homogeneous and the best gradient is shallower than proportional.
-
