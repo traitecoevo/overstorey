@@ -1,0 +1,254 @@
+---
+title: "When a run fails or is slow"
+# Not yet rendered: the pinned plant predates the functions this page calls.
+# Set both to their defaults when renv.lock moves to a plant that has them.
+execute:
+  eval: false
+  freeze: false
+---
+
+::: {.eyebrow}
+guide
+:::
+
+A run that stops with an error and a run that goes on for too long are two
+different problems, and the first step with either is to say which one you
+have. A refusal names a reason, so the work is to read it; a slow run gives no
+message at all, so the work is to count what it did. This guide takes the two
+in turn, using [TF24](../theory/models/tf24.qmd) because it is where both
+happen most, and ends with the order in which to try the remedies.
+
+```{r}
+#| label: setup
+library(plant)
+
+# Ten years of one TF24 species: long enough to shade itself and to reject some
+# step attempts, short enough to run in a second.
+stand <- function(lifetime = 10) {
+  p <- default_parameters("TF24", quiet = TRUE)
+  p$max_patch_lifetime <- lifetime
+  add_strategies(p, trait_matrix(0.0825, "lma"), birth_rate = 1.1)
+}
+p <- stand()
+
+# What an expression refuses with, or "no error".
+refusal <- function(expr) {
+  tryCatch({ expr; "no error" }, error = function(e) conditionMessage(e))
+}
+```
+
+## Reading a refusal
+
+A refusal comes from one of two places, and the message tells you which.
+
+### Before the first step
+
+Most refusals come when a run is built, from inputs `plant` can see are wrong
+without integrating anything. The message names the input and, where it can,
+what you probably meant:
+
+```{r}
+#| label: refusals-at-build
+# A trait name that no parameter has.
+cat(refusal(add_strategies(p, trait_matrix(1, "lmaa"))), "\n\n")
+
+# A trait value that makes a derived parameter infinite.
+cat(refusal(run(add_strategies(stand(), trait_matrix(0, "rho"),
+                               birth_rate = 1.1))), "\n\n")
+
+# An event outside the patch's life.
+cat(refusal(run(p, events = events(harvest(time = 50, fraction = 0.5)))),
+    "\n")
+```
+
+Nothing in these has run, so there is nothing to tune: fix the input. When the
+message names a time or an event, as the last one does, the
+[events](events.qmd) guide says what each constructor takes.
+
+### During a step
+
+A refusal can also come from inside the solver. After each trial step the model
+checks that the state it reached is one it can represent, for example that no
+soil layer holds more water than it can. When a step fails the check, the
+solver does not stop: it retries the step smaller, and counts the attempt as a
+rejection. Only when the step is already as small as `Control`'s
+`ode_step_size_min` allows does it give up, and then it quotes the model's own
+reason:
+
+```{r}
+#| label: refusal-at-the-floor
+# Raising the floor above the step the stand needs makes the failure visible.
+cat(refusal(run(p, control = control(ode_step_size_min = 0.5))), "\n")
+```
+
+The message gives the time it failed at, the step size, and the state that was
+refused, here a soil layer holding about 28 times its saturation. Three things
+follow from reading it.
+
+- **"already at the minimum" is about the floor, not about accuracy.** Here the
+  floor was raised, so lowering it again is the fix. At the default of $10^{-6}$
+  years the floor is rarely the limit; if you meet this message with the default,
+  the state really is one the model cannot represent, and the reason quoted is
+  what to investigate.
+- **The time says where to look.** Run to just before it with `run(p, until = )`,
+  which stops at the first step boundary at or past the time, and read the
+  patch there:
+
+  ```{r}
+  #| label: until
+  early <- run(p, until = 0.3)
+  early$time
+  patch <- early$solver$patch
+  patch$ode_state_valid(patch$ode_state)
+  ```
+
+  Continue it with `run(early)`.
+- **Tighter tolerances do not help.** The step was refused because of what
+  the state is, not because its error estimate was large.
+
+## Counting what a run did
+
+A run that does not fail but takes too long needs a count before anything else.
+The solver's `ode_times` are its start and the times of the steps it accepted,
+and `ode_rejections` is the number of attempts it threw away and retried
+smaller. Every attempt costs a step's worth of rate evaluations, accepted or
+not, so the cost of a run is the two together:
+
+```{r}
+#| label: count
+cost <- function(res) {
+  c(steps = length(res$solver$ode_times) - 1,
+    rejected = res$solver$ode_rejections,
+    offspring = res$offspring_production)
+}
+cost(run(p))
+```
+
+This is a count and not a time on purpose. A count is the same on any machine
+and on every repeat, so it can be compared across a change; a time moves with
+whatever else the machine is doing. Time a run once you know which of the
+remedies below you are weighing.
+
+Steps are not spread evenly. A stand takes small steps while its first cohorts
+grow fast and much larger ones once it settles, so most of the cost is early:
+
+```{r}
+#| label: steps-per-year
+res <- run(p)
+table(cut(res$solver$ode_times, 0:10))
+```
+
+A run with many events shows a different pattern. Each event is a time the
+solver must stop at, and each stop restarts the stepping. Here are a hundred
+rainfall pulses on the same stand, with the continuous rainfall driver set to
+zero so the pulses are the rain (the [events](events.qmd) guide builds
+them):
+
+```{r}
+#| label: pulsed-cost
+env <- Environment("TF24")
+env$extrinsic_drivers_set_constant("rainfall", 0)
+
+set.seed(3)
+pulses <- rainfall_pulse(time = sort(runif(100, 0.1, 9.9)),
+                         depth = rexp(100, 1 / 0.1), env = env)
+pulsed <- run(scenario(p, env = env, events = events(pulses)))
+
+rbind(smooth = cost(run(p)), pulsed = cost(pulsed))
+```
+
+The pulsed run takes about three times the steps and rejects several times as
+many attempts. The two stands also differ in their water, so not all of that is
+the stops, but a run with many events should be expected to cost more than its
+length suggests.
+
+## What to try, in order
+
+Each remedy below is stated with what it changes in the answer. The first two
+change nothing; the rest trade a little accuracy, or a little speed, and are
+worth measuring before relying on them.
+
+**1. Shrink the question.** Before tuning anything, find the smallest version of
+the run that shows the problem: a shorter `max_patch_lifetime`, fewer events,
+one species. Every change after this is cheaper to try. `Control` has no field
+that caps the number of steps, so a trial run is the only bound on cost.
+
+**2. Use threads, for TF24.** `run(threads = )` shares a patch's cohorts across
+threads and gives the same states, steps and outputs to the last bit, so it can
+be turned on without checking anything:
+
+```{r}
+#| label: threads
+threaded <- run(p, threads = 4)
+identical(threaded$offspring_production, res$offspring_production)
+identical(threaded$solver$ode_times, res$solver$ode_times)
+```
+
+It pays for TF24 and its variants, which solve a leaf for every cohort at
+every stage of every step; FF16 and K93 ignore it. Leave it at 1 when many
+runs already fill the machine, as in a [sweep](running-in-parallel.qmd).
+
+**3. Refine the schedule once and reuse it.** `refine_schedule = TRUE` runs the
+patch repeatedly to place the node introductions, so it costs several runs.
+The refined schedule, and the steps taken on it, are in the result, so a later
+run of those parameters needs no refinement and rejects nothing:
+
+```{r}
+#| label: refine-once
+refined <- run(p, refine_schedule = TRUE)
+pars <- refined$scenario$p
+
+c(before = length(p$node_schedule_times[[1]]),
+  after = length(pars$node_schedule_times[[1]]))
+
+again <- run(pars)
+cost(again)
+```
+
+Refine once for each parameter set that matters, keep `pars`, and run that.
+**4. Take TF24's own step control.** `control_tf24()` sets the tolerances TF24
+is tuned for and steps its soil separately. It is the one remedy here that
+changes the answer, slightly, in return for fewer steps:
+
+```{r}
+#| label: control-tf24
+rbind(default = cost(run(p)),
+      control_tf24 = cost(run(p, control = control_tf24())))
+```
+
+**5. Keep `control_accurate()` for checking.** It tightens the tolerances and
+the schedule threshold, and puts the soil tolerance back to that of every other
+state. Use it once, on the final parameters, to see whether the default moved
+the answer, and compare the two:
+
+```{r}
+#| label: accurate
+accurate <- run(p, control = control_accurate())
+rbind(default = cost(run(p)), accurate = cost(accurate))
+```
+
+If the offspring production agrees to the accuracy you need, the default was
+enough. Tightening the tolerances further costs steeply. The difference between
+the two controls is a list of fields:
+
+```{r}
+#| label: control-diff
+ctrl <- control_accurate()
+ctrl[unlist(control()) != unlist(ctrl)]
+```
+
+**What not to do.** Raising `ode_step_size_min` does not make a slow run fast
+or a failing run pass; as the example above shows, it is the way to produce the
+"already at the minimum" refusal. Loosening `ode_tol_rel` and `ode_tol_abs`
+saves steps by accepting a less accurate run, and a result that depends on it
+should be re-run with `control_accurate()` before it is reported.
+
+## Where to read more
+
+[ODE stepping](../theory/implementation/ode-stepping.qmd) explains how the step
+size is chosen and why a step is rejected, and
+[node spacing](../theory/implementation/node-spacing.qmd) how the schedule is
+refined. `?run` and `?control_accurate` list the arguments. For the part of a
+run that is slow because it has events, see [events](events.qmd); for runs
+that are slow because there are many of them,
+[running sweeps in parallel](running-in-parallel.qmd).

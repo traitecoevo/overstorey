@@ -84,6 +84,9 @@ website:
             - guides/strategies.qmd
             - guides/extrinsic-drivers.qmd
             - guides/calibration.qmd
+            - guides/when-a-run-fails-or-is-slow.qmd
+            - guides/events.qmd
+            - guides/stochastic-runs.qmd
         - section: "Worked examples"
           contents:
             - guides/example-analysis.qmd

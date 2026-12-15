@@ -1,0 +1,232 @@
+---
+title: "Events: harvests, pulses and extremes"
+# Not yet rendered: the pinned plant predates the functions this page calls.
+# Set both to their defaults when renv.lock moves to a plant that has them.
+execute:
+  eval: false
+  freeze: false
+---
+
+::: {.eyebrow}
+guide
+:::
+
+A patch ordinarily grows undisturbed between the introductions of new
+[nodes](../glossary.qmd#node). An **event** is anything else that happens at a
+known time: a harvest that removes some of the plants, a shower that wets the
+soil all at once, a heatwave that kills the plants it reaches. The solver
+stops at the event's time, the event changes the patch, and integration
+carries on from the changed state. Node introduction has always worked this
+way, and events make the same mechanism available for the others.
+
+This guide builds events, runs a stand with them, reads what each did, and ends
+with invasion fitness under events. Harvests, rainfall and resource pulses, and
+climate extremes are supported on the deterministic runner; the
+[stochastic runner](stochastic-runs.qmd) takes the same events but is
+experimental.
+
+```{r}
+#| label: setup
+library(plant)
+
+# Forty years of one FF16 species.
+params <- base_parameters("FF16")
+params$hyperpar <- fieldtrial::tradeoffs("FF16")
+params$max_patch_lifetime <- 40
+p <- add_strategies(params, trait_matrix(0.0825, "lma"))
+```
+
+## A harvest
+
+Each kind of event has a constructor, and `events()` collects them. A harvest
+takes the time, in years of patch age, and the fraction of individuals removed:
+
+```{r}
+#| label: harvest
+ev <- events(harvest(time = 20, fraction = 0.5))
+
+undisturbed <- run(p)
+harvested <- run(p, events = ev)
+
+c(undisturbed = undisturbed$offspring_production,
+  harvested = harvested$offspring_production)
+```
+
+Offspring production is higher with the harvest here. An events list that names no node introduction
+is the default run plus the events, so the stand above is introduced exactly as
+`p` says.
+
+To select which plants are removed, give a size band. `size_min` alone takes
+everything above a size, and both together thin one size class; `species`
+aims the harvest at one species of a mixed stand:
+
+```{r}
+#| label: harvest-bands
+events(harvest(time = 20, fraction = 0.5, size_min = 5),
+       harvest(time = 30, fraction = 0.9, size_min = 2, size_max = 4))
+```
+
+A deterministic harvest scales each cohort's density, so its fraction must be
+below 1; the run refuses `fraction = 1` when it is built and says why.
+
+### What the run did, as against what was asked
+
+The result's `event_log` records each event as asked and as applied. For a
+removal the applied entry is the fraction, the number of cohorts touched, and
+the sum of their densities removed:
+
+```{r}
+#| label: event-log
+log <- harvested$event_log
+data.frame(time = log$time, type = log$type,
+           do.call(rbind, log$applied))
+```
+
+### Why the schedule gets longer
+
+A harvest kills part of the cohort standing at it and spares one born just
+after, so a cohort's lifetime seed output jumps at that birth date. To resolve
+the jump the deterministic runner adds introductions around the harvest, and
+the run's parameters carry them:
+
+```{r}
+#| label: extra-introductions
+c(asked = length(p$node_schedule_times[[1]]),
+  run = length(harvested$scenario$p$node_schedule_times[[1]]))
+```
+
+Running those parameters again adds none, so a result's own `scenario$p` can
+be passed back to `run()` with the same events and steps the same way.
+
+### Naming the introductions yourself
+
+`events_default(p)` is the schedule a run gets when it is given no events, and
+`node_introductions(p)` is its introductions alone. A list that names any
+introduction replaces the run's own, so these two runs are the same:
+
+```{r}
+#| label: introductions
+same <- run(p, events = events(events_default(p), harvest(20, 0.5)))
+all.equal(same$offspring_production, harvested$offspring_production)
+```
+
+Use `node_introductions()` when you want to put events on a schedule you have
+built, by replacing the times in `p$node_schedule_times` first.
+
+## Rainfall and resource pulses
+
+A resource pulse adds to one of the environment's resource pools. What a pool is
+depends on the environment; in [TF24](../theory/models/tf24.qmd) the pools are
+the soil layers, and `rainfall_pulse()` is a pulse of water in metres under a
+name that reads correctly. Layer 1 is the surface, so the default is rain and a
+deeper layer is irrigation or a rising water table.
+
+TF24 otherwise takes rainfall as a smooth driver, and a pulse is added on top
+of it, so a pulsed run must set the driver to zero if the pulses are to be the
+rain. Giving `rainfall_pulse()` the environment makes it warn when you forget:
+
+```{r}
+#| label: pulses
+tf24 <- default_parameters("TF24", quiet = TRUE)
+tf24$max_patch_lifetime <- 10
+tf24 <- add_strategies(tf24, trait_matrix(0.0825, "lma"), birth_rate = 1.1)
+
+env <- Environment("TF24")
+env$extrinsic_drivers_set_constant("rainfall", 0)
+
+set.seed(3)
+pulses <- rainfall_pulse(time = sort(runif(100, 0.1, 9.9)),
+                         depth = rexp(100, 1 / 0.1), env = env)
+wet <- run(scenario(tf24, env = env, events = events(pulses)))
+```
+
+Each constructor is vectorised, so the hundred pulses are one call. A layer
+accepts what its free capacity allows and sheds the rest, which is routine for
+a large pulse on a wet layer. The log reports both:
+
+```{r}
+#| label: pulse-log
+log <- wet$event_log
+landed <- data.frame(time = log$time,
+                     requested = unlist(log$requested),
+                     do.call(rbind, log$applied))
+names(landed)[3:4] <- c("accepted", "shed")
+head(landed[landed$shed > 0, ])
+```
+
+A pulsed run takes more solver steps than a smooth one, because each pulse is a
+stop. [When a run fails or is slow](when-a-run-fails-or-is-slow.qmd) shows how
+to count them.
+
+`resource_pulse(time, resource, amount)` is the general form: `resource`
+indexes the pools and `amount` is in whatever the environment measures them in.
+FF16 has no resource pools, and a pulse run against it is refused with the
+message "this environment has 0 resources".
+
+## Climate extremes
+
+A climate extreme is an episode of a stressor above a threshold: a heatwave is
+the motivating case. It takes the peak `intensity`, a `duration` in years
+(a fortnight is `14 / 365`), the `threshold` above which dose accrues and a
+`sensitivity`, and kills the fraction of plants the dose implies. Patch time
+does not advance across it.
+
+```{r}
+#| label: extreme
+heat <- run(p, events = events(climate_extreme(time = 20, intensity = 45)))
+heat$event_log$applied[[1]]
+```
+
+The first entry is the fraction killed. With `intensity` below `threshold` the
+fraction is 0 and nothing dies, though the run still differs a little from an
+undisturbed one, because the introductions added around an extreme are added
+whether or not it kills anything.
+
+## Several events
+
+Events that share a time are applied in a fixed order: environment events
+(pulses), then demographic ones (harvests and extremes), then node
+introductions, so a node introduced at that instant starts in the
+post-event environment. Because every event is a stop time, adding one changes
+the solver's steps, and a run with events differs from one without at the
+solver's tolerance even away from the event.
+
+`census(time)` changes nothing; it is a time the run lands on, so that the
+recorded steps hold the stand there. Use it to read the stand at a particular
+age.
+
+## Invasion under events
+
+Invasion fitness by replaying a recorded resident is supported with events.
+`run_mutant()` gives the invaders every event of the resident's run, introduced
+around a harvest or extreme as the residents were:
+
+```{r}
+#| label: invasion
+mutant <- add_mutant(p, trait_matrix(0.15, "lma"))
+
+fitness <- function(events = NULL) {
+  resident <- run(p, events = events)
+  run_mutant(resident, mutant)$offspring_production
+}
+
+c(undisturbed = fitness(), harvested = fitness(ev))
+```
+
+A resident's result is used up by `run_mutant()`, so a fresh resident is run for
+each. One case is refused rather than approximated: a harvest or climate
+extreme aimed at one species (`species = `), because the invader is none of
+the species it names:
+
+```{r}
+#| label: invasion-refused
+resident <- run(p, events = events(harvest(20, 0.5, species = 1)))
+cat(tryCatch(run_mutant(resident, mutant), error = conditionMessage), "\n")
+```
+
+## Where to read more
+
+`?events` documents each constructor and the event log, and `?rainfall_pulse`
+the TF24 case. On the height coordinate, a heavy removal of small plants is
+resolved less well than on the birth-date coordinate, and `?events` gives the
+`control(node_density_coordinate = "birth_date")` remedy.
