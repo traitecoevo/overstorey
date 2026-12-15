@@ -99,7 +99,9 @@ The run helper below combines two kinds of input:
 
 - biological choices: traits, birth rates, and `B_lf1`, a coefficient of the
   TF24 trade-offs that the `fieldtrial` package supplies;
-- a numerical choice: whether to refine the node-introduction schedule.
+- two numerical choices: whether to refine the node-introduction schedule, and
+  `record_every`, the longest gap between introductions. A run records the stand
+  once per introduction, so this sets how finely the output samples time.
 
 ```{r}
 #| label: run-mypatch-fn
@@ -108,13 +110,21 @@ run_mypatch <- function(
   birth_rate = 10,
   B_lf1 = 0.009,
   p0 = my_base_parameters(),
-  optimise_schedule = FALSE
+  optimise_schedule = FALSE,
+  record_every = 0.05
   ) {
 
   p0$hyperpar <- fieldtrial::tradeoffs("TF24",
                                        coefficients = list(B_lf1 = B_lf1))
   birth_rate <- rep_len(birth_rate, nrow(traits))
   p1 <- add_strategies(p0, traits, birth_rate = birth_rate)
+
+  # Fine enough to draw the yearly rainfall cycle. The grid stops short of the
+  # end of the run, where an introduction would have no time to grow.
+  grid <- seq(0, p0$max_patch_lifetime, by = record_every)
+  grid <- grid[grid < p0$max_patch_lifetime]
+  p1$node_schedule_times <- lapply(p1$node_schedule_times,
+                                   function(t) sort(unique(c(t, grid))))
 
   env <- make_tf24_env(p0$max_patch_lifetime)
 
@@ -214,9 +224,12 @@ data_species_tot %>%
   geom_line()
 ```
 
-
 In this run, the thin-leaved strategy deploys far more total leaf area
-throughout, and the thicker-leaved strategy stays suppressed beneath it.
+throughout, and the thicker-leaved strategy stays suppressed beneath it. The
+yearly swing is the seasonal rain: each dry season the tallest plants run down
+their reserves and many of them die, a larger share as they grow taller (about
+a quarter of the first cohort in year 5, nearly three-quarters by year 24), and
+the growth of the plants below restores the leaf area by the next wet season.
 
 The expanded totals also show how above-ground biomass is divided among leaf,
 bark, sapwood, and heartwood through time:
@@ -241,7 +254,7 @@ data_long %>%
   geom_area() +
   labs(x = "Patch age (yr)", y = "Above ground mass (kg/m2)") +
   theme_classic() +
-  xlim(c(0,100)) +
+  xlim(c(0, max_patch_lifetime)) +
   facet_wrap(~species_name)
 ```
 

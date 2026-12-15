@@ -60,7 +60,10 @@ applied_breaking_changes:
 # Prose read against the new numbers on every re-rendered page. Changed where
 # v19 moved the result: flexible-allometry (survival under seasonal rain, the
 # drought thresholds by height, the stem the wet plant wants), example-analysis
-# (the thin-leaved strategy now leads throughout), hydraulics-and-acclimation
+# (the thin-leaved strategy now leads throughout; its run now introduces a node
+# at least every 0.05 yr, because a run records the stand once per
+# introduction and the coarser default schedule aliased the yearly rainfall
+# cycle into a sawtooth, which master's figure also showed), hydraulics-and-acclimation
 # (the understorey differs between TF24 and TF24f; where the lag shows), and
 # stand-gradients (the leading raw-partial ratio, now computed inline).
 #
