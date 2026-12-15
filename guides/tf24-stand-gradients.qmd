@@ -90,12 +90,12 @@ bars(raw, "Raw partial  |dy/dx|", "ranked by the size of the units", TRUE) +
     subtitle = "The left ordering is an artefact; only the right one is about the stand.")
 ```
 
-The two orderings disagree, and the left one is an artefact. `theta` leads it by
-more than two orders of magnitude, with `omega` second, because both are small
-numbers, not because the stand cares about them. Everything below is in elasticities — percentage
-change in the metric per percentage change in the parameter — which is
-dimensionless and therefore comparable across columns, and which is also the form
-a trait-database correlation is quoted in.
+The two orderings disagree, and the left one is an artefact. `theta_tip` leads it
+by more than two orders of magnitude, with `omega` second, because both are small
+numbers, not because the stand cares about them. Everything below is in
+elasticities — percentage change in the metric per percentage change in the
+parameter — which is dimensionless and therefore comparable across columns, and
+which is also the form a trait-database correlation is quoted in.
 
 ## The trade-offs
 
