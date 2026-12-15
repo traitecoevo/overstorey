@@ -35,6 +35,8 @@ Five models are documented here:
   changes. It is documented alongside TF24.
 - **[TF24t](tf24t-thermal-damage.qmd)** — TF24 with a leaf energy balance and
   lasting heat damage, repair and acclimation on the leaf.
+- **TF24w** — TF24 with a private soil column under each plant's crown. It is
+  described on the [Soil water & root uptake](../soil-water.qmd) page.
 
 If you are new to these models, start with FF16. It introduces the shared
 growth and allocation framework. TF24 then shows how explicit photosynthesis
