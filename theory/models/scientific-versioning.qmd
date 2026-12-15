@@ -114,7 +114,7 @@ constant on each model class:
 
 ```cpp
 // inst/include/plant/models/ff16_model.h
-static constexpr int scientific_version = 3;
+static constexpr int scientific_version = 4;
 ```
 
 `TF24f` instead declares `approximation_revision`. The code in
@@ -171,7 +171,7 @@ of `plant`, then include it in the request:
 ```r
 tf24_id <- plant::model_id("TF24")
 logpile::resolve_request(list(model_id = tf24_id))$model_id
-#> "TF24@v3"
+#> "TF24@v19"
 ```
 
 This makes the link between the request and the installed scientific model
