@@ -71,7 +71,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../guides/initialising-a-patch.html" rel="next">
-<link href="../guides/first-individual.html" rel="prev">
+<link href="../guides/which-model.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -167,7 +167,11 @@ window.Quarto = {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../guides/index.html" aria-current="page"> 
+    <a class="nav-link active" href="../family.html" aria-current="page"> 
+<span class="menu-text">Family</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../guides/index.html"> 
 <span class="menu-text">Guides</span></a>
   </li>  
   <li class="nav-item">
@@ -236,12 +240,24 @@ window.Quarto = {
  <span class="menu-text">Guides</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../family.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The plant family</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Getting started</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/start-here.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Start here</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../guides/install.html" class="sidebar-item-text sidebar-link">
@@ -252,6 +268,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../guides/first-individual.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Your first individual</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/which-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I use?</span></a>
   </div>
 </li>
       </ul>
@@ -420,6 +442,9 @@ window.Quarto = {
 
 <div class="eyebrow">
 <p>guide</p>
+</div>
+<div class="packages-used">
+<p><strong>Packages used:</strong> <a href="../family.html#plant"><code>plant</code></a>, <a href="../family.html#fieldtrial"><code>fieldtrial</code></a>, <code>dplyr</code>, <code>tidyr</code>.</p>
 </div>
 <p>This guide moves from one individual to a <strong>patch</strong>: an area in which many plants grow and compete for resources. You will run a one-species patch, follow its nodes through time, inspect its light environment, and then add a second species.</p>
 <p>Rather than simulating every plant separately, <code>plant</code> samples the size distribution at a set of <strong>nodes</strong> and follows their changing size and density. These trajectories are the characteristics of the model’s partial differential equation. See the <a href="../theory/size-structured-pde.html">size-structured PDE</a> being solved and the <a href="../theory/implementation/characteristic-method.html">characteristic method</a> used to solve it.</p>
@@ -1303,8 +1328,8 @@ axis(1, at=108, labels="Av")
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../guides/first-individual.html" class="pagination-link" aria-label="Your first individual">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Your first individual</span>
+      <a href="../guides/which-model.html" class="pagination-link" aria-label="Which model should I use?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Which model should I use?</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

@@ -70,7 +70,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../guides/patch-dynamics.html" rel="next">
+<link href="../guides/which-model.html" rel="next">
 <link href="../guides/install.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -138,7 +138,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll me-auto">
   <li class="nav-item">
-    <a class="nav-link active" href="../guides/index.html" aria-current="page"> 
+    <a class="nav-link active" href="../family.html" aria-current="page"> 
+<span class="menu-text">Family</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../guides/index.html"> 
 <span class="menu-text">Guides</span></a>
   </li>  
   <li class="nav-item">
@@ -189,7 +193,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../guides/install.html">Getting started</a></li><li class="breadcrumb-item"><a href="../guides/first-individual.html">Your first individual</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../guides/start-here.html">Getting started</a></li><li class="breadcrumb-item"><a href="../guides/first-individual.html">Your first individual</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -207,12 +211,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Guides</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../family.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The plant family</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
  <span class="menu-text" id="quarto-sidebar-section-1-label">Getting started</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/start-here.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Start here</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../guides/install.html" class="sidebar-item-text sidebar-link">
@@ -223,6 +239,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../guides/first-individual.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text">Your first individual</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/which-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which model should I use?</span></a>
   </div>
 </li>
       </ul>
@@ -376,7 +398,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../guides/install.html">Getting started</a></li><li class="breadcrumb-item"><a href="../guides/first-individual.html">Your first individual</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../guides/start-here.html">Getting started</a></li><li class="breadcrumb-item"><a href="../guides/first-individual.html">Your first individual</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Your first individual</h1>
 </div>
@@ -397,6 +419,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div class="eyebrow">
 <p>guide</p>
+</div>
+<div class="packages-used">
+<p><strong>Packages used:</strong> <a href="../family.html#plant"><code>plant</code></a>, <a href="../family.html#fieldtrial"><code>fieldtrial</code></a>, <code>deSolve</code>.</p>
 </div>
 <p>This guide begins with the smallest unit in <code>plant</code>: one individual. You will create a plant, inspect its current state, calculate how quickly that state is changing, and grow it through time. You will then compare plants with different traits under different light conditions.</p>
 <p>We use the <a href="../theory/models/ff16.html"><code>FF16</code></a> model throughout. Its <strong>strategy</strong> stores the biological parameters for a type of plant; an <strong>individual</strong> is one plant governed by that strategy. Patch simulations later group individuals of similar age into nodes and allow them to compete, but those extra layers are not needed yet.</p>
@@ -1519,8 +1544,8 @@ Figure&nbsp;10: Height growth rate against canopy openness for low-LMA (solid) a
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../guides/patch-dynamics.html" class="pagination-link" aria-label="Patch dynamics">
-        <span class="nav-page-text">Patch dynamics</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../guides/which-model.html" class="pagination-link" aria-label="Which model should I use?">
+        <span class="nav-page-text">Which model should I use?</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
