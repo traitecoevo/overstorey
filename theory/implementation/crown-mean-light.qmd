@@ -28,12 +28,16 @@ that the light cannot drive is wasted.
 
 Take instead a crown that matches each leaf to its light, holding capacity in
 proportion to light. For that crown the single solve at the mean light is not an
-approximation. It is exact. So the two shading models are better read as two
-crowns than as an accurate calculation and a cheap one: `"deep-crown"` is a
-crown that does not adjust its leaves to their light, and `"mean-light"` is a
-crown that adjusts them fully. This page gives the argument, lists what has to
-scale with light for it to hold, and says where it stops holding. `TF24` uses
-`"mean-light"` by default.
+approximation but exact, and it is exact whether or not such a crown is the best
+one a plant could build. Proportionality is not assumed to be best. It follows,
+under conditions given below, from the way the leaf scales, which makes the
+proportional crown the one where the last unit of capacity earns the same at
+every leaf. So the two shading models are better read as two crowns than as an
+accurate calculation and a cheap one: `"deep-crown"` is a crown that does not
+adjust its leaves to their light, and `"mean-light"` is a crown that adjusts
+them fully. This page gives the argument, lists what has to scale with light for
+it to hold, and says where it stops holding. `TF24` uses `"mean-light"` by
+default.
 
 ## Whose nitrogen is being distributed
 
@@ -98,16 +102,29 @@ because $E(z)/\bar E$ averages to one. The right-hand side is one leaf solved at
 the crown's mean light with the crown's mean traits, which is the `"mean-light"`
 model.
 
-Over most of the range of light the proportional distribution is also the best
-one. A plant with a fixed total of the bundle to distribute gains most by
-equalising, across its leaves, the return on the last unit placed in each
-[@Field-1983; @Sands-1995]. The derivative of a function that is homogeneous of
-degree one depends only on the ratio $Q_{\rm int}/c$, and @eq-crown-proportional
-makes that ratio the same at every depth, so every leaf has the same marginal
-return. Where a leaf's rate rises ever more slowly with $c$, that is, where $a$
-is concave in $c$, no other distribution of the same total does better. The leaf
-is concave in this sense except in deep shade, which is taken up at the end of
-the page.
+## Equal returns, and when they are best
+
+@eq-crown-mean-rate is an identity. It says what the single solve adds up to,
+and makes no claim that a plant should build the proportional crown. Whether it
+should is a separate question, and the theory of nitrogen distribution answers
+it with a different condition: a plant with a fixed total to distribute gains
+most by equalising, across its leaves, the return on the last unit placed in
+each [@Field-1983; @Sands-1995]. In general the distribution that equalises
+returns need not be proportional to light.
+
+For a homogeneous leaf the two coincide. The derivative of a function that is
+homogeneous of degree one depends only on the ratio $Q_{\rm int}/c$, and
+@eq-crown-proportional makes that ratio the same at every depth, so every leaf
+has the same marginal return, and the same rate per unit of light. The same is
+true of each thing in the bundle taken on its own, because each of them stands
+in the same ratio to light at every depth. Where a leaf's rate rises ever more
+slowly with what it holds, that is, where $a$ is concave in $c$, no other
+distribution of the same totals does better.
+
+Two conditions therefore sit behind reading the proportional crown as the best
+one, and both are taken up at the end of the page. Everything in the bundle has
+to be free to follow light, the conductances as well as the nitrogen, and the
+leaf has to be concave, which it is except in deep shade.
 
 @eq-crown-mean-rate holds at each instant, so it holds for a day's or a year's
 total, as long as the openness profile is the same throughout. Nitrogen moves
@@ -199,6 +216,17 @@ under `"mean-light"`.
   holds there. What fails is the proportional crown being the better of the two,
   so in deep shade `"mean-light"` gives less assimilation than `"deep-crown"`,
   not more.
+- **Only part of the bundle follows light.** The proportional crown equalises
+  returns because everything a leaf holds moves together. If a plant can move
+  nitrogen but cannot build more conductance to its sunlit leaves, the best
+  distribution of capacity is shallower than light [@Peltoniemi-2012]. Take two
+  leaves at 1500 and 300 $\mu$mol m^-2^ s^-1^ with `TF24`'s default traits. When
+  conductance and the scale of the hydraulic cost follow light, the best share
+  of capacity for the sunlit leaf is the proportional one, 1.67 times the
+  crown's mean. When they are the same for both leaves it is about 1.3 times the
+  mean, and the single solve, which describes a crown that this plant cannot
+  build, overstates its assimilation by 6 to 9%, depending on how dry the soil
+  is.
 - **One supply path.** The single solve gives every leaf of the crown the same
   path from the soil. Leaves at the top of a tall crown in fact sit at the end
   of a longer path and a larger gravitational head.
