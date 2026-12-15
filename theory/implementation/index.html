@@ -46,7 +46,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-124faeef216649f543997e4837e14bf4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-829301be23fbde2a7a69d2d0ef346a1c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -387,6 +387,12 @@ window.Quarto = {
  <span class="menu-text">Canopy &amp; light-environment models</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../theory/implementation/crown-mean-light.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A crown solved at its mean light</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -485,6 +491,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="canopy-and-shading-models">Canopy and shading models</h2>
 <p>Every plant both experiences and contributes to a shared light environment. Different canopy models trade biological detail for speed, so the appropriate choice depends on whether the goal is stand dynamics, demographic equilibrium, or eco-evolutionary analysis.</p>
 <p>Read <a href="../../theory/implementation/canopy-models.html">Canopy models</a> for the available shading models, their computational cost, and the reason PPA requires a smoothed light profile under adaptive ODE stepping.</p>
+<p>Read <a href="../../theory/implementation/crown-mean-light.html">A crown solved at its mean light</a> for what the <code>"mean-light"</code> model assumes about a crown, and why it is exact for a crown that holds capacity in proportion to light.</p>
 </section>
 <section id="numerical-tools-inside-the-solver" class="level2">
 <h2 class="anchored" data-anchor-id="numerical-tools-inside-the-solver">Numerical tools inside the solver</h2>
