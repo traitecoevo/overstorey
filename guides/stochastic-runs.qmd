@@ -59,9 +59,9 @@ rate over that area as a Poisson process in continuous time, not taken from
 `p$node_schedule_times`; the times drawn are in `res$scenario$p`. Deaths are
 drawn every `stochastic_death_interval` years, 0.01 by default.
 
-`tidy()` of a stochastic result is an array per species, indexed by variable,
-time and individual, with an `is_alive` attribute that says which individuals
-were alive at which time:
+`tidy()` of a stochastic result holds an array per species, indexed by
+variable, time and individual; `tidy(res)$species` carries an `is_alive`
+attribute that says which individuals were alive at which time:
 
 ```{r}
 #| label: tidy
@@ -88,8 +88,8 @@ density_at_end(res)
 The deterministic run is the limit of the stochastic one as the area grows, and
 the two do not agree in a small patch, however many patches you average. The
 reason is that the light a plant sees is a nonlinear function of the plants
-around it, so the average of a random stand is not the stand at the average. Here, a
-small patch ends with fewer plants than the deterministic density says.
+around it, so the average of a random stand is not the stand at the average.
+Here, a small patch ends with fewer plants than the deterministic density says.
 
 Here is the mean density at age 40 over many patches at each of two areas,
 beside the deterministic one:

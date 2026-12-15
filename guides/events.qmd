@@ -52,9 +52,10 @@ c(undisturbed = undisturbed$offspring_production,
   harvested = harvested$offspring_production)
 ```
 
-Offspring production is higher with the harvest here. An events list that names no node introduction
-is the default run plus the events, so the stand above is introduced exactly as
-`p` says.
+Offspring production is higher with the harvest here. An events list that
+names no node introduction is the default run plus the events, so the stand
+above is introduced on `p`'s schedule, with the introductions the runner adds
+around a harvest (below).
 
 To select which plants are removed, give a size band. `size_min` alone takes
 everything above a size, and both together thin one size class; `species`
@@ -191,7 +192,7 @@ post-event environment. Because every event is a stop time, adding one changes
 the solver's steps, and a run with events differs from one without at the
 solver's tolerance even away from the event.
 
-`census(time)` changes nothing; it is a time the run lands on, so that the
+`census(time)` acts on nothing; it is a time the run lands on, so that the
 recorded steps hold the stand there. Use it to read the stand at a particular
 age.
 

@@ -85,26 +85,27 @@ The message gives the time it failed at, the step size, and the state that was
 refused, here a soil layer holding about 28 times its saturation. Three things
 follow from reading it.
 
-- **"already at the minimum" is about the floor, not about accuracy.** Here the
-  floor was raised, so lowering it again is the fix. At the default of $10^{-6}$
-  years the floor is rarely the limit; if you meet this message with the default,
-  the state really is one the model cannot represent, and the reason quoted is
-  what to investigate.
-- **The time says where to look.** Run to just before it with `run(p, until = )`,
-  which stops at the first step boundary at or past the time, and read the
-  patch there:
+- **"already at the minimum" is about the floor, not about accuracy.** Here
+  the floor was raised, so lowering it again is the fix. At the default of
+  $10^{-6}$ years the floor is rarely the limit; if you meet this message with
+  the default, the state really is one the model cannot represent, and the
+  reason quoted is what to investigate.
+- **The time says where to look.** Run to just before it, with the same
+  `control`, using `run(p, until = )`, which stops at the first step boundary
+  at or past the time, and read the patch there:
 
   ```{r}
   #| label: until
-  early <- run(p, until = 0.3)
+  early <- run(p, until = 0.3, control = control(ode_step_size_min = 0.5))
   early$time
   patch <- early$solver$patch
   patch$ode_state_valid(patch$ode_state)
   ```
 
   Continue it with `run(early)`.
-- **Tighter tolerances do not help.** The step was refused because of what
-  the state is, not because its error estimate was large.
+- **Tighter tolerances can hide it, not fix it.** With the same raised floor,
+  `ode_tol_rel = ode_tol_abs = 1e-8` lets this run finish, because the steps
+  they choose never reach the refused state. The fix is still the floor.
 
 ## Counting what a run did
 
@@ -206,9 +207,14 @@ cost(again)
 ```
 
 Refine once for each parameter set that matters, keep `pars`, and run that.
-**4. Take TF24's own step control.** `control_tf24()` sets the tolerances TF24
-is tuned for and steps its soil separately. It is the one remedy here that
-changes the answer, slightly, in return for fewer steps:
+Refinement is not only about speed: it moves the answer. Here it moves the
+offspring production by about 0.5%, and the family's accuracy contract states
+its 1% for a refined schedule, so a result you rely on should be refined.
+
+**4. Take TF24's own step control.** `control_tf24()` sets tolerances for TF24
+and steps its soil separately. It changes the answer slightly, in return for
+fewer steps, and how TF24's soil should be stepped is still an open question
+in the family's support tiers, so check it as step 5 says before relying on it:
 
 ```{r}
 #| label: control-tf24
@@ -219,12 +225,15 @@ rbind(default = cost(run(p)),
 **5. Keep `control_accurate()` for checking.** It tightens the tolerances and
 the schedule threshold, and puts the soil tolerance back to that of every other
 state. Use it once, on the final parameters, to see whether the default moved
-the answer, and compare the two:
+the answer. Refine the schedule on both sides: without refinement the schedule
+threshold is never read, and the two controls can agree closely while both are
+a per cent from the refined answer.
 
 ```{r}
 #| label: accurate
-accurate <- run(p, control = control_accurate())
-rbind(default = cost(run(p)), accurate = cost(accurate))
+default <- run(p, refine_schedule = TRUE)
+accurate <- run(p, control = control_accurate(), refine_schedule = TRUE)
+rbind(default = cost(default), accurate = cost(accurate))
 ```
 
 If the offspring production agrees to the accuracy you need, the default was
