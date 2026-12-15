@@ -170,15 +170,18 @@ carbon-water economy while imposing a cost elsewhere.
   unit leaf area and does not grow with sapwood volume; a higher Huber value
   lowers it instead, by raising the stem's conductance.
 - **Wood density**, $\rho$, is sapwood mass per unit volume. It makes a given
-  volume of sapwood more expensive to construct. In the current default
-  parameterisation that is all it does. The trade-offs can also link density
+  volume of sapwood more expensive to construct, and because the storage
+  pool's capacity is proportional to sapwood mass, a denser stem also holds
+  more reserves. It does not change cavitation resistance. The trade-offs can
+  also link density
   to mortality (`d_I`), to the scale of the hydraulic cost (`TF24_cost_scale`)
   and to sapwood turnover (`k_s`), but the exponents of all three links are
   zero by default, and no link from density to cavitation resistance exists.
 - **Sapwood-specific conductivity**, $K_{\rm s}$, describes how quickly a
   unit of sapwood can transport water when none of its conductivity has been
-  lost. Like the Huber value it is the value at the stem's tip, and the
-  whole-stem value by default. High conductivity improves water transport. In
+  lost. It is the value at the stem's tip: by default conduits widen towards
+  the base (`D_c = 0.2`), so conductivity rises down the stem from this value.
+  High conductivity improves water transport. In
   the current parameterisation it also determines $p_{50}$ and, through it,
   the vulnerability-curve parameters $b$ and $\psi_{crit}$; this is the
   model's hydraulic safety--efficiency trade-off. The curve's shape, $c$, is

@@ -113,14 +113,15 @@ PPA also changes how the light profile is assembled:
   light decreases by a fixed optical depth
   (`control$ppa_layer_optical_depth`) in each layer. Assimilation is evaluated
   at the crown centre, as in `"crown-centre"`, but reads this stepped profile.
-  A hard step is not differentiable and causes the ODE solver to fail, so layer
-  boundaries are smoothed with a $C^1$-continuous ramp whose width is set by
-  `control$ppa_layer_smoothing`. This creates two versions of the single
-  `"ppa"` model, paralleling the Flat Top pair below: **PPA (hard step)**
-  (`ppa_layer_smoothing = 0`) is the literal field discretisation (e.g. Strigul
-  2008, FATES). It is discontinuous and does not run in `plant`'s adaptive
-  solver. **PPA (smoothed)** (`ppa_layer_smoothing > 0`, default `0.3`) is the
-  runnable version.
+  A hard step is discontinuous, which the adaptive ODE solver crosses only by
+  shrinking its step to the jump, so layer boundaries are smoothed with a
+  $C^1$-continuous ramp whose width is set by `control$ppa_layer_smoothing`.
+  This creates two versions of the single `"ppa"` model, paralleling the Flat
+  Top pair below: **PPA (hard step)** (`ppa_layer_smoothing = 0`) is the
+  literal field discretisation (e.g. Strigul 2008, FATES). It is
+  discontinuous, and `plant`'s adaptive solver runs it only at many times the
+  cost of the smoothed version. **PPA (smoothed)** (`ppa_layer_smoothing > 0`,
+  default `0.3`) is the version to use.
 
 The remaining two models change *competition* itself: the shade a plant casts.
 Instead of spreading leaf area through the crown, they collapse it towards a

@@ -103,9 +103,9 @@ the collar potential in MPa as `opt_root_psi`, in the same positive-magnitude
 convention: TF24's newly optimised value, and the potential TF24f's tracked
 position implies. Plotting them together shows how closely the state tracks: at
 this gain it lies on the optimum through the steep changes of the first years,
-and the acclimation lag shows only where the optimum turns sharply, as between
-about years 12 and 22, where the tracked state cuts the corners of the
-optimum's turns. After that the two stay within a few hundredths of an MPa.
+and the acclimation lag shows where the optimum turns, as between about years
+12 and 22, where the tracked state cuts the corners of the optimum's turns.
+Throughout the run the two stay within a few hundredths of an MPa.
 
 ```{r}
 #| label: tracking

@@ -606,8 +606,8 @@ data %>%
 The explicit calculation is useful for seeing where the three curves come from.
 The leaf object also performs the same sequence in a single call,
 `profit_psi_stem_TF`, used below. A TF24 plant in a stand does not call it: it
-solves on the collar route, through the leaf's `optimise()`, with the
-`TF24_floor` cost curve.
+solves on the collar route, by the leaf's `find_root_collar_psi_for()`, with
+the `TF24_floor` cost curve.
 
 ```{r}
 f <- function(psi_stem){

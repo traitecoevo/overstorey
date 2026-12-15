@@ -511,14 +511,15 @@ adaptive solver.
 
 Fixed-step integration removes one of the solver's safeguards. Forward Euler
 will march across *anything*, including a discontinuous right-hand side that the
-adaptive solver correctly refuses. It may still return numbers, but those
-numbers can be artefacts of where the step grid falls rather than an
-approximation that improves as the grid is refined.
+adaptive solver can cross only by shrinking its step to the jump. It may still
+return numbers, but those numbers can be artefacts of where the step grid falls
+rather than an approximation that improves as the grid is refined.
 
 `plant`'s experimental **PPA hard-step** shading variant
 (`ppa_layer_smoothing = 0`, the literal field discretisation) is exactly such a
-case: its light profile is discontinuous in height, so the adaptive solver fails
-with *"Cannot achieve the desired accuracy"*. Under a fixed step it runs. The
+case: its light profile is discontinuous in height, so the adaptive solver
+finishes only after many times the steps of the smoothed run (see
+[canopy models](canopy-models.qmd)). Under a fixed step it runs cheaply. The
 test of whether that result *means* anything is convergence: does it settle as
 the step shrinks? We compare it with the smoothed variant
 (`ppa_layer_smoothing = 0.3`), which is a well-posed, continuous problem.
