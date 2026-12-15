@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-829301be23fbde2a7a69d2d0ef346a1c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-124faeef216649f543997e4837e14bf4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -335,6 +335,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../theory/adaptive-dynamics/solving_attractors.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Finding evolutionary attractors</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../theory/adaptive-dynamics/canonical_equation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Following evolution with the canonical equation</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -775,7 +781,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="do">## history[[1]] is the initial (empty) patch; the rest are the state after</span></span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="do">## each introduction. Recompute species 1's per-node competition error.</span></span>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> <span class="fu">lapply</span>(scm<span class="sc">$</span>history[<span class="sc">-</span><span class="dv">1</span>], <span class="cf">function</span>(h)</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    h<span class="sc">$</span>species[[<span class="dv">1</span>]]<span class="sc">$</span><span class="fu">compute_competition_effect_by_nodes_error</span>(h<span class="sc">$</span><span class="fu">compute_competition</span>(<span class="dv">0</span>)))</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    h<span class="sc">$</span><span class="fu">compute_competition_effect_error_by_node_for_species_i</span>(<span class="dv">1</span>))</span>
 <span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  ncol <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">lengths</span>(rows))</span>
 <span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(rows, <span class="cf">function</span>(r) <span class="fu">c</span>(r, <span class="fu">rep</span>(<span class="cn">NA</span>, ncol <span class="sc">-</span> <span class="fu">length</span>(r)))))</span>
 <span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>}</span>
