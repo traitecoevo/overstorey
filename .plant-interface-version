@@ -36,8 +36,10 @@ applied_breaking_changes:
 # (plant#913, absorbed by re-rendering guides/events); the drivers shared
 # between copies (plant#928, C++ only); schedule_utils.h and
 # stochastic_utils.h folded (plant#915, C++ only). No equation in plant's or
-# phylloptim's registry changed between the two pins, so pages that only
-# display registry equations keep their freezes.
+# phylloptim's registry changed between the two pins. Every page that displays
+# registry equations was checked against the registry at this pin: only
+# theory/size-structured-pde still showed an older canopy_openness, from a
+# freeze older than the previous pin, and it is re-rendered here.
 # FF16 (v4) and K93 (v3) are unchanged between the pins, so FF16 and K93
 # pages keep their freezes.
 # Absorbed by re-rendering, no source change: TF24 v19 (plant#930: fine roots
@@ -52,8 +54,15 @@ applied_breaking_changes:
 # theory/models/tf24t-thermal-damage, theory/models/scientific-versioning,
 # theory/soil-water and theory/assimilation-hydraulics. Also re-rendered, for
 # edits: guides/stochastic-runs (first render), theory/models/k93 and
-# theory/implementation/characteristic-method. Every other page keeps the
-# freeze of an earlier pin until it is next edited.
+# theory/implementation/characteristic-method; and theory/size-structured-pde,
+# for its registry display. Every other page keeps the freeze of an earlier pin
+# until it is next edited.
+# Prose read against the new numbers on every re-rendered page. Changed where
+# v19 moved the result: flexible-allometry (survival under seasonal rain, the
+# drought thresholds by height, the stem the wet plant wants), example-analysis
+# (the thin-leaved strategy now leads throughout), hydraulics-and-acclimation
+# (the understorey differs between TF24 and TF24f; where the lag shows), and
+# stand-gradients (the leading raw-partial ratio, now computed inline).
 #
 # Earlier pin, develop@cbc3be0c (2026-11-23):
 # Every non-post page's R code was run at that pin (knitr::purl, then Rscript).
