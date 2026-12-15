@@ -65,7 +65,11 @@ applied_breaking_changes:
 # introduction and the coarser default schedule aliased the yearly rainfall
 # cycle into a sawtooth, which master's figure also showed), hydraulics-and-acclimation
 # (the understorey differs between TF24 and TF24f; where the lag shows), and
-# stand-gradients (the leading raw-partial ratio, now computed inline).
+# stand-gradients (the leading raw-partial ratio, now computed inline), and
+# canopy-models (a hard PPA step, ppa_layer_smoothing = 0, now finishes, at
+# about 65 times the smoothed run's steps, where the page said it failed; the
+# flat-top box is refused for having no slope, as the fixed-knot light field
+# needs one).
 #
 # Earlier pin, develop@cbc3be0c (2026-11-23):
 # Every non-post page's R code was run at that pin (knitr::purl, then Rscript).

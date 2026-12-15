@@ -433,7 +433,7 @@ steps required by its stiff profile. This also explains why discrete-layer
 schemes are unproblematic in large models that use fixed timesteps. There, a
 stepped, stiff profile costs no additional steps, so the difficulty does not
 appear. `plant`'s adaptive solver makes stiffness visible and, as the next
-section shows, makes a *hard* step fail outright. `"deep-crown"` remains the
+section shows, makes a *hard* step very costly. `"deep-crown"` remains the
 default because it is the most faithful representation of within-crown light
 capture and has no speed penalty relative to earlier versions of `plant`.
 
@@ -454,28 +454,33 @@ larger than the requested tolerance, the solver *rejects* the step and retries
 with a smaller one. This relies on a smooth solution: halving the step should
 roughly quarter the error.
 
-That assumption fails at a discontinuity. However small the step becomes, a
-step that straddles the jump has an O(jump) error that never falls below the
-tolerance. The solver keeps rejecting and shrinking the step until it gives up.
-This is exactly what happens with a hard step (`ppa_layer_smoothing = 0`):
+That assumption fails at a discontinuity. A step that straddles the jump has an
+O(jump) error that does not fall the way a smooth solution's does, so the solver
+rejects step after step, shrinking each one, until a step is small enough to
+cross the jump within the tolerance. With a hard step
+(`ppa_layer_smoothing = 0`) the run finishes, but only after many times the
+steps of the smoothed one:
 
 ```{r}
 #| label: ppa-hard
 ctrl_hard <- Control()
 ctrl_hard$shading_model <- "ppa"
 ctrl_hard$ppa_layer_smoothing <- 0      # hard step, no smoothing
+ctrl_smooth <- Control()
+ctrl_smooth$shading_model <- "ppa"      # the default smoothing
 
-tryCatch(
-  run(patch, control = ctrl_hard),
-  error = function(e) conditionMessage(e)
-)
+attempts <- function(ctrl) {
+  solver <- run(patch, control = ctrl)$solver
+  c(steps = length(solver$ode_times) - 1, rejected = solver$ode_rejections)
+}
+rbind(hard = attempts(ctrl_hard), smoothed = attempts(ctrl_smooth))
 ```
 
 A *fixed* schedule (a grid of times in `p$ode_times`) avoids the error-control
 loop because it simply takes its prescribed steps. However, it then has no
 protection against a large explicit step overshooting the jump, which sends
 growth to non-finite values unless the schedule is very fine. A hard step is
-therefore not robustly handled by either approach.
+therefore costly for the adaptive solver and fragile on a fixed schedule.
 
 Changing the rounding direction (using light at the top rather than the bottom
 of a layer) does not solve this. The problem is the discontinuity, not its
@@ -544,9 +549,10 @@ The box profile is a step; the soft box replaces that step with a
 continuous-but-incorrect drop concentrated near the crown centre.
 
 **The hard step does not even run.** When summed across a population of discrete
-nodes, step competition produces a discontinuous, piecewise-constant patch
-light profile. The adaptive light-environment spline cannot represent it, so the
-model fails before a stand develops:
+nodes, step competition produces a discontinuous, piecewise-constant patch light
+profile. The light-environment spline is built from the profile's values and its
+vertical slopes at fixed heights, and a step has no slope, so `plant` refuses
+the stand before it develops:
 
 ```{r}
 #| label: box-fail
