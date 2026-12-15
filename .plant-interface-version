@@ -4,9 +4,9 @@
 # applied by hand before this marker existed (#44); the keys below are those
 # applied after it. Posts are pinned to the plant they were built with and are
 # not migrated.
-migrated_on: 2026-11-23
+migrated_on: 2026-12-16
 plant_version: 2.0.0.9002
-plant_ref: develop@cbc3be0c (2026-11-23; odelia 0.12.4 @v0.12.4, phylloptim 0.42.0 @1272b90, plantpress 0.1.0 @474600e)
+plant_ref: develop@5fbfad12 (2026-12-16; odelia 0.12.10 @v0.12.10, phylloptim 0.42.4 @2a1b7e9, plantpress 0.1.0 @474600e, fieldtrial @4eba197, regnans @3146976)
 baseline_before_marker: develop@fc1ccc86
 applied_breaking_changes:
   - one-run-verb  # plant#779: run_scm(), grow_individual_to_*() -> run(); scm_base_parameters() -> base_parameters()
@@ -18,13 +18,34 @@ applied_breaking_changes:
   - individual-run-in-cxx  # plant#869: the OdeRunner and IndividualRunner R6 classes -> run(individual, times = ); tf24t-thermal-damage's running-mean chunk, and ode-stepping's prose on how run() drives the C++ IndividualRunner
   - tf24f-collar-position  # plant#808: TF24f's state opt_root_psi_state (a potential) -> collar_position (the logit of the collar's position in its feasible bracket); tf24-hydraulics-and-acclimation reads the collar potential from the aux opt_root_psi, and its prose and theory/models/tf24.qmd's describe the new state
   - tf24-theta-tip  # plant#881: TF24's s$pars$theta -> s$pars$theta_tip (the old name reads NULL, without an error); tf24-nsc-storage's capacity helper
-# Pending: Node and Species read-only (plant#873). The one call site,
-# node-spacing.qmd's compute_competition_effect_by_nodes_error(), moves to the
-# patch's method in overstorey#56; add the key when it lands.
-# Pending, prose only: guides/tf24-stand-gradients.qmd names the `theta` column,
-# which plant#881 renamed theta_tip. Its code runs at this pin and its freeze is
-# from before the rename, so the prose matches what the page shows; update it
-# when the page is re-rendered.
+  - unexported-internals  # plant#953: K93_Parameters() -> base_parameters("K93") (theory/models/k93); Leaf() -> phylloptim::Leaf() with its member names, and set_supply_multilayer() before set_physiology(), since phylloptim's leaf starts on the single-potential path (theory/assimilation-hydraulics); run_plant_benchmarks() -> plant:::run_plant_benchmarks() in contributing/profiling's prose; the guides' plant:::trapezium() and plant:::pad_list_to_array() -> base R (emergent-properties, initialising-a-patch, patch-dynamics); the family page's clash paragraph
+  - plant-registry  # plant#953: plant::model_registry() -> plant::plant_registry(); R/registry-display.R
+# Node and Species read-only (plant#873): node-spacing reads the competition
+# error from the patch since overstorey#56. tf24-stand-gradients' prose names
+# theta_tip (plant#881), and the leaf page's Huber value is theta_tip, as the
+# registry writes it.
+# Move to develop@5fbfad12 (2026-12-16): every non-post page's R code was run at
+# this pin (knitr::purl, then Rscript); all run once the leaf page had the fix
+# above. Every executed non-post page was then re-rendered, including the three
+# guides overstorey#63 added unexecuted (events, stochastic-runs,
+# when-a-run-fails-or-is-slow), which now execute. FF16 and K93 output was run
+# at both pins: first-individual, initialising-a-patch, patch-dynamics,
+# emergent-properties, self-thinning, node-spacing, k93, assembly,
+# canonical_equation and solving_attractors print the same at cbc3be0c and
+# 5fbfad12, so their freeze diffs are from the older pins those freezes were
+# made at; assembly_fitmax's optimum lma moves from 0.1482181 to 0.1482211, not
+# quoted in prose. TF24 v19 (plant#923-#931) moves every TF24 page;
+# example-analysis's thick-leaved strategy now barely establishes, and its
+# prose says so.
+# Pending, prose only: theory/soil-water.qmd's text describes the inflow chain
+# and clamp from before TF24 v18's saturation limit (plant#833); its registry
+# displays now show s_0, q_out,i = q_in,i+1 and the Simpson mean conductivity.
+# The page needs a short section on what a nearly full layer accepts.
+# Checked and not affected at 5fbfad12: harvest and extreme introductions
+# (plant#913; no page compares a run's events with those requested);
+# extrinsic_drivers() in C++ (plant#928; no page names it); run(threads =)
+# (plant#903). The folded solver headers (plant#915): package-organisation no
+# longer lists schedule_utils.h.
 # Every non-post page's R code was run at this pin (knitr::purl, then Rscript).
 # All run, except node-spacing (above) and the three regnans pages
 # (theory/adaptive-dynamics/assembly_fitmax, assembly_stochastic,

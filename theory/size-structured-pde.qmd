@@ -164,15 +164,15 @@ registry_display("canopy_openness", "eq-light")
 
 where $A_{\rm l}(H)$ is the total leaf area of a plant with height $H$, $Q(z, H)$ is the fraction of
 this leaf area situated above height $z$ for plants of height $H$,
-$k_{\rm I}$ is the light extinction coefficient, $A_{\rm P}$ is the ground area
-of the patch (1 by default), and $K$ is the number of species in the
-metacommunity.
+$k_{\rm I}$ is the light extinction coefficient, and $K$ is the number of
+species in the metacommunity.
 
 Read @eq-light from the inside out. For species $i$, the integral totals leaf
 area above $z$ across all plant heights; the sum then combines the $K$ species.
-Dividing by $A_{\rm P}$ turns that total into leaf area per unit ground area,
-multiplying by $k_{\rm I}$ converts it into optical depth, and the
-exponential converts optical depth into the fraction of light that remains.
+Because $N$ is a density per unit ground area, that total is already leaf area
+per unit ground area. Multiplying by $k_{\rm I}$ converts it into optical
+depth, and the exponential converts optical depth into the fraction of light
+that remains.
 The result is a single patch light profile that every plant both contributes to
 and experiences.
 

@@ -231,8 +231,9 @@ the maximum electron transport rate.
 
 The curvature of the co-limitation below is $\theta$ (`curv_fact_colim`),
 while the light-response curvature above is $\theta_J$
-(`curv_fact_elec_trans`). The Huber value in the cost section is also written
-$\theta$, in `plant`'s notation; the two are unrelated.
+(`curv_fact_elec_trans`). The Huber value in the cost section is written
+$\theta_{\rm tip}$ (`theta_tip`), in `plant`'s notation; it is unrelated to
+either.
 :::
 
 The Rubisco-limited rate, and the net assimilation that combines the two
@@ -443,16 +444,16 @@ registry_display("TF24.leaf_specific_conductance")
 ```
 
 Here, $K_{\rm s}$ is the sapwood-specific conductivity of the terminal segment,
-$\theta~(m^2~sapwood~m^{-2}~leaf~area)$ is the Huber value, and
-$e^{\delta_{\rm s}}$ scales it to the Huber value the plant carries, which
-departs from $\theta$ when its canopy has thinned. $L_{\rm eff}$ is the stem's
+$\theta_{\rm tip}~(m^2~sapwood~m^{-2}~leaf~area)$ is the Huber value at the
+tip, and $e^{\delta_{\rm s}}$ scales it to the Huber value the plant carries,
+which departs from $\theta_{\rm tip}$ when its canopy has thinned. $L_{\rm eff}$ is the stem's
 effective hydraulic path length. It runs from the stem base to the mean height
 of leaf area, $\eta_c H$, where $H$ is plant height and
 $\eta_c~(unitless)[0,1]$ describes the average relative position of leaves
 within the canopy. Because conduits widen towards the base, $L_{\rm eff}$ is
 much shorter than $\eta_c H$ in a tall plant; it equals $\eta_c H$ only with
 no widening and no terminal segment. The [TF24 strategy](models/tf24.qmd)
-provides more context for these quantities. $K_{\rm s}$, $\theta$, and $c$
+provides more context for these quantities. $K_{\rm s}$, $\theta_{\rm tip}$, and $c$
 parameterise the hydraulic relationships, while the TF24 hyper-parameterisation
 handles the remaining parameter links. Plant height is a dynamic state, so
 $k_{max}$ can change as the plant grows.
