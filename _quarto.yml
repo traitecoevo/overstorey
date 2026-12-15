@@ -40,6 +40,8 @@ website:
     pinned: true
     logo: assets/leaf-mark.svg
     left:
+      - text: "Family"
+        file: family.qmd
       - text: "Guides"
         file: guides/index.qmd
       - text: "Theory"
@@ -73,10 +75,13 @@ website:
       style: floating
       contents:
         - guides/index.qmd
+        - family.qmd
         - section: "Getting started"
           contents:
+            - guides/start-here.qmd
             - guides/install.qmd
             - guides/first-individual.qmd
+            - guides/which-model.qmd
         - section: "Running the model"
           contents:
             - guides/patch-dynamics.qmd
@@ -160,6 +165,11 @@ website:
     right:
       - text: "License"
         href: "https://github.com/traitecoevo/plant/blob/master/LICENSE"
+
+# Adds the "Packages used" line to each guide after execution, so frozen
+# output stays valid.
+filters:
+  - assets/guide-packages.lua
 
 bibliography: assets/refs.bib
 csl: assets/mee.csl

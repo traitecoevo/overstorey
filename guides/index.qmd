@@ -7,19 +7,26 @@ task-oriented · start here
 :::
 
 These guides are for readers who want to learn `plant` by running small,
-complete examples. If you are new to the package, work through **Getting
-started** in order, then move on to patches, strategies, and environmental
-drivers. For the ideas behind the model, read the
+complete examples. If you are new to the package, follow
+[Start here](start-here.qmd), or work through **Getting started** in order, then
+move on to patches, strategies, and environmental drivers. `plant` is one of six
+packages that work together, and [the plant family](../family.qmd) says what
+each is for. Each guide names the packages it uses in a line under its title.
+For the ideas behind the model, read the
 [theory](../theory/index.qmd). For function arguments and return values, use the
 [reference site](https://traitecoevo.github.io/plant/reference/).
 
 ## Getting started
 
+- [Start here](start-here.qmd) — a short path through these guides for a
+  newcomer.
 - [Installation](install.qmd) — install `plant` and check that it loads.
 - [Your first individual](first-individual.qmd) — grow a single plant and read
   its state, rates, and trajectory.
+- [Which model should I use?](which-model.qmd) — when FF16, K93 or TF24 fits,
+  and which variants are experimental.
 
-After these two pages, continue to [Patch dynamics](patch-dynamics.qmd). A
+After these pages, continue to [Patch dynamics](patch-dynamics.qmd). A
 patch is the smallest simulation in which plants compete with one another.
 
 ## Running the model

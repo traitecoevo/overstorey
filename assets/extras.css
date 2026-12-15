@@ -86,3 +86,9 @@ mjx-container, .math, .math.inline, .math.display {
 @media (prefers-reduced-motion: reduce) {
   .btn-sun:hover, .btn-ghost:hover { transform: none; }
 }
+
+/* The "Packages used" line under a guide's eyebrow (assets/guide-packages.lua). */
+.packages-used {
+  font-size: 0.9rem;
+  margin-bottom: 1.2rem;
+}
