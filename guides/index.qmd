@@ -39,6 +39,13 @@ patch is the smallest simulation in which plants compete with one another.
   rainfall or birth rates.
 - [Calibration](calibration.qmd) — understand what calibration requires and
   where it sits in the wider `plant` workflow.
+- [When a run fails or is slow](when-a-run-fails-or-is-slow.qmd) — read a
+  refusal, count what a run did, and the order in which to try remedies.
+- [Events](events.qmd) — harvests, rainfall and resource pulses and climate
+  extremes, and invasion fitness under them.
+- [Stochastic runs](stochastic-runs.qmd) — simulate a finite stand of
+  individuals (experimental), and why its mean differs from the deterministic
+  stand.
 
 ## Worked examples
 

@@ -247,9 +247,21 @@ holds one species' strategy.
 :   One advance of every ODE state from time $t$ to $t + h$, where $h$ is the
     step size.
 
+[Rejected step]{#rejected-step}
+:   A step attempt the solver throws away and retries smaller, because its
+    error estimate was too large or the state it reached was one the model
+    refuses. A run's `solver$ode_rejections` counts them; see [when a run fails
+    or is slow](guides/when-a-run-fails-or-is-slow.qmd).
+
 [Stepper]{#stepper}
 :   The numerical method that takes one step and estimates that step's error,
     such as RK45.
+
+[Event]{#event}
+:   A `(time, action)` pair applied between solver legs: the solver stops at the
+    time, the action changes the patch, and integration resumes. Node
+    introductions are events, as are harvests, resource pulses and climate
+    extremes; see [events](guides/events.qmd).
 
 [Solver]{#solver}
 :   The code that drives a stepper across an interval, choosing each step size

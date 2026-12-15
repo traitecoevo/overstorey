@@ -1,0 +1,183 @@
+---
+title: "Stochastic runs"
+# Not yet rendered: the pinned plant predates the functions this page calls.
+# Set both to their defaults when renv.lock moves to a plant that has them.
+execute:
+  eval: false
+  freeze: false
+---
+
+::: {.eyebrow}
+guide
+:::
+
+::: {.callout-warning}
+The stochastic runner is **experimental**. It is exported and tested, but it is
+not held to the family's accuracy figure, its interface may change without
+migration notes, and its results should be checked against the deterministic
+run before they are relied on. See
+[supported and experimental](https://github.com/traitecoevo/plant-meta/blob/main/governance/support-tiers.md)
+for what that means.
+:::
+
+The deterministic run follows a continuous size distribution: a density of
+plants per square metre, with no individual in it. `run(method = "stochastic")`
+instead simulates a finite stand. Plants arrive at random, each establishes or
+not by chance, each dies by chance, and what you get back is a list of
+individuals. It is the way to ask what a small patch does when chance matters,
+and the way to check that the deterministic run is what it should be the
+average of.
+
+```{r}
+#| label: setup
+library(plant)
+
+# Forty years of one FF16 species.
+params <- base_parameters("FF16")
+params$hyperpar <- fieldtrial::tradeoffs("FF16")
+params$max_patch_lifetime <- 40
+p <- add_strategies(params, trait_matrix(0.0825, "lma"))
+```
+
+## Running one
+
+The method is an argument of `run()`, and everything else about the scenario is
+the same. Seed R's random number generator first to repeat a run:
+
+```{r}
+#| label: one-run
+set.seed(1)
+res <- run(p, method = "stochastic", record = "steps",
+           control = control(stochastic_patch_area = 20))
+res$method
+class(res$solver)
+```
+
+The stand is a patch of `stochastic_patch_area` square metres, 100 by default,
+set in the run's `control` as above. Arrivals are drawn from the species' birth
+rate over that area as a Poisson process in continuous time, not taken from
+`p$node_schedule_times`; the times drawn are in `res$scenario$p`. Deaths are
+drawn every `stochastic_death_interval` years, 0.01 by default.
+
+`tidy()` of a stochastic result holds an array per species, indexed by
+variable, time and individual; `tidy(res)$species` carries an `is_alive`
+attribute that says which individuals were alive at which time:
+
+```{r}
+#| label: tidy
+td <- tidy(res)
+names(td)
+dim(td$species[[1]])
+```
+
+So the number of plants alive at the end, per square metre, is a sum over the
+last time:
+
+```{r}
+#| label: density
+density_at_end <- function(res) {
+  alive <- attr(tidy(res)$species, "is_alive")[[1]]
+  sum(alive[nrow(alive), ], na.rm = TRUE) /
+    res$scenario$control$stochastic_patch_area
+}
+density_at_end(res)
+```
+
+## Its mean is not the deterministic stand
+
+The deterministic run is the limit of the stochastic one as the area grows, and
+the two do not agree in a small patch, however many patches you average. The
+reason is that the light a plant sees is a nonlinear function of the plants
+around it, so the average of a random stand is not the stand at the average.
+Here, a small patch ends with fewer plants than the deterministic density says.
+
+Here is the mean density at age 40 over many patches at each of two areas,
+beside the deterministic one:
+
+```{r}
+#| label: bias
+total_density <- function(res) {
+  td <- tidy(res)
+  last <- integrate_over_size_distribution(
+    FF16_expand_state(td)$species)
+  last$density[nrow(last)]
+}
+deterministic <- total_density(run(p, record = "steps"))
+
+mean_density <- function(area, n) {
+  ctrl <- control(stochastic_patch_area = area)
+  mean(replicate(n, density_at_end(
+    run(p, method = "stochastic", record = "steps", control = ctrl))))
+}
+
+set.seed(1)
+data.frame(area = c(5, 20),
+           density = c(mean_density(5, n = 20), mean_density(20, n = 8)),
+           deterministic = deterministic)
+```
+
+The smaller patch falls further short. Averaging more replicates narrows the
+noise in each row and does not close the gap, so a comparison with the
+deterministic run needs a large area, and the run time grows faster than the
+area. `?run` gives plant's own measurements of the gap at several areas.
+
+This is what the family's accuracy figure cannot yet say how to hold the
+stochastic runner to, and it is why it is experimental. A difference from the
+deterministic run is the model of a finite stand, and is not by itself an
+error.
+
+## What it does not do
+
+A stochastic run runs the whole patch lifetime, and has no fitness integral.
+Its fitness values are `NULL`, and it refuses `until`, `from`, `refine_schedule`
+and `record = "states"`:
+
+```{r}
+#| label: refusals
+refusal <- function(expr) {
+  tryCatch({ expr; "no error" }, error = function(e) conditionMessage(e))
+}
+refusal(run(p, method = "stochastic", until = 10))
+res$offspring_production
+```
+
+So there is no `run_mutant()` and no gradient on a stochastic result. Fitness
+is the deterministic run's job.
+
+## Events
+
+The stochastic runner takes the same [events](events.qmd) as the deterministic
+one, applying each by chance: a harvest removes each living individual in its
+band with probability `fraction`, so a fraction of 1 removes them all, which
+the deterministic run refuses. Introductions named in `events` replace the
+drawn arrivals, one arrival per time.
+
+```{r}
+#| label: events
+set.seed(2)
+ev <- events(harvest(time = 20, fraction = 0.5))
+harvested <- run(p, method = "stochastic", events = ev,
+                 control = control(stochastic_patch_area = 20))
+harvested$event_log$applied[[1]]
+```
+
+The log reports the fraction, the individuals drawn for, and the individuals
+removed per square metre. Only the fraction compares with a deterministic
+event's log, whose third entry is in other units.
+
+## The death interval
+
+Deaths are drawn on a grid, `control(stochastic_death_interval = )` years apart,
+0.01 by default. A plant that has died shades the living until the next draw, so
+where shade is what kills, a longer interval leaves slightly fewer plants than
+continuous checks would. The survival of an individual plant does not depend on
+the interval. Set it to what the question needs, and check that the answer does
+not move when you halve it.
+
+## Where to read more
+
+`?run` describes the stochastic run in full, including the measured gap between
+the stochastic mean and the deterministic stand at several areas.
+`?control_accurate` notes that the stochastic runner holds TF24's soil to the
+same tolerance as every other state. For the deterministic run it is checked
+against, see [patch dynamics](patch-dynamics.qmd).
