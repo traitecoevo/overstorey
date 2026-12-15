@@ -55,9 +55,15 @@ plant hydraulics, transpiration, and carbon assimilation. This page focuses on
 one part of that system: the `Leaf` submodel that chooses a stomatal and
 hydraulic operating point. Its answer depends on plant traits and on the
 current water availability, vapour pressure deficit, and other environmental
-conditions. The supplied leaf temperature adjusts the photosynthetic
-biochemistry: `plant` recalculates $V_{c,max}$, $J_{max}$, the CO$_2$
-compensation point, Michaelis--Menten terms, and dark respiration from it.
+conditions. Leaf temperature adjusts the photosynthetic biochemistry:
+phylloptim recalculates $V_{c,max}$, $J_{max}$, the CO$_2$ compensation point,
+Michaelis--Menten terms, and dark respiration from it. By default the
+temperature is the `leaf_temp` driver itself. With the leaf energy balance on
+(`use_energy_balance`, off by default), that driver is read as the air
+temperature instead, and the leaf temperature is solved from a Penman-Monteith
+balance at each candidate operating point, so a leaf that transpires more runs
+cooler; the [Penman-Monteith guide](../guides/tf24-penman-monteith.qmd) works
+through it.
 
 The accompanying [Soil water & root uptake](soil-water.qmd) page describes the
 other side of the coupling: how rainfall, drainage, and root uptake determine
@@ -97,13 +103,14 @@ $J~(\mu mol~m^{-2}~s^{-1})$.
 ::: {.callout-note}
 ### A second stomatal model lives in the code, but is dormant
 
-The `Leaf` submodel also carries an implementation of the Medlyn *et al.* (2011)
-stomatal-conductance model — an empirical $g_1$ formulation (`medlyn_model_gs`,
-with settable `g0`/`g1` and a soil-moisture stress factor $\beta$ derived from
-the wilting point and field capacity). It is **not** on the default `TF24`
-compute path, which maximises profit. It exists as a
-comparison/exploration tool, so treat any Medlyn-style $g_1$ behaviour as
-opt-in, not the model's default stomatal response.
+The `Leaf` submodel also carries an implementation of the Medlyn *et al.*
+(2011) stomatal-conductance model (`medlyn_model_gs`, with settable `g0` and
+`g1` and a soil-moisture stress factor $\beta$ computed from a wilting point,
+field capacity and moisture content). No TF24 solve reads it: it is a
+standalone tool, callable from R, for comparison with the profit-maximising
+response. Its $\beta$ does not see `plant`'s soil, either. Every call to
+`set_physiology()` resets the three moisture contents to fixed defaults (0.2,
+0.5 and 0.3), so $\beta = 1/3$ unless they are set on the leaf afterwards.
 :::
 
 Profit is the difference between photosynthetic revenue,
@@ -134,9 +141,9 @@ supply and therefore the stomatal conductance that can be supported.
 The search for the best operating point can run over either of two
 potentials, which phylloptim calls routes. On the *leaf route*, the candidate
 is the leaf potential itself, the stem draws directly on the soil
-($\psi_\mathrm{up} = \psi_\mathrm{soil}$), and the search is held between the
-wet bound $\psi_w$, where the stomata are shut, and the critical potential
-$\psi_\mathrm{crit}$. On the *collar route*, which TF24 uses with its layered
+($\psi_\mathrm{up} = \psi_\mathrm{soil}$), and the search runs from the wet
+bound $\psi_w$, where the stomata are shut, towards the dry end of the stem's
+vulnerability curve. On the *collar route*, which TF24 uses with its layered
 soil, the candidate is the root-collar potential $\psi_r$, which is also the
 stem's upstream potential. $\psi_\mathrm{leaf}$ then follows from it by
 continuity of flow, and the search is held inside the feasible interval of
@@ -503,9 +510,11 @@ data %>%
 ```
 
 The critical potential, $\psi_\mathrm{crit}$, is the $\psi_\mathrm{leaf}$ at
-which 95% of conductance has been lost. It ends the search on the leaf route.
-On the collar route, TF24's search may run past it, to the end of the stem's
-vulnerability curve.
+which 95% of conductance has been lost. It does not bound TF24's search on
+either route, which may run past it to the end of the stem's vulnerability
+curve. It is tried first, though: where profit is already falling at
+$\psi_\mathrm{crit}$, the optimum lies on the wet side of it, and the search is
+narrowed to that interval.
 
 The revenue calculation requires stomatal conductance, while the hydraulic
 calculation gives water supply. The two are joined by requiring water supplied
@@ -595,8 +604,10 @@ data %>%
 ```
 
 The explicit calculation is useful for seeing where the three curves come from.
-In normal use, TF24 performs the same sequence through its built-in
-`profit_psi_stem_TF` function.
+The leaf object also performs the same sequence in a single call,
+`profit_psi_stem_TF`, used below. A TF24 plant in a stand does not call it: it
+solves on the collar route, through the leaf's `optimise()`, with the
+`TF24_floor` cost curve.
 
 ```{r}
 f <- function(psi_stem){
@@ -624,17 +635,17 @@ area. Obtaining them requires finding the potential that maximises $J$ in
 @eq-profit. Once that operating point is known, the corresponding transpiration
 $E$ can also be passed to the soil-water calculation.
 
-TF24 uses a golden-section search. The search starts with a lower and upper
-bound and repeatedly narrows the interval containing the maximum until that
-interval is smaller than a chosen tolerance. Here, the quantity being varied is
-$\psi_\mathrm{leaf}$, on the leaf route. Its bounds are $\psi_\mathrm{soil}$ and
-$\psi_\mathrm{crit}$: the leaf cannot be less
-negative than the soil that supplies it, and it is not allowed to pass the
-critical loss-of-conductivity threshold.
-
-The following code first demonstrates the search manually. It evaluates profit
-at two interior points, discards the part of the interval that cannot contain
-the maximum, and repeats.
+TF24 finds the maximum as the point where the profit stops rising: it solves
+${\rm d}J/{\rm d}\psi = 0$ by a safeguarded root-find, using the exact
+derivative of profit, between the wet bound and the dry end of the search
+(narrowed to $\psi_\mathrm{crit}$ where profit already falls there). Where an
+end of the interval has no usable gradient, it falls back to a golden-section
+search, which needs only profit values. That simpler method is the easier one
+to see by hand, so the code below demonstrates it, with $\psi_\mathrm{leaf}$
+varied on the leaf route between $\psi_\mathrm{soil}$ and $\psi_\mathrm{crit}$.
+It evaluates profit at two interior points, discards the part of the interval
+that cannot contain the maximum, and repeats until the interval is smaller than
+a chosen tolerance.
 
 ```{r}
 #golden ratio
