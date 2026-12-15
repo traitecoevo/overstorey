@@ -27,8 +27,11 @@ tracks the cumulative basal area of larger neighbours. Throughout this page,
 
 Under `TF24w`, each plant also has a private root-zone column, over the ground
 its crown covers. The column follows the same infiltration, drainage and
-residual floor as the patch's, loses only its own plant's uptake, and mixes
-towards the patch's mean moisture; the bare ground keeps the patch's column.
+residual floor as the patch's and loses only its own plant's uptake; the bare
+ground keeps the patch's column. A column can relax towards the patch's mean
+moisture at the rate `water_mixing_rate`, which is zero by default, so by
+default each column is fully private. A `TF24w` soil may have at most five
+layers, the default.
 :::
 
 ## The idea first
@@ -61,8 +64,9 @@ TF24 writes every water potential as a **positive magnitude**, so a larger
 value means a more negative physical potential; the signs live in the
 equations, not in the variables. This page writes the soil's potential as
 $\psi^\ast$. The uptake equation, @eq-layer-uptake, is phylloptim's and uses
-its symbols: $\psi_{s,i}$ for the potential of soil layer $i$, which is
-$\psi^\ast_{{\rm soil},i}$, and $\psi_c$ for the root-collar potential, both
+its symbols: $\psi_{s,i}$ for the potential of soil layer $i$ as the plant sees
+it, which is $\psi^\ast_{{\rm soil},i}$ raised by the stem's gravitational head
+(@sec-plant-coupling), and $\psi_c$ for the root-collar potential, both
 magnitudes.
 :::
 
@@ -76,11 +80,15 @@ depth $z_i$, and a midpoint depth $\bar z_i$ (`z_mid`). The root-uptake model
 in @sec-plant-coupling treats this midpoint as the depth from which the layer's
 water is drawn.
 
-Each layer carries one state variable, its volumetric soil moisture
-$\theta_i$ (m$^3$ water m$^{-3}$ soil). The saturated moisture content
-$\theta_{\rm sat}$ (`soil_moist_sat`, default 0.428) is a reference value in
-the retention and conductivity curves, not a hard upper bound on this stored
-state. The mass balance for layer $i$ is
+Each layer carries one state variable, its volumetric soil moisture $\theta_i$
+(m$^3$ water m$^{-3}$ soil). The saturated moisture content $\theta_{\rm sat}$
+(`soil_moist_sat`, default 0.428) is the reference moisture of the retention,
+conductivity and infiltration curves, and it is also an upper bound on each
+layer. The balance keeps every layer at or below saturation by itself
+(@sec-saturation-limit), except where roots release water into a full layer,
+which stops the run; a solver step that ends with any layer above it is
+rejected and retried with a smaller step, and a run whose starting soil is
+above it is refused. The mass balance for layer $i$ is
 
 ```{r}
 #| echo: false
@@ -88,11 +96,12 @@ state. The mass balance for layer $i$ is
 registry_display("TF24.layer_balance", "eq-layer-balance")
 ```
 
-where $q_{{\rm in},i}$ is the inflow from above, $q_{{\rm out},i}$ is
-gravitational drainage from the layer's base, and $u_i$ is the total root
-water uptake by plants rooted in layer $i$ (the `resource_depletion` vector
-passed in from the patch). @sec-infiltration and @sec-drainage define
-$q_{{\rm in}}$ and $q_{{\rm out}}$; @sec-plant-coupling defines $u$.
+where $q_{{\rm in},i}$ is the inflow the layer accepts from above,
+$q_{{\rm out},i}$ is gravitational drainage from the layer's base, and $u_i$ is
+the total root water uptake by plants rooted in layer $i$ (the
+`resource_depletion` vector passed in from the patch). @sec-infiltration,
+@sec-drainage and @sec-saturation-limit define $q_{{\rm in}}$ and
+$q_{{\rm out}}$; @sec-plant-coupling defines $u$.
 
 ## Infiltration and runoff {#sec-infiltration}
 
@@ -107,17 +116,17 @@ registry_display("TF24.infiltration", "eq-infiltration")
 ```
 
 where $P$ is the rainfall rate: the extrinsic driver `rainfall`, evaluated at
-the current time and floored at zero, $P = \max(0, P_{\rm driver}(t))$. The
-floor is there because a spline through intermittent rain can undershoot below
-zero; flooring it adds the area of the undershoot to the rain received. The
-notation $[\,\cdot\,]^+$ means that the term is floored
-at zero, so infiltration cannot be negative. The parameter $a_{\rm infil}$
-controls the overall runoff response: 0 means no runoff, while 1 applies the
-full saturation-excess term. The parameter $b_{\rm infil}$ controls how sharply
-runoff increases near saturation. For every layer below the surface,
-$q_{{\rm in},i}$ is the drainage flux from the layer above,
-$q_{{\rm out},i-1}$. Water therefore moves down the column one layer at a
-time.
+the current time and floored at zero, $P = \max(0, P_{\rm driver}(t))$. Drivers
+are interpolated with monotone slopes, so a rainfall series that is never
+negative never reads negative between its points, and the floor is only a
+backstop, counted when it acts. The notation $[\,\cdot\,]^+$ means that the
+term is floored at zero. The parameter $a_{\rm infil}$ controls the overall
+runoff response: 0 means no runoff, while 1 applies the full saturation-excess
+term. The parameter $b_{\rm infil}$ controls how sharply runoff increases near
+saturation. @eq-infiltration is what the rain offers the top layer; the layer
+takes it all unless it is nearly full (@sec-saturation-limit). For every layer
+below the surface, the supply is the drainage flux from the layer above,
+$q_{{\rm out},i-1}$. Water therefore moves down the column one layer at a time.
 
 Water can also arrive as a pulse: a scheduled event adds a depth $d$ to one
 layer between solver steps, into layer 0 for rain, or deeper for irrigation or
@@ -142,19 +151,44 @@ registry_display("TF24.drainage", "eq-drainage")
 
 where $K_{\rm sat}$ (`K_sat`) is the saturated hydraulic conductivity and
 $n_\psi$ (`n_psi`) is the retention-curve shape parameter also used in
-@eq-retention. The same function, `conductivity`, is used for every layer,
-with that layer's $K_{\rm sat}$, $\theta_{\rm sat}$ and $n_\psi$. Its input
-moisture is clamped to $[0, \theta_{\rm sat}]$, giving $\tilde\theta_i$: a
-non-positive value gives zero conductivity, and a value above saturation gives
-$K_{\rm sat}$. Each layer's outflow becomes the
-next layer's inflow, while the outflow from the deepest layer leaves the column
-as deep drainage.
+@eq-retention. The same function, `conductivity`, is used for every layer, with
+that layer's $K_{\rm sat}$, $\theta_{\rm sat}$ and $n_\psi$. A non-positive
+moisture gives zero conductivity. Above saturation, which only an overshooting
+solver stage can reach, the curve continues along its tangent,
+$K_{\rm sat}[1 + (2n_\psi + 3)(\theta_i/\theta_{\rm sat} - 1)]$, so that its
+slope has no kink at saturation. Each layer's outflow is offered to the next
+layer, which takes it unless it is nearly full, while the outflow from the
+deepest layer leaves the column as deep drainage.
 
-This is a first-order, one-way bucket scheme: drainage moves down the column,
-never up. The soil water balance does not include capillary rise or lateral
-flow between layers. The only water movement "against gravity" occurs inside
-the plant, along the root-to-collar hydraulic path described in
+This is a first-order bucket scheme in which drainage moves down the column.
+The one exception is numerical: if a solver stage overfills a layer, the layer
+refuses more than it is offered, and the excess is pushed back up
+(@sec-saturation-limit). The soil water balance does not include capillary rise
+or lateral flow between layers. The only water movement "against gravity"
+occurs inside the plant, along the root-to-collar hydraulic path described in
 @sec-plant-coupling.
+
+### A nearly full layer refuses what it cannot pass on {#sec-saturation-limit}
+
+A layer near saturation has little pore space left, so it cannot take its whole
+supply $s_i$ (the infiltrated rain for the top layer, the drainage of the layer
+above for the others) if it cannot pass as much on. Each layer therefore
+accepts
+
+```{r}
+#| echo: false
+#| output: asis
+registry_display("TF24.saturation_limit", "eq-saturation-limit")
+```
+
+where $w_i$ is the saturated share of the layer, a steep function of its
+moisture: it is about 1% at three-quarters of saturation and reaches 1 at
+saturation. A dry layer takes its whole supply, and a full one takes only what
+it passes on, so its moisture cannot rise past $\theta_{\rm sat}$. What a layer
+refuses stays in the layer above, which fills and refuses in turn, and at the
+surface it becomes runoff, so no water is lost. Above saturation, which only an
+overshooting solver stage reaches, $w_i$ exceeds 1 and the accepted inflow can
+turn negative, pushing water back up and, at the surface, out of the column.
 
 ### Free drainage, not Richards' equation {#sec-free-drainage}
 
@@ -175,24 +209,26 @@ where $K_{i+1/2}$ is a conductivity at the interface, usually a weighted mean
 of the two layers' values, and $\rho_w g$ turns a potential into metres of
 head. Put into @eq-layer-balance, this is the discretised form of Richards'
 equation. TF24 keeps the gravity term, the 1, and drops the matric term, and
-takes the conductivity from the layer the water leaves:
-$q_{i \to i+1} = K(\theta_i)$, as in @eq-drainage. This is free drainage, a
-unit-gradient flux.
+takes the conductivity from the layer the water leaves: layer $i$ offers
+$K(\theta_i)$, as in @eq-drainage, which the layer below accepts unless it is
+nearly full. This is free drainage, a unit-gradient flux.
 
-The reason is the cost of integrating it. Under free drainage a layer's
-outflow depends on its own moisture alone, so, uptake aside, the rate of layer
-$i$ depends only on layer $i$ and the layer above it, and the Jacobian of the
-flows between layers is lower-bidiagonal. The matric term couples each layer
-to the layer below as well, which makes it tridiagonal, and it adds a
-diffusive flux whose stable explicit step shrinks with the square of the layer
-thickness rather than in proportion to it. The soil's layers are states of the
-same ODE system as the plants, integrated by an explicit adaptive solver, so
-that stiffness would be paid for by the whole stand. Free drainage also
-carries no distance between layers, so layers of unequal thickness need
-nothing rescaled, and the column's water budget closes exactly for any
-thicknesses while no layer sits on the residual floor. What the decoupling
-does not remove is the steepness of $K(\theta)$ itself, whose exponent
-$2n_\psi + 3$ is about 16 at the default $n_\psi$: a thin layer near
+The reason is the cost of integrating it. Under free drainage a layer's outflow
+depends on its own moisture alone, so, uptake aside and well below saturation,
+the rate of layer $i$ depends only on layer $i$ and the layer above it, and the
+Jacobian of the flows between layers is close to lower-bidiagonal. Near
+saturation the limit in @eq-saturation-limit couples a layer to those below it,
+but only over the narrow range where $w_i$ is not negligible. The matric term
+couples each layer to the layer below at every moisture, which makes it
+tridiagonal, and it adds a diffusive flux whose stable explicit step shrinks
+with the square of the layer thickness rather than in proportion to it. The
+soil's layers are states of the same ODE system as the plants, integrated by an
+explicit adaptive solver, so that stiffness would be paid for by the whole
+stand. Free drainage also carries no distance between layers, so layers of
+unequal thickness need nothing rescaled, and the column's water budget closes
+exactly for any thicknesses while no layer sits on the residual floor. What the
+decoupling does not remove is the steepness of $K(\theta)$ itself, whose
+exponent $2n_\psi + 3$ is about 16 at the default $n_\psi$: a thin layer near
 saturation is still stiff.
 
 What a reader should expect to differ from a model built on Richards'
@@ -264,10 +300,15 @@ issue #485 for the numerical failure mode the floor prevents.
 ## Coupling to the plant: root-collar water potential {#sec-plant-coupling}
 
 Each layer's moisture state is first converted to a potential magnitude,
-$\psi_{s,i} = \psi^\ast_{{\rm soil},i}$, via @eq-retention. A plant with
-roots in several layers does not experience $N$ separate root-collar
-potentials. The flows from all layers meet at one potential, $\psi_c$, at the
-root collar.
+$\psi^\ast_{{\rm soil},i}$, via @eq-retention. The leaf must also hold its
+water above the collar, so with the stem's gravitational head on
+(`use_stem_gravity`, on by default) the potential the plant's hydraulics start
+from is $\psi_{s,i} = \psi^\ast_{{\rm soil},i} + \rho_w g\,\eta_c H$, where
+$\eta_c H$ is the height of the plant's mean leaf (see the [assimilation &
+hydraulics page](assimilation-hydraulics.qmd)). With it off,
+$\psi_{s,i} = \psi^\ast_{{\rm soil},i}$. A plant with roots in several layers
+does not experience $N$ separate root-collar potentials. The flows from all
+layers meet at one potential, $\psi_c$, at the root collar.
 
 Imagine each layer connected to the root collar by its own pipe. The pipe for
 layer $i$ has two parts:
@@ -281,8 +322,14 @@ The vertical resistance accumulates with depth because water from a deep layer
 must pass through every shallower root segment on its way up: $r_{V,\Sigma,i}$
 is the sum of the vertical resistances of layers $0$ to $i$. Both resistances
 depend on the root carbon invested horizontally and vertically in that layer.
-The horizontal resistance is also increased by a root vulnerability curve.
-This curve has the same Weibull form as the stem vulnerability curve on the
+That carbon is spread over depth by the plant's rooting profile: the fraction
+of fine-root carbon below depth $z$ is $(1 - (z/D)^{\eta_r})^2$, where the
+rooting depth $D$ is the plant's height, capped smoothly at `rooting_depth_max`
+(1.5 m by default), and $\eta_r$ is `root_depth_shape_eta` (default 1, so root
+density is finite at the surface; it was 0.2 before TF24 v19, which put about
+two-thirds of the fine roots of a plant rooted to 1.5 m in the top 2 cm). The
+horizontal resistance is also increased by a root vulnerability curve. This
+curve has the same Weibull form as the stem vulnerability curve on the
 [assimilation & hydraulics page](assimilation-hydraulics.qmd), but uses
 separate root parameters (`root_c`, `root_P50`). As roots lose conductance
 under water stress, they become proportionately harder for water to pass
@@ -356,15 +403,17 @@ page](size-structured-pde.qmd). They provide a convenient audit of a run's
 water budget — rainfall in, runoff and drainage out, and uptake removed —
 without having to reconstruct it from instantaneous rates.
 
-## Current limitation: only light can be pinned {#sec-limitation}
+## Current limitation: only light can be pinned in a stand {#sec-limitation}
 
 `set_fixed_environment()` lets a user fix the light environment at a chosen
 value, which is useful for isolating a plant's response to light. There is no
-equivalent for soil water. The water balance in @eq-layer-balance always runs
-dynamically, driven by rainfall and uptake; users cannot hold
-$\psi^\ast_{\rm soil}$ constant at a chosen value. This is a known gap
-(`TODO(#476)`) in the shared `Environment` machinery, not a deliberate
-modelling choice. See `ff16_environment.h`, where the same TODO is recorded.
+equivalent for soil water in a patch or stand run: the water balance in
+@eq-layer-balance always runs dynamically, driven by rainfall and uptake, and
+setting the soil's state only sets where it starts. A single plant grown on its
+own, with `run(individual, env, times = )`, is different. That run steps only
+the plant's own states, so the soil stays wherever it was set and
+$\psi^\ast_{\rm soil}$ is held constant. The exception is `TF24w`, whose
+private column is one of the plant's own states and so still drains.
 
 ## Where this leads
 
