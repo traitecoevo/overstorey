@@ -314,6 +314,24 @@ window.Quarto = {
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -720,11 +738,11 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">PM + ATLS (TF24t)</td>
-<td style="text-align: right;">24.6</td>
+<td style="text-align: right;">24.7</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">PM only (TF24)</td>
-<td style="text-align: right;">25.7</td>
+<td style="text-align: right;">25.5</td>
 </tr>
 </tbody>
 </table>
@@ -758,7 +776,7 @@ window.Quarto = {
 </div>
 <p>The valid signal is the <strong>persistence boundary</strong> — the dotted crossings, not the curve heights, which still carry the density artifact and are drawn on a log scale only to expose the crossing.</p>
 <blockquote class="blockquote">
-<p><strong>Reading these results.</strong> Adding the thermal layer moves the persistence boundary from 25.7 °C to 24.6 °C: lasting thermal damage is a net persistence penalty, as it was on the July code (<a href="https://github.com/traitecoevo/plant/tree/52ff5349c5a01f384a4446e809fc48caf5840674/notes/atls/results-2026-07"><code>notes/atls/results-2026-07/</code></a>). The size of the shift rests on the illustrative <code>k_mat</code> above and on the other open calibration items listed at the end of this page.</p>
+<p><strong>Reading these results.</strong> Adding the thermal layer moves the persistence boundary from 25.5 °C to 24.7 °C: lasting thermal damage is a net persistence penalty, as it was on the July code (<a href="https://github.com/traitecoevo/plant/tree/52ff5349c5a01f384a4446e809fc48caf5840674/notes/atls/results-2026-07"><code>notes/atls/results-2026-07/</code></a>). The size of the shift rests on the illustrative <code>k_mat</code> above and on the other open calibration items listed at the end of this page.</p>
 </blockquote>
 </section>
 <section id="which-thermal-strategy-persists-hottest-scm-tournament" class="level2">
@@ -794,11 +812,11 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Tolerant</td>
-<td style="text-align: right;">26.8</td>
+<td style="text-align: right;">26.2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Repairer</td>
-<td style="text-align: right;">25.8</td>
+<td style="text-align: right;">25.5</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Acclimator</td>
@@ -806,7 +824,7 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td style="text-align: left;">Generalist</td>
-<td style="text-align: right;">24.6</td>
+<td style="text-align: right;">24.7</td>
 </tr>
 </tbody>
 </table>

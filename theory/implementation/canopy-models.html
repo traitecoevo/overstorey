@@ -561,7 +561,7 @@ window.Quarto = {
 <li><p><strong><code>"deep-crown"</code></strong> (the default) – the original <code>plant</code> behaviour. Leaf area is distributed continuously through the crown according to the Yokozawa (1995) foliage profile. Gross assimilation is calculated by <em>integrating</em> photosynthesis over crown depth against the light profile. The resulting patch light profile is smooth with height.</p></li>
 <li><p><strong><code>"crown-centre"</code></strong> – builds the light profile exactly as <code>"deep-crown"</code> does, but approximates assimilation with a <em>single evaluation</em> at the crown centre rather than an integral over crown depth. Skipping the per-plant quadrature makes it faster, but removes within-crown self-shading.</p></li>
 <li><p><strong><code>"mean-light"</code></strong> – sits between deep-crown and crown-centre. It integrates the <em>light</em> over crown depth, weighted by leaf-area density, to obtain one leaf-area-weighted mean light level, then evaluates photosynthesis once at that mean. It therefore retains the changing within-crown light environment as the canopy develops, while replacing many photosynthesis calculations with <em>one</em> per plant. The saving is modest for FF16, whose leaf photosynthesis is a cheap saturating function. It matters more for models with expensive leaf submodels: <code>TF24</code>’s coupled stomatal/hydraulic optimisation makes integrating light and optimising once the natural choice. The trade-off is bias. Because photosynthesis saturates with light, the rate evaluated at mean light exceeds the depth-averaged rate (Jensen’s inequality). <code>"mean-light"</code> therefore always gives at least as much assimilation as <code>"deep-crown"</code>; they agree only when light is uniform within the crown.</p></li>
-<li><p><strong><code>"ppa"</code></strong> – the perfect-plasticity approximation used by large models such as FATES. It divides the patch light profile into discrete canopy <em>layers</em>: light decreases by a fixed optical depth (<code>control$ppa_layer_optical_depth</code>) in each layer. Assimilation is evaluated at the crown centre, as in <code>"crown-centre"</code>, but reads this stepped profile. A hard step is not differentiable and causes the ODE solver to fail, so layer boundaries are smoothed with a <span class="math inline">\(C^1\)</span>-continuous ramp whose width is set by <code>control$ppa_layer_smoothing</code>. This creates two versions of the single <code>"ppa"</code> model, paralleling the Flat Top pair below: <strong>PPA (hard step)</strong> (<code>ppa_layer_smoothing = 0</code>) is the literal field discretisation (e.g.&nbsp;Strigul 2008, FATES). It is discontinuous and does not run in <code>plant</code>’s adaptive solver. <strong>PPA (smoothed)</strong> (<code>ppa_layer_smoothing &gt; 0</code>, default <code>0.3</code>) is the runnable version.</p></li>
+<li><p><strong><code>"ppa"</code></strong> – the perfect-plasticity approximation used by large models such as FATES. It divides the patch light profile into discrete canopy <em>layers</em>: light decreases by a fixed optical depth (<code>control$ppa_layer_optical_depth</code>) in each layer. Assimilation is evaluated at the crown centre, as in <code>"crown-centre"</code>, but reads this stepped profile. A hard step is discontinuous, which the adaptive ODE solver crosses only by shrinking its step to the jump, so layer boundaries are smoothed with a <span class="math inline">\(C^1\)</span>-continuous ramp whose width is set by <code>control$ppa_layer_smoothing</code>. This creates two versions of the single <code>"ppa"</code> model, paralleling the Flat Top pair below: <strong>PPA (hard step)</strong> (<code>ppa_layer_smoothing = 0</code>) is the literal field discretisation (e.g.&nbsp;Strigul 2008, FATES). It is discontinuous, and <code>plant</code>’s adaptive solver runs it only at many times the cost of the smoothed version. <strong>PPA (smoothed)</strong> (<code>ppa_layer_smoothing &gt; 0</code>, default <code>0.3</code>) is the version to use.</p></li>
 </ul>
 <p>The remaining two models change <em>competition</em> itself: the shade a plant casts. Instead of spreading leaf area through the crown, they collapse it towards a thin layer at the crown centre. Many large vegetation models, including LPJ-GUESS, use a similar discrete-layer view of canopy competition, so these are useful approximations to examine rather than dismiss:</p>
 <ul>
@@ -789,23 +789,23 @@ Figure&nbsp;3: Vertical profile of cumulative leaf area above each height, at se
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">deep-crown</td>
-<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">0.028</td>
 <td style="text-align: right;">1.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mean-light</td>
-<td style="text-align: right;">0.065</td>
-<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.028</td>
+<td style="text-align: right;">1.00</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">crown-centre</td>
-<td style="text-align: right;">0.054</td>
-<td style="text-align: right;">0.81</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.82</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ppa</td>
-<td style="text-align: right;">0.170</td>
-<td style="text-align: right;">2.54</td>
+<td style="text-align: right;">0.069</td>
+<td style="text-align: right;">2.46</td>
 </tr>
 </tbody>
 </table>
@@ -832,29 +832,29 @@ Figure&nbsp;3: Vertical profile of cumulative leaf area above each height, at se
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">deep-crown</td>
-<td style="text-align: right;">0.954</td>
+<td style="text-align: right;">0.545</td>
 <td style="text-align: right;">1.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mean-light</td>
-<td style="text-align: right;">0.637</td>
-<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.520</td>
+<td style="text-align: right;">0.95</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">crown-centre</td>
-<td style="text-align: right;">0.406</td>
-<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">0.348</td>
+<td style="text-align: right;">0.64</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ppa</td>
-<td style="text-align: right;">0.485</td>
-<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">0.428</td>
+<td style="text-align: right;">0.79</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>PPA is therefore not inherently slow: on a fixed schedule it is <em>faster</em> than <code>"deep-crown"</code>. Its apparent adaptive-solver cost comes entirely from the extra steps required by its stiff profile. This also explains why discrete-layer schemes are unproblematic in large models that use fixed timesteps. There, a stepped, stiff profile costs no additional steps, so the difficulty does not appear. <code>plant</code>’s adaptive solver makes stiffness visible and, as the next section shows, makes a <em>hard</em> step fail outright. <code>"deep-crown"</code> remains the default because it is the most faithful representation of within-crown light capture and has no speed penalty relative to earlier versions of <code>plant</code>.</p>
+<p>PPA is therefore not inherently slow: on a fixed schedule it is <em>faster</em> than <code>"deep-crown"</code>. Its apparent adaptive-solver cost comes entirely from the extra steps required by its stiff profile. This also explains why discrete-layer schemes are unproblematic in large models that use fixed timesteps. There, a stepped, stiff profile costs no additional steps, so the difficulty does not appear. <code>plant</code>’s adaptive solver makes stiffness visible and, as the next section shows, makes a <em>hard</em> step very costly. <code>"deep-crown"</code> remains the default because it is the most faithful representation of within-crown light capture and has no speed penalty relative to earlier versions of <code>plant</code>.</p>
 </section>
 </section>
 <section id="why-ppa-must-be-smoothed" class="level2">
@@ -863,21 +863,26 @@ Figure&nbsp;3: Vertical profile of cumulative leaf area above each height, at se
 <section id="why-adaptive-stepping-fails-at-a-discontinuity" class="level3">
 <h3 class="anchored" data-anchor-id="why-adaptive-stepping-fails-at-a-discontinuity">Why adaptive stepping fails at a discontinuity</h3>
 <p><code>plant</code> solves patch dynamics with an adaptive, error-controlled embedded Runge-Kutta scheme. At each step, it makes two state estimates of different orders. Their difference estimates local truncation error. If that error is larger than the requested tolerance, the solver <em>rejects</em> the step and retries with a smaller one. This relies on a smooth solution: halving the step should roughly quarter the error.</p>
-<p>That assumption fails at a discontinuity. However small the step becomes, a step that straddles the jump has an O(jump) error that never falls below the tolerance. The solver keeps rejecting and shrinking the step until it gives up. This is exactly what happens with a hard step (<code>ppa_layer_smoothing = 0</code>):</p>
+<p>That assumption fails at a discontinuity. A step that straddles the jump has an O(jump) error that does not fall the way a smooth solution’s does, so the solver rejects step after step, shrinking each one, until a step is small enough to cross the jump within the tolerance. With a hard step (<code>ppa_layer_smoothing = 0</code>) the run finishes, but only after many times the steps of the smoothed one:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>ctrl_hard <span class="ot">&lt;-</span> <span class="fu">Control</span>()</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>ctrl_hard<span class="sc">$</span>shading_model <span class="ot">&lt;-</span> <span class="st">"ppa"</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>ctrl_hard<span class="sc">$</span>ppa_layer_smoothing <span class="ot">&lt;-</span> <span class="dv">0</span>      <span class="co"># hard step, no smoothing</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tryCatch</span>(</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">run</span>(patch, <span class="at">control =</span> ctrl_hard),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">conditionMessage</span>(e)</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>ctrl_smooth <span class="ot">&lt;-</span> <span class="fu">Control</span>()</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>ctrl_smooth<span class="sc">$</span>shading_model <span class="ot">&lt;-</span> <span class="st">"ppa"</span>      <span class="co"># the default smoothing</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>attempts <span class="ot">&lt;-</span> <span class="cf">function</span>(ctrl) {</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  solver <span class="ot">&lt;-</span> <span class="fu">run</span>(patch, <span class="at">control =</span> ctrl)<span class="sc">$</span>solver</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">steps =</span> <span class="fu">length</span>(solver<span class="sc">$</span>ode_times) <span class="sc">-</span> <span class="dv">1</span>, <span class="at">rejected =</span> solver<span class="sc">$</span>ode_rejections)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">hard =</span> <span class="fu">attempts</span>(ctrl_hard), <span class="at">smoothed =</span> <span class="fu">attempts</span>(ctrl_smooth))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Non-finite cohort density in the size-density (characteristic) equations: species 1 has a node with density=18794342153397492502230791266238464.000000 (log_density=78.918864, height=7.230064) at time=6.908517. The density derivative -d(growth)/d(height) - mortality can grow without bound when growth rate falls steeply with size under rapidly changing or extreme environmental forcing, driving density to overflow. Try a shorter max_patch_lifetime or less extreme environmental drivers."</code></pre>
+<pre><code>         steps rejected
+hard     33721    42564
+smoothed   522      148</code></pre>
 </div>
 </div>
-<p>A <em>fixed</em> schedule (a grid of times in <code>p$ode_times</code>) avoids the error-control loop because it simply takes its prescribed steps. However, it then has no protection against a large explicit step overshooting the jump, which sends growth to non-finite values unless the schedule is very fine. A hard step is therefore not robustly handled by either approach.</p>
+<p>A <em>fixed</em> schedule (a grid of times in <code>p$ode_times</code>) avoids the error-control loop because it simply takes its prescribed steps. However, it then has no protection against a large explicit step overshooting the jump, which sends growth to non-finite values unless the schedule is very fine. A hard step is therefore costly for the adaptive solver and fragile on a fixed schedule.</p>
 <p>Changing the rounding direction (using light at the top rather than the bottom of a layer) does not solve this. The problem is the discontinuity, not its location.</p>
 </section>
 <section id="the-smoothed-profile" class="level3">
@@ -928,7 +933,7 @@ Figure&nbsp;4: Shade cast (competition profile) by a 10 m plant under the correc
 </div>
 </div>
 <p>The correct crown-centre profile tapers continuously to zero through the crown. The box profile is a step; the soft box replaces that step with a continuous-but-incorrect drop concentrated near the crown centre.</p>
-<p><strong>The hard step does not even run.</strong> When summed across a population of discrete nodes, step competition produces a discontinuous, piecewise-constant patch light profile. The adaptive light-environment spline cannot represent it, so the model fails before a stand develops:</p>
+<p><strong>The hard step does not even run.</strong> When summed across a population of discrete nodes, step competition produces a discontinuous, piecewise-constant patch light profile. The light-environment spline is built from the profile’s values and its vertical slopes at fixed heights, and a step has no slope, so <code>plant</code> refuses the stand before it develops:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>ctrl_box <span class="ot">&lt;-</span> <span class="fu">Control</span>()</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>ctrl_box<span class="sc">$</span>shading_model <span class="ot">&lt;-</span> <span class="st">"flat-top-box"</span></span>

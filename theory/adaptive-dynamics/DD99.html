@@ -748,8 +748,9 @@ x[2]  1  0.6133  0.1967</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>path_pair_C <span class="ot">&lt;-</span> <span class="fu">community_continue_singularity</span>(pair, by_sigma_C,</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>                                              <span class="fu">c</span>(<span class="fu">seq</span>(<span class="fl">0.4</span>, <span class="fl">0.95</span>, <span class="at">by =</span> <span class="fl">0.05</span>), <span class="fl">0.97</span>, <span class="fl">0.99</span>, <span class="fl">1.05</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Warning in community_continue_singularity(pair, by_sigma_C, c(seq(0.4, 0.95, : community_continue_singularity stopped at p = 1.05: community_solve_singularity lost the coalition: residents 1 and 2
-have merged</code></pre>
+<pre><code>Warning in community_continue_singularity(pair, by_sigma_C, c(seq(0.4, 0.95, :
+community_continue_singularity stopped at p = 1.05: community_solve_singularity
+lost the coalition: residents 1 and 2 have merged</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>path_pair_C<span class="sc">$</span>stopped</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">

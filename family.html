@@ -288,6 +288,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -447,6 +465,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     plant --&gt; phylloptim
     fieldtrial --&gt; plant
     regnans --&gt; plant
+    regnans --&gt; odelia
     plantpress --&gt; plant
 </pre>
 </div>
@@ -475,7 +494,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="regnans" class="level3">
 <h3 class="anchored" data-anchor-id="regnans">regnans</h3>
-<p>Community assembly on top of <code>plant</code>: solving a community to its demographic equilibrium, selection gradients, viable trait bounds, and the evolutionary attractors that assembly leads to. Reach for it when the question is which strategies coexist or evolve, and not how one stand grows. The commit in the install block below is from July 2026, and regnans’s current <code>master</code> has since added more, such as a canonical-equation solver that uses odelia. <a href="https://github.com/traitecoevo/regnans">Source</a></p>
+<p>Community assembly on top of <code>plant</code>: solving a community to its demographic equilibrium, selection gradients, viable trait bounds, and the evolutionary attractors that assembly leads to, which it can follow with a canonical-equation solver built on odelia. Reach for it when the question is which strategies coexist or evolve, and not how one stand grows. <a href="https://github.com/traitecoevo/regnans">Source</a></p>
 </section>
 <section id="plantpress" class="level3">
 <h3 class="anchored" data-anchor-id="plantpress">plantpress</h3>
@@ -484,23 +503,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">Installing the set</h2>
-<p>fieldtrial, regnans and plantpress each name a <code>plant</code> of their own in their <code>DESCRIPTION</code>, so installing them one after another from their READMEs replaces the <code>plant</code> you installed before, and nothing tells you. The block below installs the packages in an order that avoids this, at the commits this site’s guides were rendered against, and ends with a check that says which <code>plant</code> is loaded.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The family at the commits the guides were rendered against.</span></span>
+<p>fieldtrial, regnans and plantpress each name a <code>plant</code> of their own in their <code>DESCRIPTION</code>, so installing them one after another from their READMEs replaces the <code>plant</code> you installed before, and nothing tells you. The block below installs the packages in an order that avoids this, at the versions this site’s guides were rendered against, and ends with a check that says which <code>plant</code> is loaded.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The family at the versions the guides were rendered against.</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. plant, with the two packages compiled into it.</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"traitecoevo/odelia@v0.12.4"</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/phylloptim@1272b903742a0bce71bf76a32361806a30bf2e2c"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/plant@cbc3be0c47ee5846ef8de9bd92a0a63d51515987"</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"traitecoevo/odelia@v0.13.1"</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/phylloptim@v0.42.4"</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/plant@v3.0.0"</span>),</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">upgrade =</span> <span class="st">"never"</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. The packages that use plant. With upgrade = "never" they leave the plant</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">#    above alone and add only what they need besides it.</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"traitecoevo/fieldtrial@4eba1976f336d440ee142a4b726b2033f2500ebc"</span>,</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/regnans@e1d30718703efb942ef42cc223d94a2b10f30007"</span>,</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/plantpress@474600e81d6a0071935c5db6269c3123e8a083e2"</span>),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"traitecoevo/fieldtrial@d48063d3a0b7f3fcba3b037e80f2a736bac052ea"</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/regnans@86f617c1201b427326e5bdaa9a8dfbc7400432a8"</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"traitecoevo/plantpress@68b3bb30ae11b64120bb6fc56be004f00dc6b0ae"</span>),</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">upgrade =</span> <span class="st">"never"</span>)</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. The packages the guides call besides the family. The last three are for</span></span>
@@ -516,7 +535,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plant)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"plant loaded from"</span>, <span class="fu">find.package</span>(<span class="st">"plant"</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">startsWith</span>(<span class="fu">packageDescription</span>(<span class="st">"plant"</span>)<span class="sc">$</span>RemoteSha, <span class="st">"cbc3be0c"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">startsWith</span>(<span class="fu">packageDescription</span>(<span class="st">"plant"</span>)<span class="sc">$</span>RemoteSha, <span class="st">"0bff102c"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A first install compiles <code>plant</code>, <code>odelia</code>, <code>phylloptim</code> and <code>regnans</code> from source and needs R 4.5.0 or newer and a C++20 compiler, as on the <a href="./guides/install.html">install page</a>. Expect it to take between 10 and 30 minutes, most of it dependencies from CRAN.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -524,17 +543,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Pinned to commits for now
+<span class="screen-reader-only">Note</span>Releases and commits
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>No family package has a release that includes the others yet, so the block pins commits. When the family is released as a set, with matching tags, this block will move to those tags and the check will compare against the tag. Until then, if you install any one of these packages by itself from its README, run the check again: it shows which <code>plant</code> you now have.</p>
+<p><code>plant</code> 3.0.0 is a release, and it pins the <code>odelia</code> and <code>phylloptim</code> releases it was built with, so the block installs those three by their tags. fieldtrial, regnans and plantpress have no release that names <code>plant</code> 3.0.0 yet, so the block pins them to commits. If you install any one of these packages by itself from its README, run the check again: it shows which <code>plant</code> you now have.</p>
 </div>
 </div>
 </section>
 <section id="names-that-two-packages-export" class="level2">
 <h2 class="anchored" data-anchor-id="names-that-two-packages-export">Names that two packages export</h2>
-<p><code>plant</code> and <code>regnans</code> both export <code>trait_matrix</code>, and <code>plant</code> and <code>phylloptim</code> both export <code>Leaf</code>, <code>model_registry</code> and <code>registry_values</code>. Attach one of each pair at a time, or write <code>plant::trait_matrix()</code> and <code>regnans::trait_matrix()</code> so that it is clear which one you call. No guide attaches <code>regnans</code> or <code>phylloptim</code>, so the guides do not meet the clash.</p>
+<p><code>plant</code> and <code>regnans</code> both export <code>trait_matrix</code>. Attach one of the two at a time, or write <code>plant::trait_matrix()</code> and <code>regnans::trait_matrix()</code> so that it is clear which one you call. No guide attaches <code>regnans</code>, so the guides do not meet the clash. <code>plant</code> no longer shares a name with <code>phylloptim</code>: its registry is <code>plant_registry()</code>, and <code>Leaf</code> is phylloptim’s alone.</p>
 
 
 </section>

@@ -439,7 +439,7 @@ window.Quarto = {
   <li><a href="#gauss-kronrod-quadrature" id="toc-gauss-kronrod-quadrature" class="nav-link" data-scroll-target="#gauss-kronrod-quadrature">Gauss-Kronrod quadrature</a></li>
   <li><a href="#numerical-derivatives" id="toc-numerical-derivatives" class="nav-link" data-scroll-target="#numerical-derivatives">Numerical derivatives</a></li>
   <li><a href="#trapezium-integration" id="toc-trapezium-integration" class="nav-link" data-scroll-target="#trapezium-integration">Trapezium integration</a></li>
-  <li><a href="#adaptive-splines-for-the-light-environment" id="toc-adaptive-splines-for-the-light-environment" class="nav-link" data-scroll-target="#adaptive-splines-for-the-light-environment">Adaptive splines for the light environment</a></li>
+  <li><a href="#a-spline-for-the-light-environment" id="toc-a-spline-for-the-light-environment" class="nav-link" data-scroll-target="#a-spline-for-the-light-environment">A spline for the light environment</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/traitecoevo/overstorey/edit/master/theory/implementation/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/traitecoevo/overstorey/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -520,9 +520,9 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="trapezium-integration">Trapezium integration</h3>
 <p>The trapezium rule approximates the area under a curve by joining neighbouring points with straight lines. <code>plant</code> uses this rule to integrate quantities such as leaf area over the discrete set of nodes. The internal helper is <code>trapezium(xx, yy)</code>; its accuracy therefore depends strongly on node spacing.</p>
 </section>
-<section id="adaptive-splines-for-the-light-environment" class="level3">
-<h3 class="anchored" data-anchor-id="adaptive-splines-for-the-light-environment">Adaptive splines for the light environment</h3>
-<p>Calculating canopy openness directly at every node would make each solver step scale poorly as more nodes are added. Instead, <code>plant</code> calculates openness at an adaptively chosen set of heights, fits a spline, and then evaluates that much cheaper approximation wherever it is needed. The <code>ResourceSpline</code> class manages the adaptive sampling and stores the result in an <code>odelia::interpolator::Interpolator</code>.</p>
+<section id="a-spline-for-the-light-environment" class="level3">
+<h3 class="anchored" data-anchor-id="a-spline-for-the-light-environment">A spline for the light environment</h3>
+<p>Calculating canopy openness directly at every node would make each solver step scale poorly as more nodes are added. Instead, <code>plant</code> calculates openness and its slope at 65 heights spaced evenly up to the top of the canopy, fits a spline, and then evaluates that much cheaper approximation wherever it is needed. The <code>ResourceSpline</code> class does the sampling and stores the result in odelia’s <code>hermite_interpolator</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

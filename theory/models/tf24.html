@@ -463,6 +463,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#tf24-vs-tf24f" id="toc-tf24-vs-tf24f" class="nav-link" data-scroll-target="#tf24-vs-tf24f">TF24 vs TF24f</a></li>
   </ul></li>
+  <li><a href="#the-other-variants" id="toc-the-other-variants" class="nav-link" data-scroll-target="#the-other-variants">The other variants</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/traitecoevo/overstorey/edit/master/theory/models/tf24.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/traitecoevo/overstorey/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -552,11 +553,11 @@ window.Quarto = {
 <tr class="even">
 <td>Allocation / growth</td>
 <td>functional balance</td>
-<td>functional balance, paid from a storage pool, with flexible allometry: a plant can shed leaf area and change its Huber value away from what its height implies</td>
+<td>functional balance, paid from a storage pool; optionally with flexible allometry (off by default), in which a plant can shed leaf area and change its Huber value away from what its height implies</td>
 </tr>
 </tbody>
 </table>
-<p>TF24 changes how the plant calculates carbon income at the leaf, and it adds a storage pool between that income and growth, and flexible allometry. The allocation that follows is FF16’s kind: carbon is allocated to height, diameter, and tissue pools, and these individual-level rates feed into the <a href="../../theory/size-structured-pde.html">size-structured PDE</a>.</p>
+<p>TF24 changes how the plant calculates carbon income at the leaf, and it adds a storage pool between that income and growth. It can also let a plant depart from its allometry, although that option is off by default (<code>a_pl0 = 0</code> and <code>a_sw = 0</code>). The allocation that follows is FF16’s kind: carbon is allocated to height, diameter, and tissue pools, and these individual-level rates feed into the <a href="../../theory/size-structured-pde.html">size-structured PDE</a>.</p>
 </section>
 <section id="model-origin-and-scope" class="level2">
 <h2 class="anchored" data-anchor-id="model-origin-and-scope">Model origin and scope</h2>
@@ -589,7 +590,7 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 \times \frac{{\rm d}M_{\rm a}}{{\rm d}B}
 \times (1 - b) \, F
 \tag{1}\]</span></span></p>
-<p>Read from right to left, the chain starts from the growth flux <span class="math inline">\(F\)</span>. This is the plant’s net biomass production, <span class="math inline">\({\rm d}B/{\rm d}t\)</span>, after it has passed through a storage pool, which releases it as reserves near capacity and withholds it as they empty. A share <span class="math inline">\(b\)</span> of that flux is spent rebuilding a thinned canopy, which buys leaf area but no height; <span class="math inline">\(b\)</span> is zero while the canopy is whole. The rest is allocated to living tissue (<span class="math inline">\({\rm d}M_{\rm a}/{\rm d}B\)</span>); that investment supports additional leaf area (<span class="math inline">\({\rm d}A_{\rm l}/{\rm d}M_{\rm a}\)</span>); and the plant’s allometry translates added leaf area into height growth (<span class="math inline">\({\rm d}H/{\rm d}A_{\rm l}\)</span>). The allometric derivatives are taken at <span class="math inline">\(A_{\rm l}^{*}(H)\)</span>, the leaf area the height implies, and height cannot fall. This is the same kind of functional-balance logic used by FF16, with one difference: FF16 grows from <span class="math inline">\({\rm d}B/{\rm d}t\)</span> itself and stops when it is not positive, whereas in TF24 the storage pool takes the shortfall. The hydraulic leaf model changes the carbon income entering <span class="math inline">\({\rm d}B/{\rm d}t\)</span>, while traits can also change the construction and maintenance terms further along the chain <span class="citation" data-cites="Towers-2024">(<a href="#ref-Towers-2024" role="doc-biblioref">Towers et al., 2024</a>)</span>.</p>
+<p>Read from right to left, the chain starts from the growth flux <span class="math inline">\(F\)</span>. This is the plant’s net biomass production, <span class="math inline">\({\rm d}B/{\rm d}t\)</span>, after it has passed through a storage pool, which releases it as reserves near capacity and withholds it as they empty. A share <span class="math inline">\(b\)</span> of that flux is spent rebuilding a thinned canopy, which buys leaf area but no height; <span class="math inline">\(b\)</span> is zero while the canopy is whole, as it always is unless flexible allometry is switched on. The rest is allocated to living tissue (<span class="math inline">\({\rm d}M_{\rm a}/{\rm d}B\)</span>); that investment supports additional leaf area (<span class="math inline">\({\rm d}A_{\rm l}/{\rm d}M_{\rm a}\)</span>); and the plant’s allometry translates added leaf area into height growth (<span class="math inline">\({\rm d}H/{\rm d}A_{\rm l}\)</span>). The allometric derivatives are taken at <span class="math inline">\(A_{\rm l}^{*}(H)\)</span>, the leaf area the height implies, and height cannot fall. This is the same kind of functional-balance logic used by FF16, with one difference: FF16 grows from <span class="math inline">\({\rm d}B/{\rm d}t\)</span> itself and stops when it is not positive, whereas in TF24 the storage pool takes the shortfall. The hydraulic leaf model changes the carbon income entering <span class="math inline">\({\rm d}B/{\rm d}t\)</span>, while traits can also change the construction and maintenance terms further along the chain <span class="citation" data-cites="Towers-2024">(<a href="#ref-Towers-2024" role="doc-biblioref">Towers et al., 2024</a>)</span>.</p>
 <p>This complete chain matters because traits can affect more than carbon income. They can also change tissue construction, maintenance, turnover, and allometry. TF24 therefore evaluates their combined consequences for whole-plant growth; their effects cannot be inferred from photosynthesis or biomass production alone <span class="citation" data-cites="Towers-2024">(<a href="#ref-Towers-2024" role="doc-biblioref">Towers et al., 2024</a>)</span>.</p>
 </section>
 <section id="traits-that-connect-hydraulics-to-growth" class="level2">
@@ -597,9 +598,9 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 <p>Towers et al.&nbsp;focused on four measurable traits that connect water transport to the wider carbon budget. In TF24, each trait can help one part of the plant’s carbon-water economy while imposing a cost elsewhere.</p>
 <ul>
 <li><strong>Leaf mass per area</strong>, <span class="math inline">\(\phi\)</span>, is the dry leaf mass needed to deploy a unit of leaf area. Higher values make each unit of leaf area more expensive to build, but the leaves turn over more slowly. Leaf respiration also changes with the nitrogen investment associated with this trait.</li>
-<li><strong>Huber value</strong>, <span class="math inline">\(\theta\)</span>, is the cross-sectional sapwood area supplying a unit of leaf area. More sapwood improves water supply, but the extra sapwood and bark must be built and maintained. The hydraulic cost is charged per unit leaf area and does not grow with sapwood volume; a higher Huber value lowers it instead, by raising the stem’s conductance.</li>
-<li><strong>Wood density</strong>, <span class="math inline">\(\rho\)</span>, is sapwood mass per unit volume. It makes a given volume of sapwood more expensive to construct. In the current default parameterisation, it does <strong>not</strong> change cavitation resistance: the density-to-<code>d_I</code>, density-to-<code>TF24_cost_scale</code>, and density-to-<code>k_s</code> exponents are all zero. Those links can be enabled by changing their hyperparameters, but they are inactive by default.</li>
-<li><strong>Maximum sapwood-specific conductivity</strong>, <span class="math inline">\(K_{s,\max}\)</span>, describes how quickly a unit of sapwood can transport water at maximum conductivity. High conductivity improves water transport. In the current parameterisation it also determines <span class="math inline">\(p_{50}\)</span> and, through it, the vulnerability-curve parameters <span class="math inline">\(c\)</span>, <span class="math inline">\(b\)</span>, and <span class="math inline">\(\psi_{crit}\)</span>; this is the model’s hydraulic safety–efficiency trade-off.</li>
+<li><strong>Huber value</strong>, <span class="math inline">\(\theta_{\rm tip}\)</span>, is the cross-sectional sapwood area supplying a unit of leaf area, measured at the stem’s tip. By default the stem does not taper, so this is also the value for the whole stem. More sapwood improves water supply, but the extra sapwood and bark must be built and maintained. The hydraulic cost is charged per unit leaf area and does not grow with sapwood volume; a higher Huber value lowers it instead, by raising the stem’s conductance.</li>
+<li><strong>Wood density</strong>, <span class="math inline">\(\rho\)</span>, is sapwood mass per unit volume. It makes a given volume of sapwood more expensive to construct, and because the storage pool’s capacity is proportional to sapwood mass, a denser stem also holds more reserves. It does not change cavitation resistance. The trade-offs can also link density to mortality (<code>d_I</code>), to the scale of the hydraulic cost (<code>TF24_cost_scale</code>) and to sapwood turnover (<code>k_s</code>), but the exponents of all three links are zero by default, and no link from density to cavitation resistance exists.</li>
+<li><strong>Sapwood-specific conductivity</strong>, <span class="math inline">\(K_{\rm s}\)</span>, describes how quickly a unit of sapwood can transport water when none of its conductivity has been lost. It is the value at the stem’s tip: by default conduits widen towards the base (<code>D_c = 0.2</code>), so conductivity rises down the stem from this value. High conductivity improves water transport. In the current parameterisation it also determines <span class="math inline">\(p_{50}\)</span> and, through it, the vulnerability-curve parameters <span class="math inline">\(b\)</span> and <span class="math inline">\(\psi_{crit}\)</span>; this is the model’s hydraulic safety–efficiency trade-off. The curve’s shape, <span class="math inline">\(c\)</span>, is the same for every strategy by default.</li>
 </ul>
 <p>These are not four independent “good” or “bad” settings. For example, increasing Huber value improves water supply per unit leaf area but also diverts more biomass into supporting tissue. Whether that change improves height growth depends on plant size and on the current soil, light, carbon dioxide, and atmospheric conditions <span class="citation" data-cites="Towers-2024">(<a href="#ref-Towers-2024" role="doc-biblioref">Towers et al., 2024</a>)</span>.</p>
 </section>
@@ -616,9 +617,9 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 </ul>
 <p>The notebooks below record the original prototyping and benchmarking work:</p>
 <ul>
-<li><a href="../../posts/index.html">The AWRA soil-water bucket model</a> <!-- TODO: point at the migrated awra-soil-water post slug once created --></li>
-<li><a href="../../posts/index.html">Multi-layer root water uptake</a> <!-- TODO: point at the migrated root-water-uptake post slug --></li>
-<li><a href="../../posts/index.html">Root water-uptake performance work</a> <!-- TODO: point at the test-root summary post slug --></li>
+<li><a href="../../posts/2026-06-15-awra-soil-water/index.html">A soil-water bucket model from AWRA-L</a></li>
+<li><a href="../../posts/2026-06-19-root-water-uptake-prototype/index.html">A reference prototype for root water uptake</a></li>
+<li><a href="../../posts/2026-06-19-root-water-uptake-performance/index.html">Making root water uptake fast</a></li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -636,9 +637,9 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 </section>
 <section id="tf24f-acclimation-lag-instead-of-instantaneous-re-optimisation" class="level2">
 <h2 class="anchored" data-anchor-id="tf24f-acclimation-lag-instead-of-instantaneous-re-optimisation">TF24f: acclimation lag instead of instantaneous re-optimisation</h2>
-<p>TF24 assumes that stomata and hydraulics adjust immediately when conditions change. At every ODE step, the model solves the profit-maximisation problem again and places the plant directly at the new optimum. This quasi-steady-state assumption is useful, but it cannot represent a plant that is still adjusting to a change in its environment.</p>
+<p>TF24 assumes that stomata and hydraulics adjust immediately when conditions change. Every time the rates are evaluated, which is several times within an ODE step, the model solves the profit-maximisation problem again and places the plant directly at the new optimum. This quasi-steady-state assumption is useful, but it cannot represent a plant that is still adjusting to a change in its environment.</p>
 <p>TF24f introduces that adjustment time. It uses the same physiology as TF24: the same leaf model, xylem vulnerability curve, and soil-water coupling. The implementation subclasses <code>TF24_Model</code>, so the carbon-income and water-transport calculations described on <a href="../../theory/assimilation-hydraulics.html">Assimilation &amp; hydraulics</a> are inherited unchanged. The only difference is <em>how the plant moves towards the most profitable hydraulic operating point</em>.</p>
-<p>In TF24, the leaf is solved at every step for the root-collar water potential <span class="math inline">\(\psi_{\rm r}^{*}\)</span> that maximises the profit <span class="math inline">\(J\)</span> defined on the <a href="../../theory/assimilation-hydraulics.html#eq-profit">assimilation &amp; hydraulics</a> page. TF24f instead adds one ODE state, <code>collar_position</code>, which records where the plant’s current root-collar water potential <span class="math inline">\(\psi_{\rm r}\)</span> sits in its feasible interval <span class="math inline">\([\psi_a, \psi_b]\)</span>: from the wet end <span class="math inline">\(\psi_a\)</span>, where no water flows, to the dry end <span class="math inline">\(\psi_b\)</span>, where the stem carries all it can. The state <span class="math inline">\(\zeta\)</span> is the logit of the relative position <span class="math inline">\(u\)</span>, so <span class="math inline">\(\psi_{\rm r} = \psi_a + (\psi_b - \psi_a)\,u\)</span> and every <span class="math inline">\(\zeta\)</span> is a feasible collar. Gradient ascent then moves this state towards the profit-maximising value rather than allowing it to jump there immediately:</p>
+<p>In TF24, the leaf is solved at every evaluation for the root-collar water potential <span class="math inline">\(\psi_{\rm r}^{*}\)</span> that maximises the profit <span class="math inline">\(J\)</span> defined on the <a href="../../theory/assimilation-hydraulics.html#eq-profit">assimilation &amp; hydraulics</a> page. TF24f instead adds one ODE state, <code>collar_position</code>, which records where the plant’s current root-collar water potential <span class="math inline">\(\psi_{\rm r}\)</span> sits in its feasible interval <span class="math inline">\([\psi_a, \psi_b]\)</span>: from the wet end <span class="math inline">\(\psi_a\)</span>, where no water flows, to the dry end <span class="math inline">\(\psi_b\)</span>, where the stem carries all it can. The state <span class="math inline">\(\zeta\)</span> is the logit of the relative position <span class="math inline">\(u\)</span>, so <span class="math inline">\(\psi_{\rm r} = \psi_a + (\psi_b - \psi_a)\,u\)</span> and every <span class="math inline">\(\zeta\)</span> is a feasible collar. Gradient ascent then moves this state towards the profit-maximising value rather than allowing it to jump there immediately:</p>
 <p><span class="math display">\[
 \frac{{\rm d}\zeta}{{\rm d}t} = k_{\rm acclim} \left[ (\psi_b - \psi_a) \, \frac{\partial J}{\partial \psi_{\rm r}} - 2 \mu \sinh \zeta \right], \qquad \mu = \varepsilon_{\rm b} \, \gamma
 \]</span></p>
@@ -672,8 +673,8 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 </tr>
 <tr class="odd">
 <td>Calculation at each evaluation</td>
-<td>one gradient evaluation</td>
-<td>one gradient evaluation; a stiff state may require more ODE steps</td>
+<td>the two ends of the feasible interval, then one evaluation of the marginal profit</td>
+<td>the same; a stiff state may require more ODE steps</td>
 </tr>
 <tr class="even">
 <td>Risk</td>
@@ -700,7 +701,7 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 <tbody>
 <tr class="odd">
 <td>Operating-point solve</td>
-<td>the leaf solved for the profit-maximising collar potential, every step</td>
+<td>the leaf solved for the profit-maximising collar potential, at every rate evaluation</td>
 <td>gradient-ascent relaxation toward the optimum, tracked as an ODE state</td>
 </tr>
 <tr class="even">
@@ -714,9 +715,9 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 <td><code>collar_position</code>, the logit of the collar’s position in its feasible interval (appended after TF24’s states)</td>
 </tr>
 <tr class="even">
-<td>Gradient source</td>
-<td>not needed (search only evaluates profit)</td>
-<td><code>Leaf::dprofit_droot_collar_psi</code> (exact, AD)</td>
+<td>Use of the marginal profit</td>
+<td>a root-find drives it to zero</td>
+<td><code>Leaf::dprofit_droot_collar_psi</code> (exact, AD), the same derivative, sets the rate of climb</td>
 </tr>
 <tr class="odd">
 <td>Physiology, hydraulics, soil coupling</td>
@@ -732,10 +733,14 @@ g(x, H, E_{a}) = \frac{{\rm d}H}{{\rm d}t} = \frac{{\rm d}H}{{\rm d}A_{\rm l}}
 </table>
 <p>Use TF24f when the timing of acclimation matters—for example, when asking how quickly stomatal or hydraulic behaviour can respond to a changing environment. It can also be useful when TF24’s repeated optimisation becomes a computational bottleneck across many individuals or time steps, provided that a large <code>k_acclim</code> is an acceptable approximation to instantaneous adjustment.</p>
 <p>Use TF24 when the quasi-steady-state assumption is appropriate and you do not want to introduce an extra state or choose an acclimation-rate parameter. TF24 is also the right choice when results must match TF24 exactly: TF24f approaches its behaviour as <span class="math inline">\(k_{\text{acclim}} \to \infty\)</span>, but does not reproduce it bit for bit.</p>
-
-
-
 </section>
+</section>
+<section id="the-other-variants" class="level2">
+<h2 class="anchored" data-anchor-id="the-other-variants">The other variants</h2>
+<p>Two more models subclass TF24 in the same way. <strong>TF24t</strong> adds a leaf energy balance with lasting heat damage, repair and acclimation, and has <a href="../../theory/models/tf24t-thermal-damage.html">its own page</a>. <strong>TF24w</strong> gives each plant a private soil column under its crown, described with the shared soil on the <a href="../../theory/soil-water.html">Soil water &amp; root uptake</a> page. TF24f, TF24t and TF24w are all experimental: they are tested and can be used, but their interfaces may still change.</p>
+
+
+
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">

@@ -355,7 +355,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>plant</code> ships a reproducible benchmark + profiling harness. Prefer it over ad hoc timing: it pins two canonical scenarios, records <code>bench::mark</code> timings, an <code>Rprof</code> profile, and (on macOS) a native sample, and writes everything to a timestamped directory so runs are comparable.</p>
 <section id="the-two-scenarios" class="level2">
 <h2 class="anchored" data-anchor-id="the-two-scenarios">The two scenarios</h2>
-<p><code>run_plant_benchmarks()</code> in <a href="https://github.com/traitecoevo/plant/blob/develop/R/benchmark.R"><code>R/benchmark.R</code></a> defines the cases everything else builds on:</p>
+<p><code>plant:::run_plant_benchmarks()</code> in <a href="https://github.com/traitecoevo/plant/blob/develop/R/benchmark.R"><code>R/benchmark.R</code></a> defines the cases everything else builds on. It is internal, hence the three colons, and its two cases are:</p>
 <ul>
 <li><strong><code>run</code></strong> — <code>run()</code> on a one-species FF16 patch. Exercises the steady per-step solve.</li>
 <li><strong><code>build_schedule</code></strong> — <code>run(..., refine_schedule = TRUE)</code>. Exercises adaptive node-schedule refinement, which calls the assimilation quadrature far more often. This is usually the more sensitive case for crown/light work.</li>
@@ -522,7 +522,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="uprof-linux" class="level2">
 <h2 class="anchored" data-anchor-id="uprof-linux">uProf (Linux)</h2>
-<p>AMD’s <a href="https://www.amd.com/en/developer/uprof.html">uProf</a> has been used successfully on Linux for <code>plant</code>. An earlier uProf run (<a href="https://github.com/traitecoevo/plant/issues/361">issue #361</a>) found roughly 40% of <code>run_plant_benchmarks()</code> time in libm <code>pow</code>, which directly motivated the eta-specialised canopy-shape work in <a href="https://github.com/traitecoevo/plant/issues/465">issue #465</a>.</p>
+<p>AMD’s <a href="https://www.amd.com/en/developer/uprof.html">uProf</a> has been used successfully on Linux for <code>plant</code>. An earlier uProf run (<a href="https://github.com/traitecoevo/plant/issues/361">issue #361</a>) found roughly 40% of <code>plant:::run_plant_benchmarks()</code> time in libm <code>pow</code>, which directly motivated the eta-specialised canopy-shape work in <a href="https://github.com/traitecoevo/plant/issues/465">issue #465</a>.</p>
 </section>
 <section id="google-gperftools" class="level2">
 <h2 class="anchored" data-anchor-id="google-gperftools">Google gperftools</h2>
@@ -569,7 +569,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Make it prove bit-identity, don’t take its word.</strong> If it labels a change bit-identical, the targeted tests must pass with no tolerance change. If it relaxed a tolerance, the label is wrong — push back.</p>
 <p><strong>A standing prompt.</strong> Something like the following gives a new session enough context to be useful immediately:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>We are optimising performance in the <span class="in">`plant`</span> R package, focusing on FF16</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>benchmarks from <span class="in">`run_plant_benchmarks()`</span> in <span class="in">`R/benchmark.R`</span>. Compile via</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>benchmarks from <span class="in">`plant:::run_plant_benchmarks()`</span> in <span class="in">`R/benchmark.R`</span>. Compile via</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="in">`make compile`</span> before timing — <span class="in">`devtools::load_all()`</span> alone is not representative.</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>Profile/time with <span class="in">`scripts/profile-benchmarks.R FF16`</span>, using longer runs via:</span>

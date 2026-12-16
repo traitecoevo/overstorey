@@ -514,12 +514,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>obj<span class="sc">$</span>community<span class="sc">$</span>traits</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>          lma
-[1,] 0.144124</code></pre>
+<pre><code>            lma
+[1,] 0.16084793
+[2,] 0.04519006</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>obj<span class="sc">$</span>community<span class="sc">$</span>birth_rate</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 0.1465716</code></pre>
+<pre><code>[1]  0.5808883 62.6933092</code></pre>
 </div>
 </div>
 <p>Next, plot invasion fitness across the allowed <code>lma</code> range. Resident strategies are shown as points. At the end of a successful assembly run, they should lie at fitness peaks near zero, with no positive peak at which another mutant could invade:</p>
@@ -537,12 +538,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy_assembly</span>(obj)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 6
-  step  strategy_id       resident births traits           fitness_landscape
-  &lt;chr&gt; &lt;chr&gt;             &lt;lgl&gt;     &lt;dbl&gt; &lt;list&gt;           &lt;list&gt;           
-1 2     0.17397370546305  TRUE      0.160 &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;
-2 3     0.144123958648406 TRUE      0.147 &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;
-3 4     0.144123958648406 TRUE      0.147 &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;</code></pre>
+<pre><code># A tibble: 15 × 6
+   step  strategy_id        resident  births traits           fitness_landscape
+   &lt;chr&gt; &lt;chr&gt;              &lt;lgl&gt;      &lt;dbl&gt; &lt;list&gt;           &lt;list&gt;           
+ 1 2     0.113158975654491  TRUE     127.    &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;
+ 2 3     0.0675402519886632 TRUE      98.9   &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;
+ 3 4     0.0515543739155576 TRUE      75.5   &lt;tibble [1 × 1]&gt; &lt;tibble [10 × 4]&gt;
+ 4 5     0.128737965672374  TRUE       0.150 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+ 5 5     0.0515543739155576 TRUE      75.3   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+ 6 6     0.128737965672374  TRUE       0.423 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+ 7 6     0.0465200988040793 TRUE      65.6   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+ 8 7     0.178967854234067  TRUE       0.518 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+ 9 7     0.0465200988040793 TRUE      65.5   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+10 8     0.178967854234067  TRUE       0.589 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+11 8     0.0451900648000438 TRUE      62.7   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+12 9     0.160847931738052  TRUE       0.581 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+13 9     0.0451900648000438 TRUE      62.7   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+14 10    0.160847931738052  TRUE       0.581 &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;
+15 10    0.0451900648000438 TRUE      62.7   &lt;tibble [1 × 1]&gt; &lt;tibble [11 × 4]&gt;</code></pre>
 </div>
 </div>
 </section>
@@ -567,12 +580,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>obj_h<span class="sc">$</span>community<span class="sc">$</span>traits</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          hmat
-[1,] 10.855092
-[2,]  5.374569</code></pre>
+[1,] 11.751431
+[2,]  7.816493</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>obj_h<span class="sc">$</span>community<span class="sc">$</span>birth_rate</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1]  33.70373 167.41592</code></pre>
+<pre><code>[1] 52.57114 34.20837</code></pre>
 </div>
 </div>
 <div class="cell">

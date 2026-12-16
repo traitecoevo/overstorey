@@ -284,6 +284,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -460,23 +478,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">leaf_area</td>
-<td style="text-align: right;">3.1742</td>
+<td style="text-align: right;">3.4267</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">mass_above_ground</td>
-<td style="text-align: right;">11.6713</td>
+<td style="text-align: right;">12.2396</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">area_stem</td>
-<td style="text-align: right;">0.0039</td>
+<td style="text-align: right;">0.0042</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1.net_reproduction_ratio</td>
-<td style="text-align: right;">3380.4173</td>
+<td style="text-align: right;">3223.5290</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1.offspring_production</td>
-<td style="text-align: right;">3718.4591</td>
+<td style="text-align: right;">3545.8819</td>
 </tr>
 </tbody>
 </table>
@@ -493,10 +511,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">nrow</span>(pt<span class="sc">$</span>gradient), P, <span class="fu">sum</span>(pt<span class="sc">$</span>refused), pt<span class="sc">$</span>steps))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>gradient: 5 metrics x 51 parameters, 0 refused, 534 ODE steps</code></pre>
+<pre><code>gradient: 5 metrics x 55 parameters, 0 refused, 586 ODE steps</code></pre>
 </div>
 </div>
-<p>The point of this document is what that vector <em>is</em>, geometrically. It is the normal to the iso-biomass surface. So one sweep does not just rank the parameters — it hands over the entire 50-dimensional space of parameter changes that leave the stand’s biomass unchanged, and any interpretable pair can be read straight out of it.</p>
+<p>The point of this document is what that vector <em>is</em>, geometrically. It is the normal to the iso-biomass surface. So one sweep does not just rank the parameters — it hands over the entire 54-dimensional space of parameter changes that leave the stand’s biomass unchanged, and any interpretable pair can be read straight out of it.</p>
 </section>
 <section id="raw-partials-are-not-comparable-and-the-reason-is-units" class="level2">
 <h2 class="anchored" data-anchor-id="raw-partials-are-not-comparable-and-the-reason-is-units">Raw partials are not comparable, and the reason is units</h2>
@@ -535,11 +553,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The two orderings disagree, and the left one is an artefact. <code>theta</code> leads it by more than two orders of magnitude, with <code>omega</code> second, because both are small numbers, not because the stand cares about them. Everything below is in elasticities — percentage change in the metric per percentage change in the parameter — which is dimensionless and therefore comparable across columns, and which is also the form a trait-database correlation is quoted in.</p>
+<p>The two orderings disagree, and the left one is an artefact. <code>theta_tip</code> leads it, 80 times larger than <code>omega</code> in second place, because both are small numbers, not because the stand cares about them. Everything below is in elasticities — percentage change in the metric per percentage change in the parameter — which is dimensionless and therefore comparable across columns, and which is also the form a trait-database correlation is quoted in.</p>
 </section>
 <section id="the-trade-offs" class="level2">
 <h2 class="anchored" data-anchor-id="the-trade-offs">The trade-offs</h2>
-<p>Holding the metric fixed, the elasticity ratio gives the percentage change in one parameter that offsets a one-percent rise in another. This is <code>-e_i / e_j</code>, and it is available for every one of the 51 × 51 ordered pairs from the single sweep above.</p>
+<p>Holding the metric fixed, the elasticity ratio gives the percentage change in one parameter that offsets a one-percent rise in another. This is <code>-e_i / e_j</code>, and it is available for every one of the 55 × 55 ordered pairs from the single sweep above.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -616,32 +634,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">lma</td>
-<td style="text-align: right;">-0.2308</td>
-<td style="text-align: right;">-0.0233</td>
-<td style="text-align: right;">0.1009</td>
+<td style="text-align: right;">-0.2201</td>
+<td style="text-align: right;">-0.0219</td>
+<td style="text-align: right;">0.0997</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">hmat</td>
-<td style="text-align: right;">0.8786</td>
-<td style="text-align: right;">0.8786</td>
+<td style="text-align: right;">1.7875</td>
+<td style="text-align: right;">1.7875</td>
 <td style="text-align: right;">1.0000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">k_I</td>
-<td style="text-align: right;">-0.2298</td>
-<td style="text-align: right;">-0.2298</td>
+<td style="text-align: right;">-0.1759</td>
+<td style="text-align: right;">-0.1759</td>
 <td style="text-align: right;">1.0000</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a_l1</td>
-<td style="text-align: right;">0.0948</td>
-<td style="text-align: right;">0.0948</td>
+<td style="text-align: right;">-0.8554</td>
+<td style="text-align: right;">-0.8554</td>
 <td style="text-align: right;">1.0000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">a_l2</td>
-<td style="text-align: right;">0.0086</td>
-<td style="text-align: right;">0.0086</td>
+<td style="text-align: right;">0.0095</td>
+<td style="text-align: right;">0.0095</td>
 <td style="text-align: right;">1.0000</td>
 </tr>
 </tbody>
@@ -684,7 +702,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The count does not move with the number of parameters: three species means 153 of them and still one forward solve, while differencing wants a solve per parameter on top of it. That is the whole argument, and it gets better as the community grows.</p>
+<p>The count does not move with the number of parameters: three species means 165 of them and still one forward solve, while differencing wants a solve per parameter on top of it. That is the whole argument, and it gets better as the community grows.</p>
 </section>
 <section id="what-to-be-careful-of" class="level2">
 <h2 class="anchored" data-anchor-id="what-to-be-careful-of">What to be careful of</h2>

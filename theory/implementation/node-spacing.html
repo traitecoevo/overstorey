@@ -582,15 +582,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>offspring_production_default <span class="ot">&lt;-</span> <span class="fu">run_with_times</span>(p, times_default)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Time to solve: 0.05"</code></pre>
+<pre><code>[1] "Time to solve: 0.04"</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>offspring_production_2x <span class="ot">&lt;-</span> <span class="fu">run_with_times</span>(p, times_2x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Time to solve: 0.1"</code></pre>
+<pre><code>[1] "Time to solve: 0.08"</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>offspring_production_4x <span class="ot">&lt;-</span> <span class="fu">run_with_times</span>(p, times_4x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "Time to solve: 0.3"</code></pre>
+<pre><code>[1] "Time to solve: 0.26"</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>node_range <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">length</span>(times_default), <span class="fu">length</span>(times_2x),</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">length</span>(times_4x))</span>
@@ -605,13 +605,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="node-spacing_files/figure-html/offspring-vs-nodes-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>Offspring production saturates as node introductions become finer.</figcaption>
+<figcaption>Offspring production at the default, 2x and 4x node introductions.</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Estimated offspring production rises as the schedule becomes finer, but the curve begins to level off. Each additional round of refinement therefore buys less improvement than the previous one.</p>
-<p>The total difference in offspring production is modest—about 1% in this example. The more important warning sign is that adding a node at some specific positions can produce irregular changes in the result. Those local instabilities motivate the adaptive refinement procedure.</p>
+<p>Estimated offspring production does not change steadily as the schedule becomes finer: it falls slightly at twice the nodes and then rises at four times, so three uniform schedules do not show it settling.</p>
+<p>The total difference in offspring production is modest—about 1.4% in this example. The more important warning sign is that adding a node at some specific positions can produce irregular changes in the result. Those local instabilities motivate the adaptive refinement procedure.</p>
 </section>
 <section id="individual-offspring-production-contributions" class="level2">
 <h2 class="anchored" data-anchor-id="individual-offspring-production-contributions">Individual offspring production contributions</h2>
@@ -832,7 +832,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figcaption>Offspring production differences after refinement, on the same vertical scale as the unrefined run.</figcaption>
 </figure>
 </div>
-<p>On this common scale, refinement clearly reduces the variation caused by inserting an extra node. The largest remaining relative change is only 0.0017. The refined schedule also reaches offspring production close to the saturating value found above with 210 nodes, compared with 561 nodes under naive uniform interpolation. That is the central benefit of adaptive spacing: accuracy close to a much finer schedule at substantially lower computational cost.</p>
+<p>On this common scale, refinement clearly reduces the variation caused by inserting an extra node. The largest remaining relative change is only 0.0017. The refined schedule also reaches offspring production close to that of the finest uniform schedule above, with 210 nodes where that schedule has 561. That is the central benefit of adaptive spacing: accuracy close to a much finer schedule at substantially lower computational cost.</p>
 
 
 </section>

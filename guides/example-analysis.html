@@ -71,7 +71,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../guides/self-thinning.html" rel="next">
-<link href="../guides/calibration.html" rel="prev">
+<link href="../guides/stochastic-runs.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -285,6 +285,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -496,7 +514,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The run helper below combines two kinds of input:</p>
 <ul>
 <li>biological choices: traits, birth rates, and <code>B_lf1</code>, a coefficient of the TF24 trade-offs that the <code>fieldtrial</code> package supplies;</li>
-<li>a numerical choice: whether to refine the node-introduction schedule.</li>
+<li>two numerical choices: whether to refine the node-introduction schedule, and <code>record_every</code>, the longest gap between introductions. A run records the stand once per introduction, so this sets how finely the output samples time.</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>run_mypatch <span class="ot">&lt;-</span> <span class="cf">function</span>(</span>
@@ -504,24 +522,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">birth_rate =</span> <span class="dv">10</span>,</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">B_lf1 =</span> <span class="fl">0.009</span>,</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">p0 =</span> <span class="fu">my_base_parameters</span>(),</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimise_schedule =</span> <span class="cn">FALSE</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  ) {</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  p0<span class="sc">$</span>hyperpar <span class="ot">&lt;-</span> fieldtrial<span class="sc">::</span><span class="fu">tradeoffs</span>(<span class="st">"TF24"</span>,</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">coefficients =</span> <span class="fu">list</span>(<span class="at">B_lf1 =</span> B_lf1))</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  birth_rate <span class="ot">&lt;-</span> <span class="fu">rep_len</span>(birth_rate, <span class="fu">nrow</span>(traits))</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  p1 <span class="ot">&lt;-</span> <span class="fu">add_strategies</span>(p0, traits, <span class="at">birth_rate =</span> birth_rate)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  env <span class="ot">&lt;-</span> <span class="fu">make_tf24_env</span>(p0<span class="sc">$</span>max_patch_lifetime)</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(optimise_schedule)</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> <span class="fu">run</span>(p1, <span class="at">env =</span> env, <span class="at">refine_schedule =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>scenario<span class="sc">$</span>p</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> p1</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># gather outputs at each time step</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(<span class="fu">run</span>(result, <span class="at">env =</span> env, <span class="at">record =</span> <span class="st">"steps"</span>))</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimise_schedule =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">record_every =</span> <span class="fl">0.05</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  ) {</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  p0<span class="sc">$</span>hyperpar <span class="ot">&lt;-</span> fieldtrial<span class="sc">::</span><span class="fu">tradeoffs</span>(<span class="st">"TF24"</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                                       <span class="at">coefficients =</span> <span class="fu">list</span>(<span class="at">B_lf1 =</span> B_lf1))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  birth_rate <span class="ot">&lt;-</span> <span class="fu">rep_len</span>(birth_rate, <span class="fu">nrow</span>(traits))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  p1 <span class="ot">&lt;-</span> <span class="fu">add_strategies</span>(p0, traits, <span class="at">birth_rate =</span> birth_rate)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Fine enough to draw the yearly rainfall cycle. The grid stops short of the</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># end of the run, where an introduction would have no time to grow.</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, p0<span class="sc">$</span>max_patch_lifetime, <span class="at">by =</span> record_every)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> grid[grid <span class="sc">&lt;</span> p0<span class="sc">$</span>max_patch_lifetime]</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  p1<span class="sc">$</span>node_schedule_times <span class="ot">&lt;-</span> <span class="fu">lapply</span>(p1<span class="sc">$</span>node_schedule_times,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>                                   <span class="cf">function</span>(t) <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(t, grid))))</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  env <span class="ot">&lt;-</span> <span class="fu">make_tf24_env</span>(p0<span class="sc">$</span>max_patch_lifetime)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(optimise_schedule)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> <span class="fu">run</span>(p1, <span class="at">env =</span> env, <span class="at">refine_schedule =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>scenario<span class="sc">$</span>p</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    result <span class="ot">&lt;-</span> p1</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="co"># gather outputs at each time step</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(<span class="fu">run</span>(result, <span class="at">env =</span> env, <span class="at">record =</span> <span class="st">"steps"</span>))</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="run-two-strategies-together" class="level3">
@@ -538,7 +564,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>results_tidy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$steps
-# A tibble: 102 × 3
+# A tibble: 601 × 3
     step      time patch_density
    &lt;int&gt;     &lt;dbl&gt;         &lt;dbl&gt;
  1     1 0                 0.140
@@ -551,27 +577,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  8     8 0.00007           0.140
  9     9 0.00008           0.140
 10    10 0.0000953         0.140
-# ℹ 92 more rows
+# ℹ 591 more rows
 
 $n_spp
 [1] 2
 
 $species
-# A tibble: 10,506 × 33
+# A tibble: 361,802 × 34
    species   time  step patch_density  node density log_density height mortality
    &lt;chr&gt;    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;
- 1 1         0        1         0.140     1    21.4        3.07 0.0351   0      
- 2 1         1e-5     2         0.140     1    21.4        3.07 0.0351   1.00e-7
- 3 1         1e-5     2         0.140     2    21.4        3.07 0.0351   0      
- 4 1         2e-5     3         0.140     1    21.4        3.07 0.0351   6.47e-4
- 5 1         2e-5     3         0.140     2    21.4        3.07 0.0351   1.00e-7
- 6 1         2e-5     3         0.140     3    21.4        3.07 0.0351   0      
- 7 1         3e-5     4         0.140     1    21.4        3.06 0.0351   6.47e-4
- 8 1         3e-5     4         0.140     2    21.4        3.06 0.0351   6.46e-4
- 9 1         3e-5     4         0.140     3    21.4        3.06 0.0351   1.00e-7
-10 1         3e-5     4         0.140     4    21.4        3.07 0.0351   0      
-# ℹ 10,496 more rows
-# ℹ 24 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
+ 1 1         0        1         0.140     1    21.5        3.07 0.0351   0      
+ 2 1         1e-5     2         0.140     1    21.5        3.07 0.0351   1.00e-7
+ 3 1         1e-5     2         0.140     2    21.5        3.07 0.0351   0      
+ 4 1         2e-5     3         0.140     1    21.5        3.07 0.0351   6.47e-4
+ 5 1         2e-5     3         0.140     2    21.5        3.07 0.0351   1.00e-7
+ 6 1         2e-5     3         0.140     3    21.5        3.07 0.0351   0      
+ 7 1         3e-5     4         0.140     1    21.5        3.07 0.0351   6.47e-4
+ 8 1         3e-5     4         0.140     2    21.5        3.07 0.0351   6.47e-4
+ 9 1         3e-5     4         0.140     3    21.5        3.07 0.0351   1.00e-7
+10 1         3e-5     4         0.140     4    21.5        3.07 0.0351   0      
+# ℹ 361,792 more rows
+# ℹ 25 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
 #   mass_heartwood &lt;dbl&gt;, storage &lt;dbl&gt;, log_area_leaf_departure &lt;dbl&gt;,
 #   log_area_sapwood_departure &lt;dbl&gt;, leaf_marginal_return_tracked &lt;dbl&gt;,
 #   offspring_produced_survival_weighted &lt;dbl&gt;, competition_effect &lt;dbl&gt;,
@@ -580,7 +606,7 @@ $species
 
 $env
 $env$light_availability
-# A tibble: 6,630 × 6
+# A tibble: 39,065 × 6
     time  step patch_density   height light_availability slope
    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;    &lt;dbl&gt;              &lt;dbl&gt; &lt;dbl&gt;
  1     0     1         0.140 0                         1     0
@@ -593,10 +619,10 @@ $env$light_availability
  8     0     1         0.140 0.00384                   1     0
  9     0     1         0.140 0.00438                   1     0
 10     0     1         0.140 0.00493                   1     0
-# ℹ 6,620 more rows
+# ℹ 39,055 more rows
 
 $env$soil_moist
-# A tibble: 1,530 × 4
+# A tibble: 9,015 × 4
     time  step patch_density soil_moist
    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;      &lt;dbl&gt;
  1     0     1         0.140        0.2
@@ -609,10 +635,10 @@ $env$soil_moist
  8     0     1         0.140        0.2
  9     0     1         0.140        0.2
 10     0     1         0.140        0.2
-# ℹ 1,520 more rows
+# ℹ 9,005 more rows
 
 $env$soil_psi
-# A tibble: 1,530 × 4
+# A tibble: 9,015 × 4
     time  step patch_density soil_psi
    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;    &lt;dbl&gt;
  1     0     1         0.140    0.264
@@ -625,10 +651,10 @@ $env$soil_psi
  8     0     1         0.140    0.264
  9     0     1         0.140    0.264
 10     0     1         0.140    0.264
-# ℹ 1,520 more rows
+# ℹ 9,005 more rows
 
 $env$soil_depth
-# A tibble: 1,530 × 4
+# A tibble: 9,015 × 4
     time  step patch_density soil_depth
    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;      &lt;dbl&gt;
  1     0     1         0.140        0.1
@@ -641,10 +667,10 @@ $env$soil_depth
  8     0     1         0.140        0.8
  9     0     1         0.140        0.9
 10     0     1         0.140        1  
-# ℹ 1,520 more rows
+# ℹ 9,005 more rows
 
 $env$soil_layer_width
-# A tibble: 1,530 × 4
+# A tibble: 9,015 × 4
     time  step patch_density soil_layer_width
    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;            &lt;dbl&gt;
  1     0     1         0.140              0.1
@@ -657,10 +683,10 @@ $env$soil_layer_width
  8     0     1         0.140              0.1
  9     0     1         0.140              0.1
 10     0     1         0.140              0.1
-# ℹ 1,520 more rows
+# ℹ 9,005 more rows
 
 $env$soil_moist_cumulative_flux
-# A tibble: 102 × 8
+# A tibble: 601 × 8
         time  step patch_density sum_rainfall sum_infiltration  sum_drainage
        &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;        &lt;dbl&gt;            &lt;dbl&gt;         &lt;dbl&gt;
  1 0             1         0.140    0               0          0            
@@ -673,20 +699,17 @@ $env$soil_moist_cumulative_flux
  8 0.00007       8         0.140    0.0000700       0.0000698  0.0000000530 
  9 0.00008       9         0.140    0.0000800       0.0000798  0.0000000606 
 10 0.0000953    10         0.140    0.0000953       0.0000950  0.0000000722 
-# ℹ 92 more rows
+# ℹ 591 more rows
 # ℹ 2 more variables: sum_resource_depletion &lt;dbl&gt;, sum_pulse_runoff &lt;dbl&gt;
 
 
 $offspring_production
-[1] 5.102273e+01 2.332343e-21
+[1] 1.115985e-06 5.485726e-21
 
 $net_reproduction_ratios
-[1] 5.102273e+00 2.332343e-22
+[1] 1.115985e-07 5.485726e-22
 
 $p
-$patch_area
-[1] 1
-
 $n_patches
 [1] 1
 
@@ -726,7 +749,7 @@ $omega
 $eta
 [1] 12
 
-$theta
+$theta_tip
 [1] 0.0002141786
 
 $a_l1
@@ -880,7 +903,7 @@ $R_d_25
 [1] 1.44
 
 $root_depth_shape_eta
-[1] 0.2
+[1] 1
 
 $root_c
 [1] 2.680147
@@ -926,6 +949,9 @@ $L_crown
 
 $g_min
 [1] 0
+
+$use_stem_gravity
+[1] 1
 
 attr(,"class")
 [1] "TF24_Pars"
@@ -992,7 +1018,10 @@ $ode_soil_substep_tol
 [1] 1e-09
 
 $ode_tol_scale_soil
-[1] 1
+[1] 3
+
+$ode_soil_uptake_response
+[1] TRUE
 
 $fixed_time_step
 [1] 0
@@ -1022,7 +1051,10 @@ $ci_niter
 [1] 1000
 
 $stochastic_death_interval
-[1] 0.05
+[1] 0.01
+
+$stochastic_patch_area
+[1] 100
 
 attr(,"class")
 [1] "Control"
@@ -1059,7 +1091,7 @@ $omega
 $eta
 [1] 12
 
-$theta
+$theta_tip
 [1] 0.0002141786
 
 $a_l1
@@ -1213,7 +1245,7 @@ $R_d_25
 [1] 1.44
 
 $root_depth_shape_eta
-[1] 0.2
+[1] 1
 
 $root_c
 [1] 2.680147
@@ -1259,6 +1291,9 @@ $L_crown
 
 $g_min
 [1] 0
+
+$use_stem_gravity
+[1] 1
 
 attr(,"class")
 [1] "TF24_Pars"
@@ -1325,7 +1360,10 @@ $ode_soil_substep_tol
 [1] 1e-09
 
 $ode_tol_scale_soil
-[1] 1
+[1] 3
+
+$ode_soil_uptake_response
+[1] TRUE
 
 $fixed_time_step
 [1] 0
@@ -1355,7 +1393,10 @@ $ci_niter
 [1] 1000
 
 $stochastic_death_interval
-[1] 0.05
+[1] 0.01
+
+$stochastic_patch_area
+[1] 100
 
 attr(,"class")
 [1] "Control"
@@ -1393,7 +1434,7 @@ $omega
 $eta
 [1] 12
 
-$theta
+$theta_tip
 [1] 0.0002141786
 
 $a_l1
@@ -1547,7 +1588,7 @@ $R_d_25
 [1] 1.44
 
 $root_depth_shape_eta
-[1] 0.2
+[1] 1
 
 $root_c
 [1] 2.680147
@@ -1593,6 +1634,9 @@ $L_crown
 
 $g_min
 [1] 0
+
+$use_stem_gravity
+[1] 1
 
 attr(,"class")
 [1] "TF24_Pars"
@@ -1659,7 +1703,10 @@ $ode_soil_substep_tol
 [1] 1e-09
 
 $ode_tol_scale_soil
-[1] 1
+[1] 3
+
+$ode_soil_uptake_response
+[1] TRUE
 
 $fixed_time_step
 [1] 0
@@ -1689,7 +1736,10 @@ $ci_niter
 [1] 1000
 
 $stochastic_death_interval
-[1] 0.05
+[1] 0.01
+
+$stochastic_patch_area
+[1] 100
 
 attr(,"class")
 [1] "Control"
@@ -1745,16 +1795,115 @@ $node_schedule_times[[1]]
  [41] 6.839644e-03 7.816206e-03 8.792769e-03 9.769331e-03 1.172246e-02
  [46] 1.367558e-02 1.562871e-02 1.758183e-02 1.953496e-02 2.344121e-02
  [51] 2.734746e-02 3.125371e-02 3.515996e-02 3.906621e-02 4.687871e-02
- [56] 5.469121e-02 6.250371e-02 7.031621e-02 7.812871e-02 9.375371e-02
- [61] 1.093787e-01 1.250037e-01 1.406287e-01 1.562537e-01 1.875037e-01
- [66] 2.187537e-01 2.500037e-01 2.812537e-01 3.125037e-01 3.750037e-01
- [71] 4.375037e-01 5.000037e-01 5.625037e-01 6.250037e-01 7.500037e-01
- [76] 8.750037e-01 1.000004e+00 1.125004e+00 1.250004e+00 1.500004e+00
- [81] 1.750004e+00 2.000004e+00 2.250004e+00 2.500004e+00 3.000004e+00
- [86] 3.500004e+00 4.000004e+00 4.500004e+00 5.000004e+00 6.000004e+00
- [91] 7.000004e+00 8.000004e+00 9.000004e+00 1.000000e+01 1.200000e+01
- [96] 1.400000e+01 1.600000e+01 1.800000e+01 2.000000e+01 2.200000e+01
-[101] 2.400000e+01
+ [56] 5.000000e-02 5.469121e-02 6.250371e-02 7.031621e-02 7.812871e-02
+ [61] 9.375371e-02 1.000000e-01 1.093787e-01 1.250037e-01 1.406287e-01
+ [66] 1.500000e-01 1.562537e-01 1.875037e-01 2.000000e-01 2.187537e-01
+ [71] 2.500000e-01 2.500037e-01 2.812537e-01 3.000000e-01 3.125037e-01
+ [76] 3.500000e-01 3.750037e-01 4.000000e-01 4.375037e-01 4.500000e-01
+ [81] 5.000000e-01 5.000037e-01 5.500000e-01 5.625037e-01 6.000000e-01
+ [86] 6.250037e-01 6.500000e-01 7.000000e-01 7.500000e-01 7.500037e-01
+ [91] 8.000000e-01 8.500000e-01 8.750037e-01 9.000000e-01 9.500000e-01
+ [96] 1.000000e+00 1.000004e+00 1.050000e+00 1.100000e+00 1.125004e+00
+[101] 1.150000e+00 1.200000e+00 1.250000e+00 1.250004e+00 1.300000e+00
+[106] 1.350000e+00 1.400000e+00 1.450000e+00 1.500000e+00 1.500004e+00
+[111] 1.550000e+00 1.600000e+00 1.650000e+00 1.700000e+00 1.750000e+00
+[116] 1.750004e+00 1.800000e+00 1.850000e+00 1.900000e+00 1.950000e+00
+[121] 2.000000e+00 2.000004e+00 2.050000e+00 2.100000e+00 2.150000e+00
+[126] 2.200000e+00 2.250000e+00 2.250004e+00 2.300000e+00 2.350000e+00
+[131] 2.400000e+00 2.450000e+00 2.500000e+00 2.500004e+00 2.550000e+00
+[136] 2.600000e+00 2.650000e+00 2.700000e+00 2.750000e+00 2.800000e+00
+[141] 2.850000e+00 2.900000e+00 2.950000e+00 3.000000e+00 3.000004e+00
+[146] 3.050000e+00 3.100000e+00 3.150000e+00 3.200000e+00 3.250000e+00
+[151] 3.300000e+00 3.350000e+00 3.400000e+00 3.450000e+00 3.500000e+00
+[156] 3.500004e+00 3.550000e+00 3.600000e+00 3.650000e+00 3.700000e+00
+[161] 3.750000e+00 3.800000e+00 3.850000e+00 3.900000e+00 3.950000e+00
+[166] 4.000000e+00 4.000004e+00 4.050000e+00 4.100000e+00 4.150000e+00
+[171] 4.200000e+00 4.250000e+00 4.300000e+00 4.350000e+00 4.400000e+00
+[176] 4.450000e+00 4.500000e+00 4.500004e+00 4.550000e+00 4.600000e+00
+[181] 4.650000e+00 4.700000e+00 4.750000e+00 4.800000e+00 4.850000e+00
+[186] 4.900000e+00 4.950000e+00 5.000000e+00 5.000004e+00 5.050000e+00
+[191] 5.100000e+00 5.150000e+00 5.200000e+00 5.250000e+00 5.300000e+00
+[196] 5.350000e+00 5.400000e+00 5.450000e+00 5.500000e+00 5.550000e+00
+[201] 5.600000e+00 5.650000e+00 5.700000e+00 5.750000e+00 5.800000e+00
+[206] 5.850000e+00 5.900000e+00 5.950000e+00 6.000000e+00 6.000004e+00
+[211] 6.050000e+00 6.100000e+00 6.150000e+00 6.200000e+00 6.250000e+00
+[216] 6.300000e+00 6.350000e+00 6.400000e+00 6.450000e+00 6.500000e+00
+[221] 6.550000e+00 6.600000e+00 6.650000e+00 6.700000e+00 6.750000e+00
+[226] 6.800000e+00 6.850000e+00 6.900000e+00 6.950000e+00 7.000000e+00
+[231] 7.000004e+00 7.050000e+00 7.100000e+00 7.150000e+00 7.200000e+00
+[236] 7.250000e+00 7.300000e+00 7.350000e+00 7.400000e+00 7.450000e+00
+[241] 7.500000e+00 7.550000e+00 7.600000e+00 7.650000e+00 7.700000e+00
+[246] 7.750000e+00 7.800000e+00 7.850000e+00 7.900000e+00 7.950000e+00
+[251] 8.000000e+00 8.000004e+00 8.050000e+00 8.100000e+00 8.150000e+00
+[256] 8.200000e+00 8.250000e+00 8.300000e+00 8.350000e+00 8.400000e+00
+[261] 8.450000e+00 8.500000e+00 8.550000e+00 8.600000e+00 8.650000e+00
+[266] 8.700000e+00 8.750000e+00 8.800000e+00 8.850000e+00 8.900000e+00
+[271] 8.950000e+00 9.000000e+00 9.000004e+00 9.050000e+00 9.100000e+00
+[276] 9.150000e+00 9.200000e+00 9.250000e+00 9.300000e+00 9.350000e+00
+[281] 9.400000e+00 9.450000e+00 9.500000e+00 9.550000e+00 9.600000e+00
+[286] 9.650000e+00 9.700000e+00 9.750000e+00 9.800000e+00 9.850000e+00
+[291] 9.900000e+00 9.950000e+00 1.000000e+01 1.000000e+01 1.005000e+01
+[296] 1.010000e+01 1.015000e+01 1.020000e+01 1.025000e+01 1.030000e+01
+[301] 1.035000e+01 1.040000e+01 1.045000e+01 1.050000e+01 1.055000e+01
+[306] 1.060000e+01 1.065000e+01 1.070000e+01 1.075000e+01 1.080000e+01
+[311] 1.085000e+01 1.090000e+01 1.095000e+01 1.100000e+01 1.105000e+01
+[316] 1.110000e+01 1.115000e+01 1.120000e+01 1.125000e+01 1.130000e+01
+[321] 1.135000e+01 1.140000e+01 1.145000e+01 1.150000e+01 1.155000e+01
+[326] 1.160000e+01 1.165000e+01 1.170000e+01 1.175000e+01 1.180000e+01
+[331] 1.185000e+01 1.190000e+01 1.195000e+01 1.200000e+01 1.200000e+01
+[336] 1.205000e+01 1.210000e+01 1.215000e+01 1.220000e+01 1.225000e+01
+[341] 1.230000e+01 1.235000e+01 1.240000e+01 1.245000e+01 1.250000e+01
+[346] 1.255000e+01 1.260000e+01 1.265000e+01 1.270000e+01 1.275000e+01
+[351] 1.280000e+01 1.285000e+01 1.290000e+01 1.295000e+01 1.300000e+01
+[356] 1.305000e+01 1.310000e+01 1.315000e+01 1.320000e+01 1.325000e+01
+[361] 1.330000e+01 1.335000e+01 1.340000e+01 1.345000e+01 1.350000e+01
+[366] 1.355000e+01 1.360000e+01 1.365000e+01 1.370000e+01 1.375000e+01
+[371] 1.380000e+01 1.385000e+01 1.390000e+01 1.395000e+01 1.400000e+01
+[376] 1.400000e+01 1.405000e+01 1.410000e+01 1.415000e+01 1.420000e+01
+[381] 1.425000e+01 1.430000e+01 1.435000e+01 1.440000e+01 1.445000e+01
+[386] 1.450000e+01 1.455000e+01 1.460000e+01 1.465000e+01 1.470000e+01
+[391] 1.475000e+01 1.480000e+01 1.485000e+01 1.490000e+01 1.495000e+01
+[396] 1.500000e+01 1.505000e+01 1.510000e+01 1.515000e+01 1.520000e+01
+[401] 1.525000e+01 1.530000e+01 1.535000e+01 1.540000e+01 1.545000e+01
+[406] 1.550000e+01 1.555000e+01 1.560000e+01 1.565000e+01 1.570000e+01
+[411] 1.575000e+01 1.580000e+01 1.585000e+01 1.590000e+01 1.595000e+01
+[416] 1.600000e+01 1.600000e+01 1.605000e+01 1.610000e+01 1.615000e+01
+[421] 1.620000e+01 1.625000e+01 1.630000e+01 1.635000e+01 1.640000e+01
+[426] 1.645000e+01 1.650000e+01 1.655000e+01 1.660000e+01 1.665000e+01
+[431] 1.670000e+01 1.675000e+01 1.680000e+01 1.685000e+01 1.690000e+01
+[436] 1.695000e+01 1.700000e+01 1.705000e+01 1.710000e+01 1.715000e+01
+[441] 1.720000e+01 1.725000e+01 1.730000e+01 1.735000e+01 1.740000e+01
+[446] 1.745000e+01 1.750000e+01 1.755000e+01 1.760000e+01 1.765000e+01
+[451] 1.770000e+01 1.775000e+01 1.780000e+01 1.785000e+01 1.790000e+01
+[456] 1.795000e+01 1.800000e+01 1.800000e+01 1.805000e+01 1.810000e+01
+[461] 1.815000e+01 1.820000e+01 1.825000e+01 1.830000e+01 1.835000e+01
+[466] 1.840000e+01 1.845000e+01 1.850000e+01 1.855000e+01 1.860000e+01
+[471] 1.865000e+01 1.870000e+01 1.875000e+01 1.880000e+01 1.885000e+01
+[476] 1.890000e+01 1.895000e+01 1.900000e+01 1.905000e+01 1.910000e+01
+[481] 1.915000e+01 1.920000e+01 1.925000e+01 1.930000e+01 1.935000e+01
+[486] 1.940000e+01 1.945000e+01 1.950000e+01 1.955000e+01 1.960000e+01
+[491] 1.965000e+01 1.970000e+01 1.975000e+01 1.980000e+01 1.985000e+01
+[496] 1.990000e+01 1.995000e+01 2.000000e+01 2.000000e+01 2.005000e+01
+[501] 2.010000e+01 2.015000e+01 2.020000e+01 2.025000e+01 2.030000e+01
+[506] 2.035000e+01 2.040000e+01 2.045000e+01 2.050000e+01 2.055000e+01
+[511] 2.060000e+01 2.065000e+01 2.070000e+01 2.075000e+01 2.080000e+01
+[516] 2.085000e+01 2.090000e+01 2.095000e+01 2.100000e+01 2.105000e+01
+[521] 2.110000e+01 2.115000e+01 2.120000e+01 2.125000e+01 2.130000e+01
+[526] 2.135000e+01 2.140000e+01 2.145000e+01 2.150000e+01 2.155000e+01
+[531] 2.160000e+01 2.165000e+01 2.170000e+01 2.175000e+01 2.180000e+01
+[536] 2.185000e+01 2.190000e+01 2.195000e+01 2.200000e+01 2.200000e+01
+[541] 2.205000e+01 2.210000e+01 2.215000e+01 2.220000e+01 2.225000e+01
+[546] 2.230000e+01 2.235000e+01 2.240000e+01 2.245000e+01 2.250000e+01
+[551] 2.255000e+01 2.260000e+01 2.265000e+01 2.270000e+01 2.275000e+01
+[556] 2.280000e+01 2.285000e+01 2.290000e+01 2.295000e+01 2.300000e+01
+[561] 2.305000e+01 2.310000e+01 2.315000e+01 2.320000e+01 2.325000e+01
+[566] 2.330000e+01 2.335000e+01 2.340000e+01 2.345000e+01 2.350000e+01
+[571] 2.355000e+01 2.360000e+01 2.365000e+01 2.370000e+01 2.375000e+01
+[576] 2.380000e+01 2.385000e+01 2.390000e+01 2.395000e+01 2.400000e+01
+[581] 2.400000e+01 2.405000e+01 2.410000e+01 2.415000e+01 2.420000e+01
+[586] 2.425000e+01 2.430000e+01 2.435000e+01 2.440000e+01 2.445000e+01
+[591] 2.450000e+01 2.455000e+01 2.460000e+01 2.465000e+01 2.470000e+01
+[596] 2.475000e+01 2.480000e+01 2.485000e+01 2.490000e+01 2.495000e+01
 
 $node_schedule_times[[2]]
   [1] 0.000000e+00 1.000000e-05 2.000000e-05 3.000000e-05 4.000000e-05
@@ -1768,16 +1917,115 @@ $node_schedule_times[[2]]
  [41] 6.839644e-03 7.816206e-03 8.792769e-03 9.769331e-03 1.172246e-02
  [46] 1.367558e-02 1.562871e-02 1.758183e-02 1.953496e-02 2.344121e-02
  [51] 2.734746e-02 3.125371e-02 3.515996e-02 3.906621e-02 4.687871e-02
- [56] 5.469121e-02 6.250371e-02 7.031621e-02 7.812871e-02 9.375371e-02
- [61] 1.093787e-01 1.250037e-01 1.406287e-01 1.562537e-01 1.875037e-01
- [66] 2.187537e-01 2.500037e-01 2.812537e-01 3.125037e-01 3.750037e-01
- [71] 4.375037e-01 5.000037e-01 5.625037e-01 6.250037e-01 7.500037e-01
- [76] 8.750037e-01 1.000004e+00 1.125004e+00 1.250004e+00 1.500004e+00
- [81] 1.750004e+00 2.000004e+00 2.250004e+00 2.500004e+00 3.000004e+00
- [86] 3.500004e+00 4.000004e+00 4.500004e+00 5.000004e+00 6.000004e+00
- [91] 7.000004e+00 8.000004e+00 9.000004e+00 1.000000e+01 1.200000e+01
- [96] 1.400000e+01 1.600000e+01 1.800000e+01 2.000000e+01 2.200000e+01
-[101] 2.400000e+01
+ [56] 5.000000e-02 5.469121e-02 6.250371e-02 7.031621e-02 7.812871e-02
+ [61] 9.375371e-02 1.000000e-01 1.093787e-01 1.250037e-01 1.406287e-01
+ [66] 1.500000e-01 1.562537e-01 1.875037e-01 2.000000e-01 2.187537e-01
+ [71] 2.500000e-01 2.500037e-01 2.812537e-01 3.000000e-01 3.125037e-01
+ [76] 3.500000e-01 3.750037e-01 4.000000e-01 4.375037e-01 4.500000e-01
+ [81] 5.000000e-01 5.000037e-01 5.500000e-01 5.625037e-01 6.000000e-01
+ [86] 6.250037e-01 6.500000e-01 7.000000e-01 7.500000e-01 7.500037e-01
+ [91] 8.000000e-01 8.500000e-01 8.750037e-01 9.000000e-01 9.500000e-01
+ [96] 1.000000e+00 1.000004e+00 1.050000e+00 1.100000e+00 1.125004e+00
+[101] 1.150000e+00 1.200000e+00 1.250000e+00 1.250004e+00 1.300000e+00
+[106] 1.350000e+00 1.400000e+00 1.450000e+00 1.500000e+00 1.500004e+00
+[111] 1.550000e+00 1.600000e+00 1.650000e+00 1.700000e+00 1.750000e+00
+[116] 1.750004e+00 1.800000e+00 1.850000e+00 1.900000e+00 1.950000e+00
+[121] 2.000000e+00 2.000004e+00 2.050000e+00 2.100000e+00 2.150000e+00
+[126] 2.200000e+00 2.250000e+00 2.250004e+00 2.300000e+00 2.350000e+00
+[131] 2.400000e+00 2.450000e+00 2.500000e+00 2.500004e+00 2.550000e+00
+[136] 2.600000e+00 2.650000e+00 2.700000e+00 2.750000e+00 2.800000e+00
+[141] 2.850000e+00 2.900000e+00 2.950000e+00 3.000000e+00 3.000004e+00
+[146] 3.050000e+00 3.100000e+00 3.150000e+00 3.200000e+00 3.250000e+00
+[151] 3.300000e+00 3.350000e+00 3.400000e+00 3.450000e+00 3.500000e+00
+[156] 3.500004e+00 3.550000e+00 3.600000e+00 3.650000e+00 3.700000e+00
+[161] 3.750000e+00 3.800000e+00 3.850000e+00 3.900000e+00 3.950000e+00
+[166] 4.000000e+00 4.000004e+00 4.050000e+00 4.100000e+00 4.150000e+00
+[171] 4.200000e+00 4.250000e+00 4.300000e+00 4.350000e+00 4.400000e+00
+[176] 4.450000e+00 4.500000e+00 4.500004e+00 4.550000e+00 4.600000e+00
+[181] 4.650000e+00 4.700000e+00 4.750000e+00 4.800000e+00 4.850000e+00
+[186] 4.900000e+00 4.950000e+00 5.000000e+00 5.000004e+00 5.050000e+00
+[191] 5.100000e+00 5.150000e+00 5.200000e+00 5.250000e+00 5.300000e+00
+[196] 5.350000e+00 5.400000e+00 5.450000e+00 5.500000e+00 5.550000e+00
+[201] 5.600000e+00 5.650000e+00 5.700000e+00 5.750000e+00 5.800000e+00
+[206] 5.850000e+00 5.900000e+00 5.950000e+00 6.000000e+00 6.000004e+00
+[211] 6.050000e+00 6.100000e+00 6.150000e+00 6.200000e+00 6.250000e+00
+[216] 6.300000e+00 6.350000e+00 6.400000e+00 6.450000e+00 6.500000e+00
+[221] 6.550000e+00 6.600000e+00 6.650000e+00 6.700000e+00 6.750000e+00
+[226] 6.800000e+00 6.850000e+00 6.900000e+00 6.950000e+00 7.000000e+00
+[231] 7.000004e+00 7.050000e+00 7.100000e+00 7.150000e+00 7.200000e+00
+[236] 7.250000e+00 7.300000e+00 7.350000e+00 7.400000e+00 7.450000e+00
+[241] 7.500000e+00 7.550000e+00 7.600000e+00 7.650000e+00 7.700000e+00
+[246] 7.750000e+00 7.800000e+00 7.850000e+00 7.900000e+00 7.950000e+00
+[251] 8.000000e+00 8.000004e+00 8.050000e+00 8.100000e+00 8.150000e+00
+[256] 8.200000e+00 8.250000e+00 8.300000e+00 8.350000e+00 8.400000e+00
+[261] 8.450000e+00 8.500000e+00 8.550000e+00 8.600000e+00 8.650000e+00
+[266] 8.700000e+00 8.750000e+00 8.800000e+00 8.850000e+00 8.900000e+00
+[271] 8.950000e+00 9.000000e+00 9.000004e+00 9.050000e+00 9.100000e+00
+[276] 9.150000e+00 9.200000e+00 9.250000e+00 9.300000e+00 9.350000e+00
+[281] 9.400000e+00 9.450000e+00 9.500000e+00 9.550000e+00 9.600000e+00
+[286] 9.650000e+00 9.700000e+00 9.750000e+00 9.800000e+00 9.850000e+00
+[291] 9.900000e+00 9.950000e+00 1.000000e+01 1.000000e+01 1.005000e+01
+[296] 1.010000e+01 1.015000e+01 1.020000e+01 1.025000e+01 1.030000e+01
+[301] 1.035000e+01 1.040000e+01 1.045000e+01 1.050000e+01 1.055000e+01
+[306] 1.060000e+01 1.065000e+01 1.070000e+01 1.075000e+01 1.080000e+01
+[311] 1.085000e+01 1.090000e+01 1.095000e+01 1.100000e+01 1.105000e+01
+[316] 1.110000e+01 1.115000e+01 1.120000e+01 1.125000e+01 1.130000e+01
+[321] 1.135000e+01 1.140000e+01 1.145000e+01 1.150000e+01 1.155000e+01
+[326] 1.160000e+01 1.165000e+01 1.170000e+01 1.175000e+01 1.180000e+01
+[331] 1.185000e+01 1.190000e+01 1.195000e+01 1.200000e+01 1.200000e+01
+[336] 1.205000e+01 1.210000e+01 1.215000e+01 1.220000e+01 1.225000e+01
+[341] 1.230000e+01 1.235000e+01 1.240000e+01 1.245000e+01 1.250000e+01
+[346] 1.255000e+01 1.260000e+01 1.265000e+01 1.270000e+01 1.275000e+01
+[351] 1.280000e+01 1.285000e+01 1.290000e+01 1.295000e+01 1.300000e+01
+[356] 1.305000e+01 1.310000e+01 1.315000e+01 1.320000e+01 1.325000e+01
+[361] 1.330000e+01 1.335000e+01 1.340000e+01 1.345000e+01 1.350000e+01
+[366] 1.355000e+01 1.360000e+01 1.365000e+01 1.370000e+01 1.375000e+01
+[371] 1.380000e+01 1.385000e+01 1.390000e+01 1.395000e+01 1.400000e+01
+[376] 1.400000e+01 1.405000e+01 1.410000e+01 1.415000e+01 1.420000e+01
+[381] 1.425000e+01 1.430000e+01 1.435000e+01 1.440000e+01 1.445000e+01
+[386] 1.450000e+01 1.455000e+01 1.460000e+01 1.465000e+01 1.470000e+01
+[391] 1.475000e+01 1.480000e+01 1.485000e+01 1.490000e+01 1.495000e+01
+[396] 1.500000e+01 1.505000e+01 1.510000e+01 1.515000e+01 1.520000e+01
+[401] 1.525000e+01 1.530000e+01 1.535000e+01 1.540000e+01 1.545000e+01
+[406] 1.550000e+01 1.555000e+01 1.560000e+01 1.565000e+01 1.570000e+01
+[411] 1.575000e+01 1.580000e+01 1.585000e+01 1.590000e+01 1.595000e+01
+[416] 1.600000e+01 1.600000e+01 1.605000e+01 1.610000e+01 1.615000e+01
+[421] 1.620000e+01 1.625000e+01 1.630000e+01 1.635000e+01 1.640000e+01
+[426] 1.645000e+01 1.650000e+01 1.655000e+01 1.660000e+01 1.665000e+01
+[431] 1.670000e+01 1.675000e+01 1.680000e+01 1.685000e+01 1.690000e+01
+[436] 1.695000e+01 1.700000e+01 1.705000e+01 1.710000e+01 1.715000e+01
+[441] 1.720000e+01 1.725000e+01 1.730000e+01 1.735000e+01 1.740000e+01
+[446] 1.745000e+01 1.750000e+01 1.755000e+01 1.760000e+01 1.765000e+01
+[451] 1.770000e+01 1.775000e+01 1.780000e+01 1.785000e+01 1.790000e+01
+[456] 1.795000e+01 1.800000e+01 1.800000e+01 1.805000e+01 1.810000e+01
+[461] 1.815000e+01 1.820000e+01 1.825000e+01 1.830000e+01 1.835000e+01
+[466] 1.840000e+01 1.845000e+01 1.850000e+01 1.855000e+01 1.860000e+01
+[471] 1.865000e+01 1.870000e+01 1.875000e+01 1.880000e+01 1.885000e+01
+[476] 1.890000e+01 1.895000e+01 1.900000e+01 1.905000e+01 1.910000e+01
+[481] 1.915000e+01 1.920000e+01 1.925000e+01 1.930000e+01 1.935000e+01
+[486] 1.940000e+01 1.945000e+01 1.950000e+01 1.955000e+01 1.960000e+01
+[491] 1.965000e+01 1.970000e+01 1.975000e+01 1.980000e+01 1.985000e+01
+[496] 1.990000e+01 1.995000e+01 2.000000e+01 2.000000e+01 2.005000e+01
+[501] 2.010000e+01 2.015000e+01 2.020000e+01 2.025000e+01 2.030000e+01
+[506] 2.035000e+01 2.040000e+01 2.045000e+01 2.050000e+01 2.055000e+01
+[511] 2.060000e+01 2.065000e+01 2.070000e+01 2.075000e+01 2.080000e+01
+[516] 2.085000e+01 2.090000e+01 2.095000e+01 2.100000e+01 2.105000e+01
+[521] 2.110000e+01 2.115000e+01 2.120000e+01 2.125000e+01 2.130000e+01
+[526] 2.135000e+01 2.140000e+01 2.145000e+01 2.150000e+01 2.155000e+01
+[531] 2.160000e+01 2.165000e+01 2.170000e+01 2.175000e+01 2.180000e+01
+[536] 2.185000e+01 2.190000e+01 2.195000e+01 2.200000e+01 2.200000e+01
+[541] 2.205000e+01 2.210000e+01 2.215000e+01 2.220000e+01 2.225000e+01
+[546] 2.230000e+01 2.235000e+01 2.240000e+01 2.245000e+01 2.250000e+01
+[551] 2.255000e+01 2.260000e+01 2.265000e+01 2.270000e+01 2.275000e+01
+[556] 2.280000e+01 2.285000e+01 2.290000e+01 2.295000e+01 2.300000e+01
+[561] 2.305000e+01 2.310000e+01 2.315000e+01 2.320000e+01 2.325000e+01
+[566] 2.330000e+01 2.335000e+01 2.340000e+01 2.345000e+01 2.350000e+01
+[571] 2.355000e+01 2.360000e+01 2.365000e+01 2.370000e+01 2.375000e+01
+[576] 2.380000e+01 2.385000e+01 2.390000e+01 2.395000e+01 2.400000e+01
+[581] 2.400000e+01 2.405000e+01 2.410000e+01 2.415000e+01 2.420000e+01
+[586] 2.425000e+01 2.430000e+01 2.435000e+01 2.440000e+01 2.445000e+01
+[591] 2.450000e+01 2.455000e+01 2.460000e+01 2.465000e+01 2.470000e+01
+[596] 2.475000e+01 2.480000e+01 2.485000e+01 2.490000e+01 2.495000e+01
 
 
 $ode_times
@@ -1842,8 +2090,8 @@ function (m, s, filter = TRUE)
         psi_crit = psi_crit)
     append_derived(m, extra, s, filter)
 }
-&lt;bytecode: 0x9c3ade270&gt;
-&lt;environment: 0x9c74a87b0&gt;
+&lt;bytecode: 0x7c3c5fb498&gt;
+&lt;environment: 0x7c38122f58&gt;
 attr(,"model")
 [1] "TF24"
 attr(,"coefficients")
@@ -1924,156 +2172,857 @@ attr(,"class")
 
 $events
 $time
-  [1] 0.000000e+00 0.000000e+00 1.000000e-05 1.000000e-05 2.000000e-05
-  [6] 2.000000e-05 3.000000e-05 3.000000e-05 4.000000e-05 4.000000e-05
- [11] 5.000000e-05 5.000000e-05 6.000000e-05 6.000000e-05 7.000000e-05
- [16] 7.000000e-05 8.000000e-05 8.000000e-05 9.525879e-05 9.525879e-05
- [21] 1.105176e-04 1.105176e-04 1.257764e-04 1.257764e-04 1.410352e-04
- [26] 1.410352e-04 1.562939e-04 1.562939e-04 1.868115e-04 1.868115e-04
- [31] 2.173291e-04 2.173291e-04 2.478467e-04 2.478467e-04 2.783643e-04
- [36] 2.783643e-04 3.088818e-04 3.088818e-04 3.699170e-04 3.699170e-04
- [41] 4.309521e-04 4.309521e-04 4.919873e-04 4.919873e-04 5.530225e-04
- [46] 5.530225e-04 6.140576e-04 6.140576e-04 7.361279e-04 7.361279e-04
- [51] 8.581982e-04 8.581982e-04 9.802686e-04 9.802686e-04 1.102339e-03
- [56] 1.102339e-03 1.224409e-03 1.224409e-03 1.468550e-03 1.468550e-03
- [61] 1.712690e-03 1.712690e-03 1.956831e-03 1.956831e-03 2.200972e-03
- [66] 2.200972e-03 2.445112e-03 2.445112e-03 2.933394e-03 2.933394e-03
- [71] 3.421675e-03 3.421675e-03 3.909956e-03 3.909956e-03 4.398237e-03
- [76] 4.398237e-03 4.886519e-03 4.886519e-03 5.863081e-03 5.863081e-03
- [81] 6.839644e-03 6.839644e-03 7.816206e-03 7.816206e-03 8.792769e-03
- [86] 8.792769e-03 9.769331e-03 9.769331e-03 1.172246e-02 1.172246e-02
- [91] 1.367558e-02 1.367558e-02 1.562871e-02 1.562871e-02 1.758183e-02
- [96] 1.758183e-02 1.953496e-02 1.953496e-02 2.344121e-02 2.344121e-02
-[101] 2.734746e-02 2.734746e-02 3.125371e-02 3.125371e-02 3.515996e-02
-[106] 3.515996e-02 3.906621e-02 3.906621e-02 4.687871e-02 4.687871e-02
-[111] 5.469121e-02 5.469121e-02 6.250371e-02 6.250371e-02 7.031621e-02
-[116] 7.031621e-02 7.812871e-02 7.812871e-02 9.375371e-02 9.375371e-02
-[121] 1.093787e-01 1.093787e-01 1.250037e-01 1.250037e-01 1.406287e-01
-[126] 1.406287e-01 1.562537e-01 1.562537e-01 1.875037e-01 1.875037e-01
-[131] 2.187537e-01 2.187537e-01 2.500037e-01 2.500037e-01 2.812537e-01
-[136] 2.812537e-01 3.125037e-01 3.125037e-01 3.750037e-01 3.750037e-01
-[141] 4.375037e-01 4.375037e-01 5.000037e-01 5.000037e-01 5.625037e-01
-[146] 5.625037e-01 6.250037e-01 6.250037e-01 7.500037e-01 7.500037e-01
-[151] 8.750037e-01 8.750037e-01 1.000004e+00 1.000004e+00 1.125004e+00
-[156] 1.125004e+00 1.250004e+00 1.250004e+00 1.500004e+00 1.500004e+00
-[161] 1.750004e+00 1.750004e+00 2.000004e+00 2.000004e+00 2.250004e+00
-[166] 2.250004e+00 2.500004e+00 2.500004e+00 3.000004e+00 3.000004e+00
-[171] 3.500004e+00 3.500004e+00 4.000004e+00 4.000004e+00 4.500004e+00
-[176] 4.500004e+00 5.000004e+00 5.000004e+00 6.000004e+00 6.000004e+00
-[181] 7.000004e+00 7.000004e+00 8.000004e+00 8.000004e+00 9.000004e+00
-[186] 9.000004e+00 1.000000e+01 1.000000e+01 1.200000e+01 1.200000e+01
-[191] 1.400000e+01 1.400000e+01 1.600000e+01 1.600000e+01 1.800000e+01
-[196] 1.800000e+01 2.000000e+01 2.000000e+01 2.200000e+01 2.200000e+01
-[201] 2.400000e+01 2.400000e+01
+   [1] 0.000000e+00 0.000000e+00 1.000000e-05 1.000000e-05 2.000000e-05
+   [6] 2.000000e-05 3.000000e-05 3.000000e-05 4.000000e-05 4.000000e-05
+  [11] 5.000000e-05 5.000000e-05 6.000000e-05 6.000000e-05 7.000000e-05
+  [16] 7.000000e-05 8.000000e-05 8.000000e-05 9.525879e-05 9.525879e-05
+  [21] 1.105176e-04 1.105176e-04 1.257764e-04 1.257764e-04 1.410352e-04
+  [26] 1.410352e-04 1.562939e-04 1.562939e-04 1.868115e-04 1.868115e-04
+  [31] 2.173291e-04 2.173291e-04 2.478467e-04 2.478467e-04 2.783643e-04
+  [36] 2.783643e-04 3.088818e-04 3.088818e-04 3.699170e-04 3.699170e-04
+  [41] 4.309521e-04 4.309521e-04 4.919873e-04 4.919873e-04 5.530225e-04
+  [46] 5.530225e-04 6.140576e-04 6.140576e-04 7.361279e-04 7.361279e-04
+  [51] 8.581982e-04 8.581982e-04 9.802686e-04 9.802686e-04 1.102339e-03
+  [56] 1.102339e-03 1.224409e-03 1.224409e-03 1.468550e-03 1.468550e-03
+  [61] 1.712690e-03 1.712690e-03 1.956831e-03 1.956831e-03 2.200972e-03
+  [66] 2.200972e-03 2.445112e-03 2.445112e-03 2.933394e-03 2.933394e-03
+  [71] 3.421675e-03 3.421675e-03 3.909956e-03 3.909956e-03 4.398237e-03
+  [76] 4.398237e-03 4.886519e-03 4.886519e-03 5.863081e-03 5.863081e-03
+  [81] 6.839644e-03 6.839644e-03 7.816206e-03 7.816206e-03 8.792769e-03
+  [86] 8.792769e-03 9.769331e-03 9.769331e-03 1.172246e-02 1.172246e-02
+  [91] 1.367558e-02 1.367558e-02 1.562871e-02 1.562871e-02 1.758183e-02
+  [96] 1.758183e-02 1.953496e-02 1.953496e-02 2.344121e-02 2.344121e-02
+ [101] 2.734746e-02 2.734746e-02 3.125371e-02 3.125371e-02 3.515996e-02
+ [106] 3.515996e-02 3.906621e-02 3.906621e-02 4.687871e-02 4.687871e-02
+ [111] 5.000000e-02 5.000000e-02 5.469121e-02 5.469121e-02 6.250371e-02
+ [116] 6.250371e-02 7.031621e-02 7.031621e-02 7.812871e-02 7.812871e-02
+ [121] 9.375371e-02 9.375371e-02 1.000000e-01 1.000000e-01 1.093787e-01
+ [126] 1.093787e-01 1.250037e-01 1.250037e-01 1.406287e-01 1.406287e-01
+ [131] 1.500000e-01 1.500000e-01 1.562537e-01 1.562537e-01 1.875037e-01
+ [136] 1.875037e-01 2.000000e-01 2.000000e-01 2.187537e-01 2.187537e-01
+ [141] 2.500000e-01 2.500000e-01 2.500037e-01 2.500037e-01 2.812537e-01
+ [146] 2.812537e-01 3.000000e-01 3.000000e-01 3.125037e-01 3.125037e-01
+ [151] 3.500000e-01 3.500000e-01 3.750037e-01 3.750037e-01 4.000000e-01
+ [156] 4.000000e-01 4.375037e-01 4.375037e-01 4.500000e-01 4.500000e-01
+ [161] 5.000000e-01 5.000000e-01 5.000037e-01 5.000037e-01 5.500000e-01
+ [166] 5.500000e-01 5.625037e-01 5.625037e-01 6.000000e-01 6.000000e-01
+ [171] 6.250037e-01 6.250037e-01 6.500000e-01 6.500000e-01 7.000000e-01
+ [176] 7.000000e-01 7.500000e-01 7.500000e-01 7.500037e-01 7.500037e-01
+ [181] 8.000000e-01 8.000000e-01 8.500000e-01 8.500000e-01 8.750037e-01
+ [186] 8.750037e-01 9.000000e-01 9.000000e-01 9.500000e-01 9.500000e-01
+ [191] 1.000000e+00 1.000000e+00 1.000004e+00 1.000004e+00 1.050000e+00
+ [196] 1.050000e+00 1.100000e+00 1.100000e+00 1.125004e+00 1.125004e+00
+ [201] 1.150000e+00 1.150000e+00 1.200000e+00 1.200000e+00 1.250000e+00
+ [206] 1.250000e+00 1.250004e+00 1.250004e+00 1.300000e+00 1.300000e+00
+ [211] 1.350000e+00 1.350000e+00 1.400000e+00 1.400000e+00 1.450000e+00
+ [216] 1.450000e+00 1.500000e+00 1.500000e+00 1.500004e+00 1.500004e+00
+ [221] 1.550000e+00 1.550000e+00 1.600000e+00 1.600000e+00 1.650000e+00
+ [226] 1.650000e+00 1.700000e+00 1.700000e+00 1.750000e+00 1.750000e+00
+ [231] 1.750004e+00 1.750004e+00 1.800000e+00 1.800000e+00 1.850000e+00
+ [236] 1.850000e+00 1.900000e+00 1.900000e+00 1.950000e+00 1.950000e+00
+ [241] 2.000000e+00 2.000000e+00 2.000004e+00 2.000004e+00 2.050000e+00
+ [246] 2.050000e+00 2.100000e+00 2.100000e+00 2.150000e+00 2.150000e+00
+ [251] 2.200000e+00 2.200000e+00 2.250000e+00 2.250000e+00 2.250004e+00
+ [256] 2.250004e+00 2.300000e+00 2.300000e+00 2.350000e+00 2.350000e+00
+ [261] 2.400000e+00 2.400000e+00 2.450000e+00 2.450000e+00 2.500000e+00
+ [266] 2.500000e+00 2.500004e+00 2.500004e+00 2.550000e+00 2.550000e+00
+ [271] 2.600000e+00 2.600000e+00 2.650000e+00 2.650000e+00 2.700000e+00
+ [276] 2.700000e+00 2.750000e+00 2.750000e+00 2.800000e+00 2.800000e+00
+ [281] 2.850000e+00 2.850000e+00 2.900000e+00 2.900000e+00 2.950000e+00
+ [286] 2.950000e+00 3.000000e+00 3.000000e+00 3.000004e+00 3.000004e+00
+ [291] 3.050000e+00 3.050000e+00 3.100000e+00 3.100000e+00 3.150000e+00
+ [296] 3.150000e+00 3.200000e+00 3.200000e+00 3.250000e+00 3.250000e+00
+ [301] 3.300000e+00 3.300000e+00 3.350000e+00 3.350000e+00 3.400000e+00
+ [306] 3.400000e+00 3.450000e+00 3.450000e+00 3.500000e+00 3.500000e+00
+ [311] 3.500004e+00 3.500004e+00 3.550000e+00 3.550000e+00 3.600000e+00
+ [316] 3.600000e+00 3.650000e+00 3.650000e+00 3.700000e+00 3.700000e+00
+ [321] 3.750000e+00 3.750000e+00 3.800000e+00 3.800000e+00 3.850000e+00
+ [326] 3.850000e+00 3.900000e+00 3.900000e+00 3.950000e+00 3.950000e+00
+ [331] 4.000000e+00 4.000000e+00 4.000004e+00 4.000004e+00 4.050000e+00
+ [336] 4.050000e+00 4.100000e+00 4.100000e+00 4.150000e+00 4.150000e+00
+ [341] 4.200000e+00 4.200000e+00 4.250000e+00 4.250000e+00 4.300000e+00
+ [346] 4.300000e+00 4.350000e+00 4.350000e+00 4.400000e+00 4.400000e+00
+ [351] 4.450000e+00 4.450000e+00 4.500000e+00 4.500000e+00 4.500004e+00
+ [356] 4.500004e+00 4.550000e+00 4.550000e+00 4.600000e+00 4.600000e+00
+ [361] 4.650000e+00 4.650000e+00 4.700000e+00 4.700000e+00 4.750000e+00
+ [366] 4.750000e+00 4.800000e+00 4.800000e+00 4.850000e+00 4.850000e+00
+ [371] 4.900000e+00 4.900000e+00 4.950000e+00 4.950000e+00 5.000000e+00
+ [376] 5.000000e+00 5.000004e+00 5.000004e+00 5.050000e+00 5.050000e+00
+ [381] 5.100000e+00 5.100000e+00 5.150000e+00 5.150000e+00 5.200000e+00
+ [386] 5.200000e+00 5.250000e+00 5.250000e+00 5.300000e+00 5.300000e+00
+ [391] 5.350000e+00 5.350000e+00 5.400000e+00 5.400000e+00 5.450000e+00
+ [396] 5.450000e+00 5.500000e+00 5.500000e+00 5.550000e+00 5.550000e+00
+ [401] 5.600000e+00 5.600000e+00 5.650000e+00 5.650000e+00 5.700000e+00
+ [406] 5.700000e+00 5.750000e+00 5.750000e+00 5.800000e+00 5.800000e+00
+ [411] 5.850000e+00 5.850000e+00 5.900000e+00 5.900000e+00 5.950000e+00
+ [416] 5.950000e+00 6.000000e+00 6.000000e+00 6.000004e+00 6.000004e+00
+ [421] 6.050000e+00 6.050000e+00 6.100000e+00 6.100000e+00 6.150000e+00
+ [426] 6.150000e+00 6.200000e+00 6.200000e+00 6.250000e+00 6.250000e+00
+ [431] 6.300000e+00 6.300000e+00 6.350000e+00 6.350000e+00 6.400000e+00
+ [436] 6.400000e+00 6.450000e+00 6.450000e+00 6.500000e+00 6.500000e+00
+ [441] 6.550000e+00 6.550000e+00 6.600000e+00 6.600000e+00 6.650000e+00
+ [446] 6.650000e+00 6.700000e+00 6.700000e+00 6.750000e+00 6.750000e+00
+ [451] 6.800000e+00 6.800000e+00 6.850000e+00 6.850000e+00 6.900000e+00
+ [456] 6.900000e+00 6.950000e+00 6.950000e+00 7.000000e+00 7.000000e+00
+ [461] 7.000004e+00 7.000004e+00 7.050000e+00 7.050000e+00 7.100000e+00
+ [466] 7.100000e+00 7.150000e+00 7.150000e+00 7.200000e+00 7.200000e+00
+ [471] 7.250000e+00 7.250000e+00 7.300000e+00 7.300000e+00 7.350000e+00
+ [476] 7.350000e+00 7.400000e+00 7.400000e+00 7.450000e+00 7.450000e+00
+ [481] 7.500000e+00 7.500000e+00 7.550000e+00 7.550000e+00 7.600000e+00
+ [486] 7.600000e+00 7.650000e+00 7.650000e+00 7.700000e+00 7.700000e+00
+ [491] 7.750000e+00 7.750000e+00 7.800000e+00 7.800000e+00 7.850000e+00
+ [496] 7.850000e+00 7.900000e+00 7.900000e+00 7.950000e+00 7.950000e+00
+ [501] 8.000000e+00 8.000000e+00 8.000004e+00 8.000004e+00 8.050000e+00
+ [506] 8.050000e+00 8.100000e+00 8.100000e+00 8.150000e+00 8.150000e+00
+ [511] 8.200000e+00 8.200000e+00 8.250000e+00 8.250000e+00 8.300000e+00
+ [516] 8.300000e+00 8.350000e+00 8.350000e+00 8.400000e+00 8.400000e+00
+ [521] 8.450000e+00 8.450000e+00 8.500000e+00 8.500000e+00 8.550000e+00
+ [526] 8.550000e+00 8.600000e+00 8.600000e+00 8.650000e+00 8.650000e+00
+ [531] 8.700000e+00 8.700000e+00 8.750000e+00 8.750000e+00 8.800000e+00
+ [536] 8.800000e+00 8.850000e+00 8.850000e+00 8.900000e+00 8.900000e+00
+ [541] 8.950000e+00 8.950000e+00 9.000000e+00 9.000000e+00 9.000004e+00
+ [546] 9.000004e+00 9.050000e+00 9.050000e+00 9.100000e+00 9.100000e+00
+ [551] 9.150000e+00 9.150000e+00 9.200000e+00 9.200000e+00 9.250000e+00
+ [556] 9.250000e+00 9.300000e+00 9.300000e+00 9.350000e+00 9.350000e+00
+ [561] 9.400000e+00 9.400000e+00 9.450000e+00 9.450000e+00 9.500000e+00
+ [566] 9.500000e+00 9.550000e+00 9.550000e+00 9.600000e+00 9.600000e+00
+ [571] 9.650000e+00 9.650000e+00 9.700000e+00 9.700000e+00 9.750000e+00
+ [576] 9.750000e+00 9.800000e+00 9.800000e+00 9.850000e+00 9.850000e+00
+ [581] 9.900000e+00 9.900000e+00 9.950000e+00 9.950000e+00 1.000000e+01
+ [586] 1.000000e+01 1.000000e+01 1.000000e+01 1.005000e+01 1.005000e+01
+ [591] 1.010000e+01 1.010000e+01 1.015000e+01 1.015000e+01 1.020000e+01
+ [596] 1.020000e+01 1.025000e+01 1.025000e+01 1.030000e+01 1.030000e+01
+ [601] 1.035000e+01 1.035000e+01 1.040000e+01 1.040000e+01 1.045000e+01
+ [606] 1.045000e+01 1.050000e+01 1.050000e+01 1.055000e+01 1.055000e+01
+ [611] 1.060000e+01 1.060000e+01 1.065000e+01 1.065000e+01 1.070000e+01
+ [616] 1.070000e+01 1.075000e+01 1.075000e+01 1.080000e+01 1.080000e+01
+ [621] 1.085000e+01 1.085000e+01 1.090000e+01 1.090000e+01 1.095000e+01
+ [626] 1.095000e+01 1.100000e+01 1.100000e+01 1.105000e+01 1.105000e+01
+ [631] 1.110000e+01 1.110000e+01 1.115000e+01 1.115000e+01 1.120000e+01
+ [636] 1.120000e+01 1.125000e+01 1.125000e+01 1.130000e+01 1.130000e+01
+ [641] 1.135000e+01 1.135000e+01 1.140000e+01 1.140000e+01 1.145000e+01
+ [646] 1.145000e+01 1.150000e+01 1.150000e+01 1.155000e+01 1.155000e+01
+ [651] 1.160000e+01 1.160000e+01 1.165000e+01 1.165000e+01 1.170000e+01
+ [656] 1.170000e+01 1.175000e+01 1.175000e+01 1.180000e+01 1.180000e+01
+ [661] 1.185000e+01 1.185000e+01 1.190000e+01 1.190000e+01 1.195000e+01
+ [666] 1.195000e+01 1.200000e+01 1.200000e+01 1.200000e+01 1.200000e+01
+ [671] 1.205000e+01 1.205000e+01 1.210000e+01 1.210000e+01 1.215000e+01
+ [676] 1.215000e+01 1.220000e+01 1.220000e+01 1.225000e+01 1.225000e+01
+ [681] 1.230000e+01 1.230000e+01 1.235000e+01 1.235000e+01 1.240000e+01
+ [686] 1.240000e+01 1.245000e+01 1.245000e+01 1.250000e+01 1.250000e+01
+ [691] 1.255000e+01 1.255000e+01 1.260000e+01 1.260000e+01 1.265000e+01
+ [696] 1.265000e+01 1.270000e+01 1.270000e+01 1.275000e+01 1.275000e+01
+ [701] 1.280000e+01 1.280000e+01 1.285000e+01 1.285000e+01 1.290000e+01
+ [706] 1.290000e+01 1.295000e+01 1.295000e+01 1.300000e+01 1.300000e+01
+ [711] 1.305000e+01 1.305000e+01 1.310000e+01 1.310000e+01 1.315000e+01
+ [716] 1.315000e+01 1.320000e+01 1.320000e+01 1.325000e+01 1.325000e+01
+ [721] 1.330000e+01 1.330000e+01 1.335000e+01 1.335000e+01 1.340000e+01
+ [726] 1.340000e+01 1.345000e+01 1.345000e+01 1.350000e+01 1.350000e+01
+ [731] 1.355000e+01 1.355000e+01 1.360000e+01 1.360000e+01 1.365000e+01
+ [736] 1.365000e+01 1.370000e+01 1.370000e+01 1.375000e+01 1.375000e+01
+ [741] 1.380000e+01 1.380000e+01 1.385000e+01 1.385000e+01 1.390000e+01
+ [746] 1.390000e+01 1.395000e+01 1.395000e+01 1.400000e+01 1.400000e+01
+ [751] 1.400000e+01 1.400000e+01 1.405000e+01 1.405000e+01 1.410000e+01
+ [756] 1.410000e+01 1.415000e+01 1.415000e+01 1.420000e+01 1.420000e+01
+ [761] 1.425000e+01 1.425000e+01 1.430000e+01 1.430000e+01 1.435000e+01
+ [766] 1.435000e+01 1.440000e+01 1.440000e+01 1.445000e+01 1.445000e+01
+ [771] 1.450000e+01 1.450000e+01 1.455000e+01 1.455000e+01 1.460000e+01
+ [776] 1.460000e+01 1.465000e+01 1.465000e+01 1.470000e+01 1.470000e+01
+ [781] 1.475000e+01 1.475000e+01 1.480000e+01 1.480000e+01 1.485000e+01
+ [786] 1.485000e+01 1.490000e+01 1.490000e+01 1.495000e+01 1.495000e+01
+ [791] 1.500000e+01 1.500000e+01 1.505000e+01 1.505000e+01 1.510000e+01
+ [796] 1.510000e+01 1.515000e+01 1.515000e+01 1.520000e+01 1.520000e+01
+ [801] 1.525000e+01 1.525000e+01 1.530000e+01 1.530000e+01 1.535000e+01
+ [806] 1.535000e+01 1.540000e+01 1.540000e+01 1.545000e+01 1.545000e+01
+ [811] 1.550000e+01 1.550000e+01 1.555000e+01 1.555000e+01 1.560000e+01
+ [816] 1.560000e+01 1.565000e+01 1.565000e+01 1.570000e+01 1.570000e+01
+ [821] 1.575000e+01 1.575000e+01 1.580000e+01 1.580000e+01 1.585000e+01
+ [826] 1.585000e+01 1.590000e+01 1.590000e+01 1.595000e+01 1.595000e+01
+ [831] 1.600000e+01 1.600000e+01 1.600000e+01 1.600000e+01 1.605000e+01
+ [836] 1.605000e+01 1.610000e+01 1.610000e+01 1.615000e+01 1.615000e+01
+ [841] 1.620000e+01 1.620000e+01 1.625000e+01 1.625000e+01 1.630000e+01
+ [846] 1.630000e+01 1.635000e+01 1.635000e+01 1.640000e+01 1.640000e+01
+ [851] 1.645000e+01 1.645000e+01 1.650000e+01 1.650000e+01 1.655000e+01
+ [856] 1.655000e+01 1.660000e+01 1.660000e+01 1.665000e+01 1.665000e+01
+ [861] 1.670000e+01 1.670000e+01 1.675000e+01 1.675000e+01 1.680000e+01
+ [866] 1.680000e+01 1.685000e+01 1.685000e+01 1.690000e+01 1.690000e+01
+ [871] 1.695000e+01 1.695000e+01 1.700000e+01 1.700000e+01 1.705000e+01
+ [876] 1.705000e+01 1.710000e+01 1.710000e+01 1.715000e+01 1.715000e+01
+ [881] 1.720000e+01 1.720000e+01 1.725000e+01 1.725000e+01 1.730000e+01
+ [886] 1.730000e+01 1.735000e+01 1.735000e+01 1.740000e+01 1.740000e+01
+ [891] 1.745000e+01 1.745000e+01 1.750000e+01 1.750000e+01 1.755000e+01
+ [896] 1.755000e+01 1.760000e+01 1.760000e+01 1.765000e+01 1.765000e+01
+ [901] 1.770000e+01 1.770000e+01 1.775000e+01 1.775000e+01 1.780000e+01
+ [906] 1.780000e+01 1.785000e+01 1.785000e+01 1.790000e+01 1.790000e+01
+ [911] 1.795000e+01 1.795000e+01 1.800000e+01 1.800000e+01 1.800000e+01
+ [916] 1.800000e+01 1.805000e+01 1.805000e+01 1.810000e+01 1.810000e+01
+ [921] 1.815000e+01 1.815000e+01 1.820000e+01 1.820000e+01 1.825000e+01
+ [926] 1.825000e+01 1.830000e+01 1.830000e+01 1.835000e+01 1.835000e+01
+ [931] 1.840000e+01 1.840000e+01 1.845000e+01 1.845000e+01 1.850000e+01
+ [936] 1.850000e+01 1.855000e+01 1.855000e+01 1.860000e+01 1.860000e+01
+ [941] 1.865000e+01 1.865000e+01 1.870000e+01 1.870000e+01 1.875000e+01
+ [946] 1.875000e+01 1.880000e+01 1.880000e+01 1.885000e+01 1.885000e+01
+ [951] 1.890000e+01 1.890000e+01 1.895000e+01 1.895000e+01 1.900000e+01
+ [956] 1.900000e+01 1.905000e+01 1.905000e+01 1.910000e+01 1.910000e+01
+ [961] 1.915000e+01 1.915000e+01 1.920000e+01 1.920000e+01 1.925000e+01
+ [966] 1.925000e+01 1.930000e+01 1.930000e+01 1.935000e+01 1.935000e+01
+ [971] 1.940000e+01 1.940000e+01 1.945000e+01 1.945000e+01 1.950000e+01
+ [976] 1.950000e+01 1.955000e+01 1.955000e+01 1.960000e+01 1.960000e+01
+ [981] 1.965000e+01 1.965000e+01 1.970000e+01 1.970000e+01 1.975000e+01
+ [986] 1.975000e+01 1.980000e+01 1.980000e+01 1.985000e+01 1.985000e+01
+ [991] 1.990000e+01 1.990000e+01 1.995000e+01 1.995000e+01 2.000000e+01
+ [996] 2.000000e+01 2.000000e+01 2.000000e+01 2.005000e+01 2.005000e+01
+[1001] 2.010000e+01 2.010000e+01 2.015000e+01 2.015000e+01 2.020000e+01
+[1006] 2.020000e+01 2.025000e+01 2.025000e+01 2.030000e+01 2.030000e+01
+[1011] 2.035000e+01 2.035000e+01 2.040000e+01 2.040000e+01 2.045000e+01
+[1016] 2.045000e+01 2.050000e+01 2.050000e+01 2.055000e+01 2.055000e+01
+[1021] 2.060000e+01 2.060000e+01 2.065000e+01 2.065000e+01 2.070000e+01
+[1026] 2.070000e+01 2.075000e+01 2.075000e+01 2.080000e+01 2.080000e+01
+[1031] 2.085000e+01 2.085000e+01 2.090000e+01 2.090000e+01 2.095000e+01
+[1036] 2.095000e+01 2.100000e+01 2.100000e+01 2.105000e+01 2.105000e+01
+[1041] 2.110000e+01 2.110000e+01 2.115000e+01 2.115000e+01 2.120000e+01
+[1046] 2.120000e+01 2.125000e+01 2.125000e+01 2.130000e+01 2.130000e+01
+[1051] 2.135000e+01 2.135000e+01 2.140000e+01 2.140000e+01 2.145000e+01
+[1056] 2.145000e+01 2.150000e+01 2.150000e+01 2.155000e+01 2.155000e+01
+[1061] 2.160000e+01 2.160000e+01 2.165000e+01 2.165000e+01 2.170000e+01
+[1066] 2.170000e+01 2.175000e+01 2.175000e+01 2.180000e+01 2.180000e+01
+[1071] 2.185000e+01 2.185000e+01 2.190000e+01 2.190000e+01 2.195000e+01
+[1076] 2.195000e+01 2.200000e+01 2.200000e+01 2.200000e+01 2.200000e+01
+[1081] 2.205000e+01 2.205000e+01 2.210000e+01 2.210000e+01 2.215000e+01
+[1086] 2.215000e+01 2.220000e+01 2.220000e+01 2.225000e+01 2.225000e+01
+[1091] 2.230000e+01 2.230000e+01 2.235000e+01 2.235000e+01 2.240000e+01
+[1096] 2.240000e+01 2.245000e+01 2.245000e+01 2.250000e+01 2.250000e+01
+[1101] 2.255000e+01 2.255000e+01 2.260000e+01 2.260000e+01 2.265000e+01
+[1106] 2.265000e+01 2.270000e+01 2.270000e+01 2.275000e+01 2.275000e+01
+[1111] 2.280000e+01 2.280000e+01 2.285000e+01 2.285000e+01 2.290000e+01
+[1116] 2.290000e+01 2.295000e+01 2.295000e+01 2.300000e+01 2.300000e+01
+[1121] 2.305000e+01 2.305000e+01 2.310000e+01 2.310000e+01 2.315000e+01
+[1126] 2.315000e+01 2.320000e+01 2.320000e+01 2.325000e+01 2.325000e+01
+[1131] 2.330000e+01 2.330000e+01 2.335000e+01 2.335000e+01 2.340000e+01
+[1136] 2.340000e+01 2.345000e+01 2.345000e+01 2.350000e+01 2.350000e+01
+[1141] 2.355000e+01 2.355000e+01 2.360000e+01 2.360000e+01 2.365000e+01
+[1146] 2.365000e+01 2.370000e+01 2.370000e+01 2.375000e+01 2.375000e+01
+[1151] 2.380000e+01 2.380000e+01 2.385000e+01 2.385000e+01 2.390000e+01
+[1156] 2.390000e+01 2.395000e+01 2.395000e+01 2.400000e+01 2.400000e+01
+[1161] 2.400000e+01 2.400000e+01 2.405000e+01 2.405000e+01 2.410000e+01
+[1166] 2.410000e+01 2.415000e+01 2.415000e+01 2.420000e+01 2.420000e+01
+[1171] 2.425000e+01 2.425000e+01 2.430000e+01 2.430000e+01 2.435000e+01
+[1176] 2.435000e+01 2.440000e+01 2.440000e+01 2.445000e+01 2.445000e+01
+[1181] 2.450000e+01 2.450000e+01 2.455000e+01 2.455000e+01 2.460000e+01
+[1186] 2.460000e+01 2.465000e+01 2.465000e+01 2.470000e+01 2.470000e+01
+[1191] 2.475000e+01 2.475000e+01 2.480000e+01 2.480000e+01 2.485000e+01
+[1196] 2.485000e+01 2.490000e+01 2.490000e+01 2.495000e+01 2.495000e+01
 
 $type
-  [1] "node_introduction" "node_introduction" "node_introduction"
-  [4] "node_introduction" "node_introduction" "node_introduction"
-  [7] "node_introduction" "node_introduction" "node_introduction"
- [10] "node_introduction" "node_introduction" "node_introduction"
- [13] "node_introduction" "node_introduction" "node_introduction"
- [16] "node_introduction" "node_introduction" "node_introduction"
- [19] "node_introduction" "node_introduction" "node_introduction"
- [22] "node_introduction" "node_introduction" "node_introduction"
- [25] "node_introduction" "node_introduction" "node_introduction"
- [28] "node_introduction" "node_introduction" "node_introduction"
- [31] "node_introduction" "node_introduction" "node_introduction"
- [34] "node_introduction" "node_introduction" "node_introduction"
- [37] "node_introduction" "node_introduction" "node_introduction"
- [40] "node_introduction" "node_introduction" "node_introduction"
- [43] "node_introduction" "node_introduction" "node_introduction"
- [46] "node_introduction" "node_introduction" "node_introduction"
- [49] "node_introduction" "node_introduction" "node_introduction"
- [52] "node_introduction" "node_introduction" "node_introduction"
- [55] "node_introduction" "node_introduction" "node_introduction"
- [58] "node_introduction" "node_introduction" "node_introduction"
- [61] "node_introduction" "node_introduction" "node_introduction"
- [64] "node_introduction" "node_introduction" "node_introduction"
- [67] "node_introduction" "node_introduction" "node_introduction"
- [70] "node_introduction" "node_introduction" "node_introduction"
- [73] "node_introduction" "node_introduction" "node_introduction"
- [76] "node_introduction" "node_introduction" "node_introduction"
- [79] "node_introduction" "node_introduction" "node_introduction"
- [82] "node_introduction" "node_introduction" "node_introduction"
- [85] "node_introduction" "node_introduction" "node_introduction"
- [88] "node_introduction" "node_introduction" "node_introduction"
- [91] "node_introduction" "node_introduction" "node_introduction"
- [94] "node_introduction" "node_introduction" "node_introduction"
- [97] "node_introduction" "node_introduction" "node_introduction"
-[100] "node_introduction" "node_introduction" "node_introduction"
-[103] "node_introduction" "node_introduction" "node_introduction"
-[106] "node_introduction" "node_introduction" "node_introduction"
-[109] "node_introduction" "node_introduction" "node_introduction"
-[112] "node_introduction" "node_introduction" "node_introduction"
-[115] "node_introduction" "node_introduction" "node_introduction"
-[118] "node_introduction" "node_introduction" "node_introduction"
-[121] "node_introduction" "node_introduction" "node_introduction"
-[124] "node_introduction" "node_introduction" "node_introduction"
-[127] "node_introduction" "node_introduction" "node_introduction"
-[130] "node_introduction" "node_introduction" "node_introduction"
-[133] "node_introduction" "node_introduction" "node_introduction"
-[136] "node_introduction" "node_introduction" "node_introduction"
-[139] "node_introduction" "node_introduction" "node_introduction"
-[142] "node_introduction" "node_introduction" "node_introduction"
-[145] "node_introduction" "node_introduction" "node_introduction"
-[148] "node_introduction" "node_introduction" "node_introduction"
-[151] "node_introduction" "node_introduction" "node_introduction"
-[154] "node_introduction" "node_introduction" "node_introduction"
-[157] "node_introduction" "node_introduction" "node_introduction"
-[160] "node_introduction" "node_introduction" "node_introduction"
-[163] "node_introduction" "node_introduction" "node_introduction"
-[166] "node_introduction" "node_introduction" "node_introduction"
-[169] "node_introduction" "node_introduction" "node_introduction"
-[172] "node_introduction" "node_introduction" "node_introduction"
-[175] "node_introduction" "node_introduction" "node_introduction"
-[178] "node_introduction" "node_introduction" "node_introduction"
-[181] "node_introduction" "node_introduction" "node_introduction"
-[184] "node_introduction" "node_introduction" "node_introduction"
-[187] "node_introduction" "node_introduction" "node_introduction"
-[190] "node_introduction" "node_introduction" "node_introduction"
-[193] "node_introduction" "node_introduction" "node_introduction"
-[196] "node_introduction" "node_introduction" "node_introduction"
-[199] "node_introduction" "node_introduction" "node_introduction"
-[202] "node_introduction"
+   [1] "node_introduction" "node_introduction" "node_introduction"
+   [4] "node_introduction" "node_introduction" "node_introduction"
+   [7] "node_introduction" "node_introduction" "node_introduction"
+  [10] "node_introduction" "node_introduction" "node_introduction"
+  [13] "node_introduction" "node_introduction" "node_introduction"
+  [16] "node_introduction" "node_introduction" "node_introduction"
+  [19] "node_introduction" "node_introduction" "node_introduction"
+  [22] "node_introduction" "node_introduction" "node_introduction"
+  [25] "node_introduction" "node_introduction" "node_introduction"
+  [28] "node_introduction" "node_introduction" "node_introduction"
+  [31] "node_introduction" "node_introduction" "node_introduction"
+  [34] "node_introduction" "node_introduction" "node_introduction"
+  [37] "node_introduction" "node_introduction" "node_introduction"
+  [40] "node_introduction" "node_introduction" "node_introduction"
+  [43] "node_introduction" "node_introduction" "node_introduction"
+  [46] "node_introduction" "node_introduction" "node_introduction"
+  [49] "node_introduction" "node_introduction" "node_introduction"
+  [52] "node_introduction" "node_introduction" "node_introduction"
+  [55] "node_introduction" "node_introduction" "node_introduction"
+  [58] "node_introduction" "node_introduction" "node_introduction"
+  [61] "node_introduction" "node_introduction" "node_introduction"
+  [64] "node_introduction" "node_introduction" "node_introduction"
+  [67] "node_introduction" "node_introduction" "node_introduction"
+  [70] "node_introduction" "node_introduction" "node_introduction"
+  [73] "node_introduction" "node_introduction" "node_introduction"
+  [76] "node_introduction" "node_introduction" "node_introduction"
+  [79] "node_introduction" "node_introduction" "node_introduction"
+  [82] "node_introduction" "node_introduction" "node_introduction"
+  [85] "node_introduction" "node_introduction" "node_introduction"
+  [88] "node_introduction" "node_introduction" "node_introduction"
+  [91] "node_introduction" "node_introduction" "node_introduction"
+  [94] "node_introduction" "node_introduction" "node_introduction"
+  [97] "node_introduction" "node_introduction" "node_introduction"
+ [100] "node_introduction" "node_introduction" "node_introduction"
+ [103] "node_introduction" "node_introduction" "node_introduction"
+ [106] "node_introduction" "node_introduction" "node_introduction"
+ [109] "node_introduction" "node_introduction" "node_introduction"
+ [112] "node_introduction" "node_introduction" "node_introduction"
+ [115] "node_introduction" "node_introduction" "node_introduction"
+ [118] "node_introduction" "node_introduction" "node_introduction"
+ [121] "node_introduction" "node_introduction" "node_introduction"
+ [124] "node_introduction" "node_introduction" "node_introduction"
+ [127] "node_introduction" "node_introduction" "node_introduction"
+ [130] "node_introduction" "node_introduction" "node_introduction"
+ [133] "node_introduction" "node_introduction" "node_introduction"
+ [136] "node_introduction" "node_introduction" "node_introduction"
+ [139] "node_introduction" "node_introduction" "node_introduction"
+ [142] "node_introduction" "node_introduction" "node_introduction"
+ [145] "node_introduction" "node_introduction" "node_introduction"
+ [148] "node_introduction" "node_introduction" "node_introduction"
+ [151] "node_introduction" "node_introduction" "node_introduction"
+ [154] "node_introduction" "node_introduction" "node_introduction"
+ [157] "node_introduction" "node_introduction" "node_introduction"
+ [160] "node_introduction" "node_introduction" "node_introduction"
+ [163] "node_introduction" "node_introduction" "node_introduction"
+ [166] "node_introduction" "node_introduction" "node_introduction"
+ [169] "node_introduction" "node_introduction" "node_introduction"
+ [172] "node_introduction" "node_introduction" "node_introduction"
+ [175] "node_introduction" "node_introduction" "node_introduction"
+ [178] "node_introduction" "node_introduction" "node_introduction"
+ [181] "node_introduction" "node_introduction" "node_introduction"
+ [184] "node_introduction" "node_introduction" "node_introduction"
+ [187] "node_introduction" "node_introduction" "node_introduction"
+ [190] "node_introduction" "node_introduction" "node_introduction"
+ [193] "node_introduction" "node_introduction" "node_introduction"
+ [196] "node_introduction" "node_introduction" "node_introduction"
+ [199] "node_introduction" "node_introduction" "node_introduction"
+ [202] "node_introduction" "node_introduction" "node_introduction"
+ [205] "node_introduction" "node_introduction" "node_introduction"
+ [208] "node_introduction" "node_introduction" "node_introduction"
+ [211] "node_introduction" "node_introduction" "node_introduction"
+ [214] "node_introduction" "node_introduction" "node_introduction"
+ [217] "node_introduction" "node_introduction" "node_introduction"
+ [220] "node_introduction" "node_introduction" "node_introduction"
+ [223] "node_introduction" "node_introduction" "node_introduction"
+ [226] "node_introduction" "node_introduction" "node_introduction"
+ [229] "node_introduction" "node_introduction" "node_introduction"
+ [232] "node_introduction" "node_introduction" "node_introduction"
+ [235] "node_introduction" "node_introduction" "node_introduction"
+ [238] "node_introduction" "node_introduction" "node_introduction"
+ [241] "node_introduction" "node_introduction" "node_introduction"
+ [244] "node_introduction" "node_introduction" "node_introduction"
+ [247] "node_introduction" "node_introduction" "node_introduction"
+ [250] "node_introduction" "node_introduction" "node_introduction"
+ [253] "node_introduction" "node_introduction" "node_introduction"
+ [256] "node_introduction" "node_introduction" "node_introduction"
+ [259] "node_introduction" "node_introduction" "node_introduction"
+ [262] "node_introduction" "node_introduction" "node_introduction"
+ [265] "node_introduction" "node_introduction" "node_introduction"
+ [268] "node_introduction" "node_introduction" "node_introduction"
+ [271] "node_introduction" "node_introduction" "node_introduction"
+ [274] "node_introduction" "node_introduction" "node_introduction"
+ [277] "node_introduction" "node_introduction" "node_introduction"
+ [280] "node_introduction" "node_introduction" "node_introduction"
+ [283] "node_introduction" "node_introduction" "node_introduction"
+ [286] "node_introduction" "node_introduction" "node_introduction"
+ [289] "node_introduction" "node_introduction" "node_introduction"
+ [292] "node_introduction" "node_introduction" "node_introduction"
+ [295] "node_introduction" "node_introduction" "node_introduction"
+ [298] "node_introduction" "node_introduction" "node_introduction"
+ [301] "node_introduction" "node_introduction" "node_introduction"
+ [304] "node_introduction" "node_introduction" "node_introduction"
+ [307] "node_introduction" "node_introduction" "node_introduction"
+ [310] "node_introduction" "node_introduction" "node_introduction"
+ [313] "node_introduction" "node_introduction" "node_introduction"
+ [316] "node_introduction" "node_introduction" "node_introduction"
+ [319] "node_introduction" "node_introduction" "node_introduction"
+ [322] "node_introduction" "node_introduction" "node_introduction"
+ [325] "node_introduction" "node_introduction" "node_introduction"
+ [328] "node_introduction" "node_introduction" "node_introduction"
+ [331] "node_introduction" "node_introduction" "node_introduction"
+ [334] "node_introduction" "node_introduction" "node_introduction"
+ [337] "node_introduction" "node_introduction" "node_introduction"
+ [340] "node_introduction" "node_introduction" "node_introduction"
+ [343] "node_introduction" "node_introduction" "node_introduction"
+ [346] "node_introduction" "node_introduction" "node_introduction"
+ [349] "node_introduction" "node_introduction" "node_introduction"
+ [352] "node_introduction" "node_introduction" "node_introduction"
+ [355] "node_introduction" "node_introduction" "node_introduction"
+ [358] "node_introduction" "node_introduction" "node_introduction"
+ [361] "node_introduction" "node_introduction" "node_introduction"
+ [364] "node_introduction" "node_introduction" "node_introduction"
+ [367] "node_introduction" "node_introduction" "node_introduction"
+ [370] "node_introduction" "node_introduction" "node_introduction"
+ [373] "node_introduction" "node_introduction" "node_introduction"
+ [376] "node_introduction" "node_introduction" "node_introduction"
+ [379] "node_introduction" "node_introduction" "node_introduction"
+ [382] "node_introduction" "node_introduction" "node_introduction"
+ [385] "node_introduction" "node_introduction" "node_introduction"
+ [388] "node_introduction" "node_introduction" "node_introduction"
+ [391] "node_introduction" "node_introduction" "node_introduction"
+ [394] "node_introduction" "node_introduction" "node_introduction"
+ [397] "node_introduction" "node_introduction" "node_introduction"
+ [400] "node_introduction" "node_introduction" "node_introduction"
+ [403] "node_introduction" "node_introduction" "node_introduction"
+ [406] "node_introduction" "node_introduction" "node_introduction"
+ [409] "node_introduction" "node_introduction" "node_introduction"
+ [412] "node_introduction" "node_introduction" "node_introduction"
+ [415] "node_introduction" "node_introduction" "node_introduction"
+ [418] "node_introduction" "node_introduction" "node_introduction"
+ [421] "node_introduction" "node_introduction" "node_introduction"
+ [424] "node_introduction" "node_introduction" "node_introduction"
+ [427] "node_introduction" "node_introduction" "node_introduction"
+ [430] "node_introduction" "node_introduction" "node_introduction"
+ [433] "node_introduction" "node_introduction" "node_introduction"
+ [436] "node_introduction" "node_introduction" "node_introduction"
+ [439] "node_introduction" "node_introduction" "node_introduction"
+ [442] "node_introduction" "node_introduction" "node_introduction"
+ [445] "node_introduction" "node_introduction" "node_introduction"
+ [448] "node_introduction" "node_introduction" "node_introduction"
+ [451] "node_introduction" "node_introduction" "node_introduction"
+ [454] "node_introduction" "node_introduction" "node_introduction"
+ [457] "node_introduction" "node_introduction" "node_introduction"
+ [460] "node_introduction" "node_introduction" "node_introduction"
+ [463] "node_introduction" "node_introduction" "node_introduction"
+ [466] "node_introduction" "node_introduction" "node_introduction"
+ [469] "node_introduction" "node_introduction" "node_introduction"
+ [472] "node_introduction" "node_introduction" "node_introduction"
+ [475] "node_introduction" "node_introduction" "node_introduction"
+ [478] "node_introduction" "node_introduction" "node_introduction"
+ [481] "node_introduction" "node_introduction" "node_introduction"
+ [484] "node_introduction" "node_introduction" "node_introduction"
+ [487] "node_introduction" "node_introduction" "node_introduction"
+ [490] "node_introduction" "node_introduction" "node_introduction"
+ [493] "node_introduction" "node_introduction" "node_introduction"
+ [496] "node_introduction" "node_introduction" "node_introduction"
+ [499] "node_introduction" "node_introduction" "node_introduction"
+ [502] "node_introduction" "node_introduction" "node_introduction"
+ [505] "node_introduction" "node_introduction" "node_introduction"
+ [508] "node_introduction" "node_introduction" "node_introduction"
+ [511] "node_introduction" "node_introduction" "node_introduction"
+ [514] "node_introduction" "node_introduction" "node_introduction"
+ [517] "node_introduction" "node_introduction" "node_introduction"
+ [520] "node_introduction" "node_introduction" "node_introduction"
+ [523] "node_introduction" "node_introduction" "node_introduction"
+ [526] "node_introduction" "node_introduction" "node_introduction"
+ [529] "node_introduction" "node_introduction" "node_introduction"
+ [532] "node_introduction" "node_introduction" "node_introduction"
+ [535] "node_introduction" "node_introduction" "node_introduction"
+ [538] "node_introduction" "node_introduction" "node_introduction"
+ [541] "node_introduction" "node_introduction" "node_introduction"
+ [544] "node_introduction" "node_introduction" "node_introduction"
+ [547] "node_introduction" "node_introduction" "node_introduction"
+ [550] "node_introduction" "node_introduction" "node_introduction"
+ [553] "node_introduction" "node_introduction" "node_introduction"
+ [556] "node_introduction" "node_introduction" "node_introduction"
+ [559] "node_introduction" "node_introduction" "node_introduction"
+ [562] "node_introduction" "node_introduction" "node_introduction"
+ [565] "node_introduction" "node_introduction" "node_introduction"
+ [568] "node_introduction" "node_introduction" "node_introduction"
+ [571] "node_introduction" "node_introduction" "node_introduction"
+ [574] "node_introduction" "node_introduction" "node_introduction"
+ [577] "node_introduction" "node_introduction" "node_introduction"
+ [580] "node_introduction" "node_introduction" "node_introduction"
+ [583] "node_introduction" "node_introduction" "node_introduction"
+ [586] "node_introduction" "node_introduction" "node_introduction"
+ [589] "node_introduction" "node_introduction" "node_introduction"
+ [592] "node_introduction" "node_introduction" "node_introduction"
+ [595] "node_introduction" "node_introduction" "node_introduction"
+ [598] "node_introduction" "node_introduction" "node_introduction"
+ [601] "node_introduction" "node_introduction" "node_introduction"
+ [604] "node_introduction" "node_introduction" "node_introduction"
+ [607] "node_introduction" "node_introduction" "node_introduction"
+ [610] "node_introduction" "node_introduction" "node_introduction"
+ [613] "node_introduction" "node_introduction" "node_introduction"
+ [616] "node_introduction" "node_introduction" "node_introduction"
+ [619] "node_introduction" "node_introduction" "node_introduction"
+ [622] "node_introduction" "node_introduction" "node_introduction"
+ [625] "node_introduction" "node_introduction" "node_introduction"
+ [628] "node_introduction" "node_introduction" "node_introduction"
+ [631] "node_introduction" "node_introduction" "node_introduction"
+ [634] "node_introduction" "node_introduction" "node_introduction"
+ [637] "node_introduction" "node_introduction" "node_introduction"
+ [640] "node_introduction" "node_introduction" "node_introduction"
+ [643] "node_introduction" "node_introduction" "node_introduction"
+ [646] "node_introduction" "node_introduction" "node_introduction"
+ [649] "node_introduction" "node_introduction" "node_introduction"
+ [652] "node_introduction" "node_introduction" "node_introduction"
+ [655] "node_introduction" "node_introduction" "node_introduction"
+ [658] "node_introduction" "node_introduction" "node_introduction"
+ [661] "node_introduction" "node_introduction" "node_introduction"
+ [664] "node_introduction" "node_introduction" "node_introduction"
+ [667] "node_introduction" "node_introduction" "node_introduction"
+ [670] "node_introduction" "node_introduction" "node_introduction"
+ [673] "node_introduction" "node_introduction" "node_introduction"
+ [676] "node_introduction" "node_introduction" "node_introduction"
+ [679] "node_introduction" "node_introduction" "node_introduction"
+ [682] "node_introduction" "node_introduction" "node_introduction"
+ [685] "node_introduction" "node_introduction" "node_introduction"
+ [688] "node_introduction" "node_introduction" "node_introduction"
+ [691] "node_introduction" "node_introduction" "node_introduction"
+ [694] "node_introduction" "node_introduction" "node_introduction"
+ [697] "node_introduction" "node_introduction" "node_introduction"
+ [700] "node_introduction" "node_introduction" "node_introduction"
+ [703] "node_introduction" "node_introduction" "node_introduction"
+ [706] "node_introduction" "node_introduction" "node_introduction"
+ [709] "node_introduction" "node_introduction" "node_introduction"
+ [712] "node_introduction" "node_introduction" "node_introduction"
+ [715] "node_introduction" "node_introduction" "node_introduction"
+ [718] "node_introduction" "node_introduction" "node_introduction"
+ [721] "node_introduction" "node_introduction" "node_introduction"
+ [724] "node_introduction" "node_introduction" "node_introduction"
+ [727] "node_introduction" "node_introduction" "node_introduction"
+ [730] "node_introduction" "node_introduction" "node_introduction"
+ [733] "node_introduction" "node_introduction" "node_introduction"
+ [736] "node_introduction" "node_introduction" "node_introduction"
+ [739] "node_introduction" "node_introduction" "node_introduction"
+ [742] "node_introduction" "node_introduction" "node_introduction"
+ [745] "node_introduction" "node_introduction" "node_introduction"
+ [748] "node_introduction" "node_introduction" "node_introduction"
+ [751] "node_introduction" "node_introduction" "node_introduction"
+ [754] "node_introduction" "node_introduction" "node_introduction"
+ [757] "node_introduction" "node_introduction" "node_introduction"
+ [760] "node_introduction" "node_introduction" "node_introduction"
+ [763] "node_introduction" "node_introduction" "node_introduction"
+ [766] "node_introduction" "node_introduction" "node_introduction"
+ [769] "node_introduction" "node_introduction" "node_introduction"
+ [772] "node_introduction" "node_introduction" "node_introduction"
+ [775] "node_introduction" "node_introduction" "node_introduction"
+ [778] "node_introduction" "node_introduction" "node_introduction"
+ [781] "node_introduction" "node_introduction" "node_introduction"
+ [784] "node_introduction" "node_introduction" "node_introduction"
+ [787] "node_introduction" "node_introduction" "node_introduction"
+ [790] "node_introduction" "node_introduction" "node_introduction"
+ [793] "node_introduction" "node_introduction" "node_introduction"
+ [796] "node_introduction" "node_introduction" "node_introduction"
+ [799] "node_introduction" "node_introduction" "node_introduction"
+ [802] "node_introduction" "node_introduction" "node_introduction"
+ [805] "node_introduction" "node_introduction" "node_introduction"
+ [808] "node_introduction" "node_introduction" "node_introduction"
+ [811] "node_introduction" "node_introduction" "node_introduction"
+ [814] "node_introduction" "node_introduction" "node_introduction"
+ [817] "node_introduction" "node_introduction" "node_introduction"
+ [820] "node_introduction" "node_introduction" "node_introduction"
+ [823] "node_introduction" "node_introduction" "node_introduction"
+ [826] "node_introduction" "node_introduction" "node_introduction"
+ [829] "node_introduction" "node_introduction" "node_introduction"
+ [832] "node_introduction" "node_introduction" "node_introduction"
+ [835] "node_introduction" "node_introduction" "node_introduction"
+ [838] "node_introduction" "node_introduction" "node_introduction"
+ [841] "node_introduction" "node_introduction" "node_introduction"
+ [844] "node_introduction" "node_introduction" "node_introduction"
+ [847] "node_introduction" "node_introduction" "node_introduction"
+ [850] "node_introduction" "node_introduction" "node_introduction"
+ [853] "node_introduction" "node_introduction" "node_introduction"
+ [856] "node_introduction" "node_introduction" "node_introduction"
+ [859] "node_introduction" "node_introduction" "node_introduction"
+ [862] "node_introduction" "node_introduction" "node_introduction"
+ [865] "node_introduction" "node_introduction" "node_introduction"
+ [868] "node_introduction" "node_introduction" "node_introduction"
+ [871] "node_introduction" "node_introduction" "node_introduction"
+ [874] "node_introduction" "node_introduction" "node_introduction"
+ [877] "node_introduction" "node_introduction" "node_introduction"
+ [880] "node_introduction" "node_introduction" "node_introduction"
+ [883] "node_introduction" "node_introduction" "node_introduction"
+ [886] "node_introduction" "node_introduction" "node_introduction"
+ [889] "node_introduction" "node_introduction" "node_introduction"
+ [892] "node_introduction" "node_introduction" "node_introduction"
+ [895] "node_introduction" "node_introduction" "node_introduction"
+ [898] "node_introduction" "node_introduction" "node_introduction"
+ [901] "node_introduction" "node_introduction" "node_introduction"
+ [904] "node_introduction" "node_introduction" "node_introduction"
+ [907] "node_introduction" "node_introduction" "node_introduction"
+ [910] "node_introduction" "node_introduction" "node_introduction"
+ [913] "node_introduction" "node_introduction" "node_introduction"
+ [916] "node_introduction" "node_introduction" "node_introduction"
+ [919] "node_introduction" "node_introduction" "node_introduction"
+ [922] "node_introduction" "node_introduction" "node_introduction"
+ [925] "node_introduction" "node_introduction" "node_introduction"
+ [928] "node_introduction" "node_introduction" "node_introduction"
+ [931] "node_introduction" "node_introduction" "node_introduction"
+ [934] "node_introduction" "node_introduction" "node_introduction"
+ [937] "node_introduction" "node_introduction" "node_introduction"
+ [940] "node_introduction" "node_introduction" "node_introduction"
+ [943] "node_introduction" "node_introduction" "node_introduction"
+ [946] "node_introduction" "node_introduction" "node_introduction"
+ [949] "node_introduction" "node_introduction" "node_introduction"
+ [952] "node_introduction" "node_introduction" "node_introduction"
+ [955] "node_introduction" "node_introduction" "node_introduction"
+ [958] "node_introduction" "node_introduction" "node_introduction"
+ [961] "node_introduction" "node_introduction" "node_introduction"
+ [964] "node_introduction" "node_introduction" "node_introduction"
+ [967] "node_introduction" "node_introduction" "node_introduction"
+ [970] "node_introduction" "node_introduction" "node_introduction"
+ [973] "node_introduction" "node_introduction" "node_introduction"
+ [976] "node_introduction" "node_introduction" "node_introduction"
+ [979] "node_introduction" "node_introduction" "node_introduction"
+ [982] "node_introduction" "node_introduction" "node_introduction"
+ [985] "node_introduction" "node_introduction" "node_introduction"
+ [988] "node_introduction" "node_introduction" "node_introduction"
+ [991] "node_introduction" "node_introduction" "node_introduction"
+ [994] "node_introduction" "node_introduction" "node_introduction"
+ [997] "node_introduction" "node_introduction" "node_introduction"
+[1000] "node_introduction" "node_introduction" "node_introduction"
+[1003] "node_introduction" "node_introduction" "node_introduction"
+[1006] "node_introduction" "node_introduction" "node_introduction"
+[1009] "node_introduction" "node_introduction" "node_introduction"
+[1012] "node_introduction" "node_introduction" "node_introduction"
+[1015] "node_introduction" "node_introduction" "node_introduction"
+[1018] "node_introduction" "node_introduction" "node_introduction"
+[1021] "node_introduction" "node_introduction" "node_introduction"
+[1024] "node_introduction" "node_introduction" "node_introduction"
+[1027] "node_introduction" "node_introduction" "node_introduction"
+[1030] "node_introduction" "node_introduction" "node_introduction"
+[1033] "node_introduction" "node_introduction" "node_introduction"
+[1036] "node_introduction" "node_introduction" "node_introduction"
+[1039] "node_introduction" "node_introduction" "node_introduction"
+[1042] "node_introduction" "node_introduction" "node_introduction"
+[1045] "node_introduction" "node_introduction" "node_introduction"
+[1048] "node_introduction" "node_introduction" "node_introduction"
+[1051] "node_introduction" "node_introduction" "node_introduction"
+[1054] "node_introduction" "node_introduction" "node_introduction"
+[1057] "node_introduction" "node_introduction" "node_introduction"
+[1060] "node_introduction" "node_introduction" "node_introduction"
+[1063] "node_introduction" "node_introduction" "node_introduction"
+[1066] "node_introduction" "node_introduction" "node_introduction"
+[1069] "node_introduction" "node_introduction" "node_introduction"
+[1072] "node_introduction" "node_introduction" "node_introduction"
+[1075] "node_introduction" "node_introduction" "node_introduction"
+[1078] "node_introduction" "node_introduction" "node_introduction"
+[1081] "node_introduction" "node_introduction" "node_introduction"
+[1084] "node_introduction" "node_introduction" "node_introduction"
+[1087] "node_introduction" "node_introduction" "node_introduction"
+[1090] "node_introduction" "node_introduction" "node_introduction"
+[1093] "node_introduction" "node_introduction" "node_introduction"
+[1096] "node_introduction" "node_introduction" "node_introduction"
+[1099] "node_introduction" "node_introduction" "node_introduction"
+[1102] "node_introduction" "node_introduction" "node_introduction"
+[1105] "node_introduction" "node_introduction" "node_introduction"
+[1108] "node_introduction" "node_introduction" "node_introduction"
+[1111] "node_introduction" "node_introduction" "node_introduction"
+[1114] "node_introduction" "node_introduction" "node_introduction"
+[1117] "node_introduction" "node_introduction" "node_introduction"
+[1120] "node_introduction" "node_introduction" "node_introduction"
+[1123] "node_introduction" "node_introduction" "node_introduction"
+[1126] "node_introduction" "node_introduction" "node_introduction"
+[1129] "node_introduction" "node_introduction" "node_introduction"
+[1132] "node_introduction" "node_introduction" "node_introduction"
+[1135] "node_introduction" "node_introduction" "node_introduction"
+[1138] "node_introduction" "node_introduction" "node_introduction"
+[1141] "node_introduction" "node_introduction" "node_introduction"
+[1144] "node_introduction" "node_introduction" "node_introduction"
+[1147] "node_introduction" "node_introduction" "node_introduction"
+[1150] "node_introduction" "node_introduction" "node_introduction"
+[1153] "node_introduction" "node_introduction" "node_introduction"
+[1156] "node_introduction" "node_introduction" "node_introduction"
+[1159] "node_introduction" "node_introduction" "node_introduction"
+[1162] "node_introduction" "node_introduction" "node_introduction"
+[1165] "node_introduction" "node_introduction" "node_introduction"
+[1168] "node_introduction" "node_introduction" "node_introduction"
+[1171] "node_introduction" "node_introduction" "node_introduction"
+[1174] "node_introduction" "node_introduction" "node_introduction"
+[1177] "node_introduction" "node_introduction" "node_introduction"
+[1180] "node_introduction" "node_introduction" "node_introduction"
+[1183] "node_introduction" "node_introduction" "node_introduction"
+[1186] "node_introduction" "node_introduction" "node_introduction"
+[1189] "node_introduction" "node_introduction" "node_introduction"
+[1192] "node_introduction" "node_introduction" "node_introduction"
+[1195] "node_introduction" "node_introduction" "node_introduction"
+[1198] "node_introduction" "node_introduction" "node_introduction"
 
 $target
-  [1] "species" "species" "species" "species" "species" "species" "species"
-  [8] "species" "species" "species" "species" "species" "species" "species"
- [15] "species" "species" "species" "species" "species" "species" "species"
- [22] "species" "species" "species" "species" "species" "species" "species"
- [29] "species" "species" "species" "species" "species" "species" "species"
- [36] "species" "species" "species" "species" "species" "species" "species"
- [43] "species" "species" "species" "species" "species" "species" "species"
- [50] "species" "species" "species" "species" "species" "species" "species"
- [57] "species" "species" "species" "species" "species" "species" "species"
- [64] "species" "species" "species" "species" "species" "species" "species"
- [71] "species" "species" "species" "species" "species" "species" "species"
- [78] "species" "species" "species" "species" "species" "species" "species"
- [85] "species" "species" "species" "species" "species" "species" "species"
- [92] "species" "species" "species" "species" "species" "species" "species"
- [99] "species" "species" "species" "species" "species" "species" "species"
-[106] "species" "species" "species" "species" "species" "species" "species"
-[113] "species" "species" "species" "species" "species" "species" "species"
-[120] "species" "species" "species" "species" "species" "species" "species"
-[127] "species" "species" "species" "species" "species" "species" "species"
-[134] "species" "species" "species" "species" "species" "species" "species"
-[141] "species" "species" "species" "species" "species" "species" "species"
-[148] "species" "species" "species" "species" "species" "species" "species"
-[155] "species" "species" "species" "species" "species" "species" "species"
-[162] "species" "species" "species" "species" "species" "species" "species"
-[169] "species" "species" "species" "species" "species" "species" "species"
-[176] "species" "species" "species" "species" "species" "species" "species"
-[183] "species" "species" "species" "species" "species" "species" "species"
-[190] "species" "species" "species" "species" "species" "species" "species"
-[197] "species" "species" "species" "species" "species" "species"
+   [1] "species" "species" "species" "species" "species" "species" "species"
+   [8] "species" "species" "species" "species" "species" "species" "species"
+  [15] "species" "species" "species" "species" "species" "species" "species"
+  [22] "species" "species" "species" "species" "species" "species" "species"
+  [29] "species" "species" "species" "species" "species" "species" "species"
+  [36] "species" "species" "species" "species" "species" "species" "species"
+  [43] "species" "species" "species" "species" "species" "species" "species"
+  [50] "species" "species" "species" "species" "species" "species" "species"
+  [57] "species" "species" "species" "species" "species" "species" "species"
+  [64] "species" "species" "species" "species" "species" "species" "species"
+  [71] "species" "species" "species" "species" "species" "species" "species"
+  [78] "species" "species" "species" "species" "species" "species" "species"
+  [85] "species" "species" "species" "species" "species" "species" "species"
+  [92] "species" "species" "species" "species" "species" "species" "species"
+  [99] "species" "species" "species" "species" "species" "species" "species"
+ [106] "species" "species" "species" "species" "species" "species" "species"
+ [113] "species" "species" "species" "species" "species" "species" "species"
+ [120] "species" "species" "species" "species" "species" "species" "species"
+ [127] "species" "species" "species" "species" "species" "species" "species"
+ [134] "species" "species" "species" "species" "species" "species" "species"
+ [141] "species" "species" "species" "species" "species" "species" "species"
+ [148] "species" "species" "species" "species" "species" "species" "species"
+ [155] "species" "species" "species" "species" "species" "species" "species"
+ [162] "species" "species" "species" "species" "species" "species" "species"
+ [169] "species" "species" "species" "species" "species" "species" "species"
+ [176] "species" "species" "species" "species" "species" "species" "species"
+ [183] "species" "species" "species" "species" "species" "species" "species"
+ [190] "species" "species" "species" "species" "species" "species" "species"
+ [197] "species" "species" "species" "species" "species" "species" "species"
+ [204] "species" "species" "species" "species" "species" "species" "species"
+ [211] "species" "species" "species" "species" "species" "species" "species"
+ [218] "species" "species" "species" "species" "species" "species" "species"
+ [225] "species" "species" "species" "species" "species" "species" "species"
+ [232] "species" "species" "species" "species" "species" "species" "species"
+ [239] "species" "species" "species" "species" "species" "species" "species"
+ [246] "species" "species" "species" "species" "species" "species" "species"
+ [253] "species" "species" "species" "species" "species" "species" "species"
+ [260] "species" "species" "species" "species" "species" "species" "species"
+ [267] "species" "species" "species" "species" "species" "species" "species"
+ [274] "species" "species" "species" "species" "species" "species" "species"
+ [281] "species" "species" "species" "species" "species" "species" "species"
+ [288] "species" "species" "species" "species" "species" "species" "species"
+ [295] "species" "species" "species" "species" "species" "species" "species"
+ [302] "species" "species" "species" "species" "species" "species" "species"
+ [309] "species" "species" "species" "species" "species" "species" "species"
+ [316] "species" "species" "species" "species" "species" "species" "species"
+ [323] "species" "species" "species" "species" "species" "species" "species"
+ [330] "species" "species" "species" "species" "species" "species" "species"
+ [337] "species" "species" "species" "species" "species" "species" "species"
+ [344] "species" "species" "species" "species" "species" "species" "species"
+ [351] "species" "species" "species" "species" "species" "species" "species"
+ [358] "species" "species" "species" "species" "species" "species" "species"
+ [365] "species" "species" "species" "species" "species" "species" "species"
+ [372] "species" "species" "species" "species" "species" "species" "species"
+ [379] "species" "species" "species" "species" "species" "species" "species"
+ [386] "species" "species" "species" "species" "species" "species" "species"
+ [393] "species" "species" "species" "species" "species" "species" "species"
+ [400] "species" "species" "species" "species" "species" "species" "species"
+ [407] "species" "species" "species" "species" "species" "species" "species"
+ [414] "species" "species" "species" "species" "species" "species" "species"
+ [421] "species" "species" "species" "species" "species" "species" "species"
+ [428] "species" "species" "species" "species" "species" "species" "species"
+ [435] "species" "species" "species" "species" "species" "species" "species"
+ [442] "species" "species" "species" "species" "species" "species" "species"
+ [449] "species" "species" "species" "species" "species" "species" "species"
+ [456] "species" "species" "species" "species" "species" "species" "species"
+ [463] "species" "species" "species" "species" "species" "species" "species"
+ [470] "species" "species" "species" "species" "species" "species" "species"
+ [477] "species" "species" "species" "species" "species" "species" "species"
+ [484] "species" "species" "species" "species" "species" "species" "species"
+ [491] "species" "species" "species" "species" "species" "species" "species"
+ [498] "species" "species" "species" "species" "species" "species" "species"
+ [505] "species" "species" "species" "species" "species" "species" "species"
+ [512] "species" "species" "species" "species" "species" "species" "species"
+ [519] "species" "species" "species" "species" "species" "species" "species"
+ [526] "species" "species" "species" "species" "species" "species" "species"
+ [533] "species" "species" "species" "species" "species" "species" "species"
+ [540] "species" "species" "species" "species" "species" "species" "species"
+ [547] "species" "species" "species" "species" "species" "species" "species"
+ [554] "species" "species" "species" "species" "species" "species" "species"
+ [561] "species" "species" "species" "species" "species" "species" "species"
+ [568] "species" "species" "species" "species" "species" "species" "species"
+ [575] "species" "species" "species" "species" "species" "species" "species"
+ [582] "species" "species" "species" "species" "species" "species" "species"
+ [589] "species" "species" "species" "species" "species" "species" "species"
+ [596] "species" "species" "species" "species" "species" "species" "species"
+ [603] "species" "species" "species" "species" "species" "species" "species"
+ [610] "species" "species" "species" "species" "species" "species" "species"
+ [617] "species" "species" "species" "species" "species" "species" "species"
+ [624] "species" "species" "species" "species" "species" "species" "species"
+ [631] "species" "species" "species" "species" "species" "species" "species"
+ [638] "species" "species" "species" "species" "species" "species" "species"
+ [645] "species" "species" "species" "species" "species" "species" "species"
+ [652] "species" "species" "species" "species" "species" "species" "species"
+ [659] "species" "species" "species" "species" "species" "species" "species"
+ [666] "species" "species" "species" "species" "species" "species" "species"
+ [673] "species" "species" "species" "species" "species" "species" "species"
+ [680] "species" "species" "species" "species" "species" "species" "species"
+ [687] "species" "species" "species" "species" "species" "species" "species"
+ [694] "species" "species" "species" "species" "species" "species" "species"
+ [701] "species" "species" "species" "species" "species" "species" "species"
+ [708] "species" "species" "species" "species" "species" "species" "species"
+ [715] "species" "species" "species" "species" "species" "species" "species"
+ [722] "species" "species" "species" "species" "species" "species" "species"
+ [729] "species" "species" "species" "species" "species" "species" "species"
+ [736] "species" "species" "species" "species" "species" "species" "species"
+ [743] "species" "species" "species" "species" "species" "species" "species"
+ [750] "species" "species" "species" "species" "species" "species" "species"
+ [757] "species" "species" "species" "species" "species" "species" "species"
+ [764] "species" "species" "species" "species" "species" "species" "species"
+ [771] "species" "species" "species" "species" "species" "species" "species"
+ [778] "species" "species" "species" "species" "species" "species" "species"
+ [785] "species" "species" "species" "species" "species" "species" "species"
+ [792] "species" "species" "species" "species" "species" "species" "species"
+ [799] "species" "species" "species" "species" "species" "species" "species"
+ [806] "species" "species" "species" "species" "species" "species" "species"
+ [813] "species" "species" "species" "species" "species" "species" "species"
+ [820] "species" "species" "species" "species" "species" "species" "species"
+ [827] "species" "species" "species" "species" "species" "species" "species"
+ [834] "species" "species" "species" "species" "species" "species" "species"
+ [841] "species" "species" "species" "species" "species" "species" "species"
+ [848] "species" "species" "species" "species" "species" "species" "species"
+ [855] "species" "species" "species" "species" "species" "species" "species"
+ [862] "species" "species" "species" "species" "species" "species" "species"
+ [869] "species" "species" "species" "species" "species" "species" "species"
+ [876] "species" "species" "species" "species" "species" "species" "species"
+ [883] "species" "species" "species" "species" "species" "species" "species"
+ [890] "species" "species" "species" "species" "species" "species" "species"
+ [897] "species" "species" "species" "species" "species" "species" "species"
+ [904] "species" "species" "species" "species" "species" "species" "species"
+ [911] "species" "species" "species" "species" "species" "species" "species"
+ [918] "species" "species" "species" "species" "species" "species" "species"
+ [925] "species" "species" "species" "species" "species" "species" "species"
+ [932] "species" "species" "species" "species" "species" "species" "species"
+ [939] "species" "species" "species" "species" "species" "species" "species"
+ [946] "species" "species" "species" "species" "species" "species" "species"
+ [953] "species" "species" "species" "species" "species" "species" "species"
+ [960] "species" "species" "species" "species" "species" "species" "species"
+ [967] "species" "species" "species" "species" "species" "species" "species"
+ [974] "species" "species" "species" "species" "species" "species" "species"
+ [981] "species" "species" "species" "species" "species" "species" "species"
+ [988] "species" "species" "species" "species" "species" "species" "species"
+ [995] "species" "species" "species" "species" "species" "species" "species"
+[1002] "species" "species" "species" "species" "species" "species" "species"
+[1009] "species" "species" "species" "species" "species" "species" "species"
+[1016] "species" "species" "species" "species" "species" "species" "species"
+[1023] "species" "species" "species" "species" "species" "species" "species"
+[1030] "species" "species" "species" "species" "species" "species" "species"
+[1037] "species" "species" "species" "species" "species" "species" "species"
+[1044] "species" "species" "species" "species" "species" "species" "species"
+[1051] "species" "species" "species" "species" "species" "species" "species"
+[1058] "species" "species" "species" "species" "species" "species" "species"
+[1065] "species" "species" "species" "species" "species" "species" "species"
+[1072] "species" "species" "species" "species" "species" "species" "species"
+[1079] "species" "species" "species" "species" "species" "species" "species"
+[1086] "species" "species" "species" "species" "species" "species" "species"
+[1093] "species" "species" "species" "species" "species" "species" "species"
+[1100] "species" "species" "species" "species" "species" "species" "species"
+[1107] "species" "species" "species" "species" "species" "species" "species"
+[1114] "species" "species" "species" "species" "species" "species" "species"
+[1121] "species" "species" "species" "species" "species" "species" "species"
+[1128] "species" "species" "species" "species" "species" "species" "species"
+[1135] "species" "species" "species" "species" "species" "species" "species"
+[1142] "species" "species" "species" "species" "species" "species" "species"
+[1149] "species" "species" "species" "species" "species" "species" "species"
+[1156] "species" "species" "species" "species" "species" "species" "species"
+[1163] "species" "species" "species" "species" "species" "species" "species"
+[1170] "species" "species" "species" "species" "species" "species" "species"
+[1177] "species" "species" "species" "species" "species" "species" "species"
+[1184] "species" "species" "species" "species" "species" "species" "species"
+[1191] "species" "species" "species" "species" "species" "species" "species"
+[1198] "species" "species" "species"
 
 $target_index
-  [1] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
- [38] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
- [75] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
-[112] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
-[149] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
-[186] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+   [1] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+  [38] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+  [75] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [112] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [149] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [186] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [223] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [260] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [297] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [334] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [371] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [408] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [445] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [482] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [519] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [556] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [593] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [630] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [667] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [704] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [741] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [778] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [815] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [852] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [889] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+ [926] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+ [963] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+[1000] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+[1037] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+[1074] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+[1111] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1
+[1148] 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+[1185] 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
 
 $params
 $params[[1]]
@@ -2682,6 +3631,3000 @@ numeric(0)
 $params[[202]]
 numeric(0)
 
+$params[[203]]
+numeric(0)
+
+$params[[204]]
+numeric(0)
+
+$params[[205]]
+numeric(0)
+
+$params[[206]]
+numeric(0)
+
+$params[[207]]
+numeric(0)
+
+$params[[208]]
+numeric(0)
+
+$params[[209]]
+numeric(0)
+
+$params[[210]]
+numeric(0)
+
+$params[[211]]
+numeric(0)
+
+$params[[212]]
+numeric(0)
+
+$params[[213]]
+numeric(0)
+
+$params[[214]]
+numeric(0)
+
+$params[[215]]
+numeric(0)
+
+$params[[216]]
+numeric(0)
+
+$params[[217]]
+numeric(0)
+
+$params[[218]]
+numeric(0)
+
+$params[[219]]
+numeric(0)
+
+$params[[220]]
+numeric(0)
+
+$params[[221]]
+numeric(0)
+
+$params[[222]]
+numeric(0)
+
+$params[[223]]
+numeric(0)
+
+$params[[224]]
+numeric(0)
+
+$params[[225]]
+numeric(0)
+
+$params[[226]]
+numeric(0)
+
+$params[[227]]
+numeric(0)
+
+$params[[228]]
+numeric(0)
+
+$params[[229]]
+numeric(0)
+
+$params[[230]]
+numeric(0)
+
+$params[[231]]
+numeric(0)
+
+$params[[232]]
+numeric(0)
+
+$params[[233]]
+numeric(0)
+
+$params[[234]]
+numeric(0)
+
+$params[[235]]
+numeric(0)
+
+$params[[236]]
+numeric(0)
+
+$params[[237]]
+numeric(0)
+
+$params[[238]]
+numeric(0)
+
+$params[[239]]
+numeric(0)
+
+$params[[240]]
+numeric(0)
+
+$params[[241]]
+numeric(0)
+
+$params[[242]]
+numeric(0)
+
+$params[[243]]
+numeric(0)
+
+$params[[244]]
+numeric(0)
+
+$params[[245]]
+numeric(0)
+
+$params[[246]]
+numeric(0)
+
+$params[[247]]
+numeric(0)
+
+$params[[248]]
+numeric(0)
+
+$params[[249]]
+numeric(0)
+
+$params[[250]]
+numeric(0)
+
+$params[[251]]
+numeric(0)
+
+$params[[252]]
+numeric(0)
+
+$params[[253]]
+numeric(0)
+
+$params[[254]]
+numeric(0)
+
+$params[[255]]
+numeric(0)
+
+$params[[256]]
+numeric(0)
+
+$params[[257]]
+numeric(0)
+
+$params[[258]]
+numeric(0)
+
+$params[[259]]
+numeric(0)
+
+$params[[260]]
+numeric(0)
+
+$params[[261]]
+numeric(0)
+
+$params[[262]]
+numeric(0)
+
+$params[[263]]
+numeric(0)
+
+$params[[264]]
+numeric(0)
+
+$params[[265]]
+numeric(0)
+
+$params[[266]]
+numeric(0)
+
+$params[[267]]
+numeric(0)
+
+$params[[268]]
+numeric(0)
+
+$params[[269]]
+numeric(0)
+
+$params[[270]]
+numeric(0)
+
+$params[[271]]
+numeric(0)
+
+$params[[272]]
+numeric(0)
+
+$params[[273]]
+numeric(0)
+
+$params[[274]]
+numeric(0)
+
+$params[[275]]
+numeric(0)
+
+$params[[276]]
+numeric(0)
+
+$params[[277]]
+numeric(0)
+
+$params[[278]]
+numeric(0)
+
+$params[[279]]
+numeric(0)
+
+$params[[280]]
+numeric(0)
+
+$params[[281]]
+numeric(0)
+
+$params[[282]]
+numeric(0)
+
+$params[[283]]
+numeric(0)
+
+$params[[284]]
+numeric(0)
+
+$params[[285]]
+numeric(0)
+
+$params[[286]]
+numeric(0)
+
+$params[[287]]
+numeric(0)
+
+$params[[288]]
+numeric(0)
+
+$params[[289]]
+numeric(0)
+
+$params[[290]]
+numeric(0)
+
+$params[[291]]
+numeric(0)
+
+$params[[292]]
+numeric(0)
+
+$params[[293]]
+numeric(0)
+
+$params[[294]]
+numeric(0)
+
+$params[[295]]
+numeric(0)
+
+$params[[296]]
+numeric(0)
+
+$params[[297]]
+numeric(0)
+
+$params[[298]]
+numeric(0)
+
+$params[[299]]
+numeric(0)
+
+$params[[300]]
+numeric(0)
+
+$params[[301]]
+numeric(0)
+
+$params[[302]]
+numeric(0)
+
+$params[[303]]
+numeric(0)
+
+$params[[304]]
+numeric(0)
+
+$params[[305]]
+numeric(0)
+
+$params[[306]]
+numeric(0)
+
+$params[[307]]
+numeric(0)
+
+$params[[308]]
+numeric(0)
+
+$params[[309]]
+numeric(0)
+
+$params[[310]]
+numeric(0)
+
+$params[[311]]
+numeric(0)
+
+$params[[312]]
+numeric(0)
+
+$params[[313]]
+numeric(0)
+
+$params[[314]]
+numeric(0)
+
+$params[[315]]
+numeric(0)
+
+$params[[316]]
+numeric(0)
+
+$params[[317]]
+numeric(0)
+
+$params[[318]]
+numeric(0)
+
+$params[[319]]
+numeric(0)
+
+$params[[320]]
+numeric(0)
+
+$params[[321]]
+numeric(0)
+
+$params[[322]]
+numeric(0)
+
+$params[[323]]
+numeric(0)
+
+$params[[324]]
+numeric(0)
+
+$params[[325]]
+numeric(0)
+
+$params[[326]]
+numeric(0)
+
+$params[[327]]
+numeric(0)
+
+$params[[328]]
+numeric(0)
+
+$params[[329]]
+numeric(0)
+
+$params[[330]]
+numeric(0)
+
+$params[[331]]
+numeric(0)
+
+$params[[332]]
+numeric(0)
+
+$params[[333]]
+numeric(0)
+
+$params[[334]]
+numeric(0)
+
+$params[[335]]
+numeric(0)
+
+$params[[336]]
+numeric(0)
+
+$params[[337]]
+numeric(0)
+
+$params[[338]]
+numeric(0)
+
+$params[[339]]
+numeric(0)
+
+$params[[340]]
+numeric(0)
+
+$params[[341]]
+numeric(0)
+
+$params[[342]]
+numeric(0)
+
+$params[[343]]
+numeric(0)
+
+$params[[344]]
+numeric(0)
+
+$params[[345]]
+numeric(0)
+
+$params[[346]]
+numeric(0)
+
+$params[[347]]
+numeric(0)
+
+$params[[348]]
+numeric(0)
+
+$params[[349]]
+numeric(0)
+
+$params[[350]]
+numeric(0)
+
+$params[[351]]
+numeric(0)
+
+$params[[352]]
+numeric(0)
+
+$params[[353]]
+numeric(0)
+
+$params[[354]]
+numeric(0)
+
+$params[[355]]
+numeric(0)
+
+$params[[356]]
+numeric(0)
+
+$params[[357]]
+numeric(0)
+
+$params[[358]]
+numeric(0)
+
+$params[[359]]
+numeric(0)
+
+$params[[360]]
+numeric(0)
+
+$params[[361]]
+numeric(0)
+
+$params[[362]]
+numeric(0)
+
+$params[[363]]
+numeric(0)
+
+$params[[364]]
+numeric(0)
+
+$params[[365]]
+numeric(0)
+
+$params[[366]]
+numeric(0)
+
+$params[[367]]
+numeric(0)
+
+$params[[368]]
+numeric(0)
+
+$params[[369]]
+numeric(0)
+
+$params[[370]]
+numeric(0)
+
+$params[[371]]
+numeric(0)
+
+$params[[372]]
+numeric(0)
+
+$params[[373]]
+numeric(0)
+
+$params[[374]]
+numeric(0)
+
+$params[[375]]
+numeric(0)
+
+$params[[376]]
+numeric(0)
+
+$params[[377]]
+numeric(0)
+
+$params[[378]]
+numeric(0)
+
+$params[[379]]
+numeric(0)
+
+$params[[380]]
+numeric(0)
+
+$params[[381]]
+numeric(0)
+
+$params[[382]]
+numeric(0)
+
+$params[[383]]
+numeric(0)
+
+$params[[384]]
+numeric(0)
+
+$params[[385]]
+numeric(0)
+
+$params[[386]]
+numeric(0)
+
+$params[[387]]
+numeric(0)
+
+$params[[388]]
+numeric(0)
+
+$params[[389]]
+numeric(0)
+
+$params[[390]]
+numeric(0)
+
+$params[[391]]
+numeric(0)
+
+$params[[392]]
+numeric(0)
+
+$params[[393]]
+numeric(0)
+
+$params[[394]]
+numeric(0)
+
+$params[[395]]
+numeric(0)
+
+$params[[396]]
+numeric(0)
+
+$params[[397]]
+numeric(0)
+
+$params[[398]]
+numeric(0)
+
+$params[[399]]
+numeric(0)
+
+$params[[400]]
+numeric(0)
+
+$params[[401]]
+numeric(0)
+
+$params[[402]]
+numeric(0)
+
+$params[[403]]
+numeric(0)
+
+$params[[404]]
+numeric(0)
+
+$params[[405]]
+numeric(0)
+
+$params[[406]]
+numeric(0)
+
+$params[[407]]
+numeric(0)
+
+$params[[408]]
+numeric(0)
+
+$params[[409]]
+numeric(0)
+
+$params[[410]]
+numeric(0)
+
+$params[[411]]
+numeric(0)
+
+$params[[412]]
+numeric(0)
+
+$params[[413]]
+numeric(0)
+
+$params[[414]]
+numeric(0)
+
+$params[[415]]
+numeric(0)
+
+$params[[416]]
+numeric(0)
+
+$params[[417]]
+numeric(0)
+
+$params[[418]]
+numeric(0)
+
+$params[[419]]
+numeric(0)
+
+$params[[420]]
+numeric(0)
+
+$params[[421]]
+numeric(0)
+
+$params[[422]]
+numeric(0)
+
+$params[[423]]
+numeric(0)
+
+$params[[424]]
+numeric(0)
+
+$params[[425]]
+numeric(0)
+
+$params[[426]]
+numeric(0)
+
+$params[[427]]
+numeric(0)
+
+$params[[428]]
+numeric(0)
+
+$params[[429]]
+numeric(0)
+
+$params[[430]]
+numeric(0)
+
+$params[[431]]
+numeric(0)
+
+$params[[432]]
+numeric(0)
+
+$params[[433]]
+numeric(0)
+
+$params[[434]]
+numeric(0)
+
+$params[[435]]
+numeric(0)
+
+$params[[436]]
+numeric(0)
+
+$params[[437]]
+numeric(0)
+
+$params[[438]]
+numeric(0)
+
+$params[[439]]
+numeric(0)
+
+$params[[440]]
+numeric(0)
+
+$params[[441]]
+numeric(0)
+
+$params[[442]]
+numeric(0)
+
+$params[[443]]
+numeric(0)
+
+$params[[444]]
+numeric(0)
+
+$params[[445]]
+numeric(0)
+
+$params[[446]]
+numeric(0)
+
+$params[[447]]
+numeric(0)
+
+$params[[448]]
+numeric(0)
+
+$params[[449]]
+numeric(0)
+
+$params[[450]]
+numeric(0)
+
+$params[[451]]
+numeric(0)
+
+$params[[452]]
+numeric(0)
+
+$params[[453]]
+numeric(0)
+
+$params[[454]]
+numeric(0)
+
+$params[[455]]
+numeric(0)
+
+$params[[456]]
+numeric(0)
+
+$params[[457]]
+numeric(0)
+
+$params[[458]]
+numeric(0)
+
+$params[[459]]
+numeric(0)
+
+$params[[460]]
+numeric(0)
+
+$params[[461]]
+numeric(0)
+
+$params[[462]]
+numeric(0)
+
+$params[[463]]
+numeric(0)
+
+$params[[464]]
+numeric(0)
+
+$params[[465]]
+numeric(0)
+
+$params[[466]]
+numeric(0)
+
+$params[[467]]
+numeric(0)
+
+$params[[468]]
+numeric(0)
+
+$params[[469]]
+numeric(0)
+
+$params[[470]]
+numeric(0)
+
+$params[[471]]
+numeric(0)
+
+$params[[472]]
+numeric(0)
+
+$params[[473]]
+numeric(0)
+
+$params[[474]]
+numeric(0)
+
+$params[[475]]
+numeric(0)
+
+$params[[476]]
+numeric(0)
+
+$params[[477]]
+numeric(0)
+
+$params[[478]]
+numeric(0)
+
+$params[[479]]
+numeric(0)
+
+$params[[480]]
+numeric(0)
+
+$params[[481]]
+numeric(0)
+
+$params[[482]]
+numeric(0)
+
+$params[[483]]
+numeric(0)
+
+$params[[484]]
+numeric(0)
+
+$params[[485]]
+numeric(0)
+
+$params[[486]]
+numeric(0)
+
+$params[[487]]
+numeric(0)
+
+$params[[488]]
+numeric(0)
+
+$params[[489]]
+numeric(0)
+
+$params[[490]]
+numeric(0)
+
+$params[[491]]
+numeric(0)
+
+$params[[492]]
+numeric(0)
+
+$params[[493]]
+numeric(0)
+
+$params[[494]]
+numeric(0)
+
+$params[[495]]
+numeric(0)
+
+$params[[496]]
+numeric(0)
+
+$params[[497]]
+numeric(0)
+
+$params[[498]]
+numeric(0)
+
+$params[[499]]
+numeric(0)
+
+$params[[500]]
+numeric(0)
+
+$params[[501]]
+numeric(0)
+
+$params[[502]]
+numeric(0)
+
+$params[[503]]
+numeric(0)
+
+$params[[504]]
+numeric(0)
+
+$params[[505]]
+numeric(0)
+
+$params[[506]]
+numeric(0)
+
+$params[[507]]
+numeric(0)
+
+$params[[508]]
+numeric(0)
+
+$params[[509]]
+numeric(0)
+
+$params[[510]]
+numeric(0)
+
+$params[[511]]
+numeric(0)
+
+$params[[512]]
+numeric(0)
+
+$params[[513]]
+numeric(0)
+
+$params[[514]]
+numeric(0)
+
+$params[[515]]
+numeric(0)
+
+$params[[516]]
+numeric(0)
+
+$params[[517]]
+numeric(0)
+
+$params[[518]]
+numeric(0)
+
+$params[[519]]
+numeric(0)
+
+$params[[520]]
+numeric(0)
+
+$params[[521]]
+numeric(0)
+
+$params[[522]]
+numeric(0)
+
+$params[[523]]
+numeric(0)
+
+$params[[524]]
+numeric(0)
+
+$params[[525]]
+numeric(0)
+
+$params[[526]]
+numeric(0)
+
+$params[[527]]
+numeric(0)
+
+$params[[528]]
+numeric(0)
+
+$params[[529]]
+numeric(0)
+
+$params[[530]]
+numeric(0)
+
+$params[[531]]
+numeric(0)
+
+$params[[532]]
+numeric(0)
+
+$params[[533]]
+numeric(0)
+
+$params[[534]]
+numeric(0)
+
+$params[[535]]
+numeric(0)
+
+$params[[536]]
+numeric(0)
+
+$params[[537]]
+numeric(0)
+
+$params[[538]]
+numeric(0)
+
+$params[[539]]
+numeric(0)
+
+$params[[540]]
+numeric(0)
+
+$params[[541]]
+numeric(0)
+
+$params[[542]]
+numeric(0)
+
+$params[[543]]
+numeric(0)
+
+$params[[544]]
+numeric(0)
+
+$params[[545]]
+numeric(0)
+
+$params[[546]]
+numeric(0)
+
+$params[[547]]
+numeric(0)
+
+$params[[548]]
+numeric(0)
+
+$params[[549]]
+numeric(0)
+
+$params[[550]]
+numeric(0)
+
+$params[[551]]
+numeric(0)
+
+$params[[552]]
+numeric(0)
+
+$params[[553]]
+numeric(0)
+
+$params[[554]]
+numeric(0)
+
+$params[[555]]
+numeric(0)
+
+$params[[556]]
+numeric(0)
+
+$params[[557]]
+numeric(0)
+
+$params[[558]]
+numeric(0)
+
+$params[[559]]
+numeric(0)
+
+$params[[560]]
+numeric(0)
+
+$params[[561]]
+numeric(0)
+
+$params[[562]]
+numeric(0)
+
+$params[[563]]
+numeric(0)
+
+$params[[564]]
+numeric(0)
+
+$params[[565]]
+numeric(0)
+
+$params[[566]]
+numeric(0)
+
+$params[[567]]
+numeric(0)
+
+$params[[568]]
+numeric(0)
+
+$params[[569]]
+numeric(0)
+
+$params[[570]]
+numeric(0)
+
+$params[[571]]
+numeric(0)
+
+$params[[572]]
+numeric(0)
+
+$params[[573]]
+numeric(0)
+
+$params[[574]]
+numeric(0)
+
+$params[[575]]
+numeric(0)
+
+$params[[576]]
+numeric(0)
+
+$params[[577]]
+numeric(0)
+
+$params[[578]]
+numeric(0)
+
+$params[[579]]
+numeric(0)
+
+$params[[580]]
+numeric(0)
+
+$params[[581]]
+numeric(0)
+
+$params[[582]]
+numeric(0)
+
+$params[[583]]
+numeric(0)
+
+$params[[584]]
+numeric(0)
+
+$params[[585]]
+numeric(0)
+
+$params[[586]]
+numeric(0)
+
+$params[[587]]
+numeric(0)
+
+$params[[588]]
+numeric(0)
+
+$params[[589]]
+numeric(0)
+
+$params[[590]]
+numeric(0)
+
+$params[[591]]
+numeric(0)
+
+$params[[592]]
+numeric(0)
+
+$params[[593]]
+numeric(0)
+
+$params[[594]]
+numeric(0)
+
+$params[[595]]
+numeric(0)
+
+$params[[596]]
+numeric(0)
+
+$params[[597]]
+numeric(0)
+
+$params[[598]]
+numeric(0)
+
+$params[[599]]
+numeric(0)
+
+$params[[600]]
+numeric(0)
+
+$params[[601]]
+numeric(0)
+
+$params[[602]]
+numeric(0)
+
+$params[[603]]
+numeric(0)
+
+$params[[604]]
+numeric(0)
+
+$params[[605]]
+numeric(0)
+
+$params[[606]]
+numeric(0)
+
+$params[[607]]
+numeric(0)
+
+$params[[608]]
+numeric(0)
+
+$params[[609]]
+numeric(0)
+
+$params[[610]]
+numeric(0)
+
+$params[[611]]
+numeric(0)
+
+$params[[612]]
+numeric(0)
+
+$params[[613]]
+numeric(0)
+
+$params[[614]]
+numeric(0)
+
+$params[[615]]
+numeric(0)
+
+$params[[616]]
+numeric(0)
+
+$params[[617]]
+numeric(0)
+
+$params[[618]]
+numeric(0)
+
+$params[[619]]
+numeric(0)
+
+$params[[620]]
+numeric(0)
+
+$params[[621]]
+numeric(0)
+
+$params[[622]]
+numeric(0)
+
+$params[[623]]
+numeric(0)
+
+$params[[624]]
+numeric(0)
+
+$params[[625]]
+numeric(0)
+
+$params[[626]]
+numeric(0)
+
+$params[[627]]
+numeric(0)
+
+$params[[628]]
+numeric(0)
+
+$params[[629]]
+numeric(0)
+
+$params[[630]]
+numeric(0)
+
+$params[[631]]
+numeric(0)
+
+$params[[632]]
+numeric(0)
+
+$params[[633]]
+numeric(0)
+
+$params[[634]]
+numeric(0)
+
+$params[[635]]
+numeric(0)
+
+$params[[636]]
+numeric(0)
+
+$params[[637]]
+numeric(0)
+
+$params[[638]]
+numeric(0)
+
+$params[[639]]
+numeric(0)
+
+$params[[640]]
+numeric(0)
+
+$params[[641]]
+numeric(0)
+
+$params[[642]]
+numeric(0)
+
+$params[[643]]
+numeric(0)
+
+$params[[644]]
+numeric(0)
+
+$params[[645]]
+numeric(0)
+
+$params[[646]]
+numeric(0)
+
+$params[[647]]
+numeric(0)
+
+$params[[648]]
+numeric(0)
+
+$params[[649]]
+numeric(0)
+
+$params[[650]]
+numeric(0)
+
+$params[[651]]
+numeric(0)
+
+$params[[652]]
+numeric(0)
+
+$params[[653]]
+numeric(0)
+
+$params[[654]]
+numeric(0)
+
+$params[[655]]
+numeric(0)
+
+$params[[656]]
+numeric(0)
+
+$params[[657]]
+numeric(0)
+
+$params[[658]]
+numeric(0)
+
+$params[[659]]
+numeric(0)
+
+$params[[660]]
+numeric(0)
+
+$params[[661]]
+numeric(0)
+
+$params[[662]]
+numeric(0)
+
+$params[[663]]
+numeric(0)
+
+$params[[664]]
+numeric(0)
+
+$params[[665]]
+numeric(0)
+
+$params[[666]]
+numeric(0)
+
+$params[[667]]
+numeric(0)
+
+$params[[668]]
+numeric(0)
+
+$params[[669]]
+numeric(0)
+
+$params[[670]]
+numeric(0)
+
+$params[[671]]
+numeric(0)
+
+$params[[672]]
+numeric(0)
+
+$params[[673]]
+numeric(0)
+
+$params[[674]]
+numeric(0)
+
+$params[[675]]
+numeric(0)
+
+$params[[676]]
+numeric(0)
+
+$params[[677]]
+numeric(0)
+
+$params[[678]]
+numeric(0)
+
+$params[[679]]
+numeric(0)
+
+$params[[680]]
+numeric(0)
+
+$params[[681]]
+numeric(0)
+
+$params[[682]]
+numeric(0)
+
+$params[[683]]
+numeric(0)
+
+$params[[684]]
+numeric(0)
+
+$params[[685]]
+numeric(0)
+
+$params[[686]]
+numeric(0)
+
+$params[[687]]
+numeric(0)
+
+$params[[688]]
+numeric(0)
+
+$params[[689]]
+numeric(0)
+
+$params[[690]]
+numeric(0)
+
+$params[[691]]
+numeric(0)
+
+$params[[692]]
+numeric(0)
+
+$params[[693]]
+numeric(0)
+
+$params[[694]]
+numeric(0)
+
+$params[[695]]
+numeric(0)
+
+$params[[696]]
+numeric(0)
+
+$params[[697]]
+numeric(0)
+
+$params[[698]]
+numeric(0)
+
+$params[[699]]
+numeric(0)
+
+$params[[700]]
+numeric(0)
+
+$params[[701]]
+numeric(0)
+
+$params[[702]]
+numeric(0)
+
+$params[[703]]
+numeric(0)
+
+$params[[704]]
+numeric(0)
+
+$params[[705]]
+numeric(0)
+
+$params[[706]]
+numeric(0)
+
+$params[[707]]
+numeric(0)
+
+$params[[708]]
+numeric(0)
+
+$params[[709]]
+numeric(0)
+
+$params[[710]]
+numeric(0)
+
+$params[[711]]
+numeric(0)
+
+$params[[712]]
+numeric(0)
+
+$params[[713]]
+numeric(0)
+
+$params[[714]]
+numeric(0)
+
+$params[[715]]
+numeric(0)
+
+$params[[716]]
+numeric(0)
+
+$params[[717]]
+numeric(0)
+
+$params[[718]]
+numeric(0)
+
+$params[[719]]
+numeric(0)
+
+$params[[720]]
+numeric(0)
+
+$params[[721]]
+numeric(0)
+
+$params[[722]]
+numeric(0)
+
+$params[[723]]
+numeric(0)
+
+$params[[724]]
+numeric(0)
+
+$params[[725]]
+numeric(0)
+
+$params[[726]]
+numeric(0)
+
+$params[[727]]
+numeric(0)
+
+$params[[728]]
+numeric(0)
+
+$params[[729]]
+numeric(0)
+
+$params[[730]]
+numeric(0)
+
+$params[[731]]
+numeric(0)
+
+$params[[732]]
+numeric(0)
+
+$params[[733]]
+numeric(0)
+
+$params[[734]]
+numeric(0)
+
+$params[[735]]
+numeric(0)
+
+$params[[736]]
+numeric(0)
+
+$params[[737]]
+numeric(0)
+
+$params[[738]]
+numeric(0)
+
+$params[[739]]
+numeric(0)
+
+$params[[740]]
+numeric(0)
+
+$params[[741]]
+numeric(0)
+
+$params[[742]]
+numeric(0)
+
+$params[[743]]
+numeric(0)
+
+$params[[744]]
+numeric(0)
+
+$params[[745]]
+numeric(0)
+
+$params[[746]]
+numeric(0)
+
+$params[[747]]
+numeric(0)
+
+$params[[748]]
+numeric(0)
+
+$params[[749]]
+numeric(0)
+
+$params[[750]]
+numeric(0)
+
+$params[[751]]
+numeric(0)
+
+$params[[752]]
+numeric(0)
+
+$params[[753]]
+numeric(0)
+
+$params[[754]]
+numeric(0)
+
+$params[[755]]
+numeric(0)
+
+$params[[756]]
+numeric(0)
+
+$params[[757]]
+numeric(0)
+
+$params[[758]]
+numeric(0)
+
+$params[[759]]
+numeric(0)
+
+$params[[760]]
+numeric(0)
+
+$params[[761]]
+numeric(0)
+
+$params[[762]]
+numeric(0)
+
+$params[[763]]
+numeric(0)
+
+$params[[764]]
+numeric(0)
+
+$params[[765]]
+numeric(0)
+
+$params[[766]]
+numeric(0)
+
+$params[[767]]
+numeric(0)
+
+$params[[768]]
+numeric(0)
+
+$params[[769]]
+numeric(0)
+
+$params[[770]]
+numeric(0)
+
+$params[[771]]
+numeric(0)
+
+$params[[772]]
+numeric(0)
+
+$params[[773]]
+numeric(0)
+
+$params[[774]]
+numeric(0)
+
+$params[[775]]
+numeric(0)
+
+$params[[776]]
+numeric(0)
+
+$params[[777]]
+numeric(0)
+
+$params[[778]]
+numeric(0)
+
+$params[[779]]
+numeric(0)
+
+$params[[780]]
+numeric(0)
+
+$params[[781]]
+numeric(0)
+
+$params[[782]]
+numeric(0)
+
+$params[[783]]
+numeric(0)
+
+$params[[784]]
+numeric(0)
+
+$params[[785]]
+numeric(0)
+
+$params[[786]]
+numeric(0)
+
+$params[[787]]
+numeric(0)
+
+$params[[788]]
+numeric(0)
+
+$params[[789]]
+numeric(0)
+
+$params[[790]]
+numeric(0)
+
+$params[[791]]
+numeric(0)
+
+$params[[792]]
+numeric(0)
+
+$params[[793]]
+numeric(0)
+
+$params[[794]]
+numeric(0)
+
+$params[[795]]
+numeric(0)
+
+$params[[796]]
+numeric(0)
+
+$params[[797]]
+numeric(0)
+
+$params[[798]]
+numeric(0)
+
+$params[[799]]
+numeric(0)
+
+$params[[800]]
+numeric(0)
+
+$params[[801]]
+numeric(0)
+
+$params[[802]]
+numeric(0)
+
+$params[[803]]
+numeric(0)
+
+$params[[804]]
+numeric(0)
+
+$params[[805]]
+numeric(0)
+
+$params[[806]]
+numeric(0)
+
+$params[[807]]
+numeric(0)
+
+$params[[808]]
+numeric(0)
+
+$params[[809]]
+numeric(0)
+
+$params[[810]]
+numeric(0)
+
+$params[[811]]
+numeric(0)
+
+$params[[812]]
+numeric(0)
+
+$params[[813]]
+numeric(0)
+
+$params[[814]]
+numeric(0)
+
+$params[[815]]
+numeric(0)
+
+$params[[816]]
+numeric(0)
+
+$params[[817]]
+numeric(0)
+
+$params[[818]]
+numeric(0)
+
+$params[[819]]
+numeric(0)
+
+$params[[820]]
+numeric(0)
+
+$params[[821]]
+numeric(0)
+
+$params[[822]]
+numeric(0)
+
+$params[[823]]
+numeric(0)
+
+$params[[824]]
+numeric(0)
+
+$params[[825]]
+numeric(0)
+
+$params[[826]]
+numeric(0)
+
+$params[[827]]
+numeric(0)
+
+$params[[828]]
+numeric(0)
+
+$params[[829]]
+numeric(0)
+
+$params[[830]]
+numeric(0)
+
+$params[[831]]
+numeric(0)
+
+$params[[832]]
+numeric(0)
+
+$params[[833]]
+numeric(0)
+
+$params[[834]]
+numeric(0)
+
+$params[[835]]
+numeric(0)
+
+$params[[836]]
+numeric(0)
+
+$params[[837]]
+numeric(0)
+
+$params[[838]]
+numeric(0)
+
+$params[[839]]
+numeric(0)
+
+$params[[840]]
+numeric(0)
+
+$params[[841]]
+numeric(0)
+
+$params[[842]]
+numeric(0)
+
+$params[[843]]
+numeric(0)
+
+$params[[844]]
+numeric(0)
+
+$params[[845]]
+numeric(0)
+
+$params[[846]]
+numeric(0)
+
+$params[[847]]
+numeric(0)
+
+$params[[848]]
+numeric(0)
+
+$params[[849]]
+numeric(0)
+
+$params[[850]]
+numeric(0)
+
+$params[[851]]
+numeric(0)
+
+$params[[852]]
+numeric(0)
+
+$params[[853]]
+numeric(0)
+
+$params[[854]]
+numeric(0)
+
+$params[[855]]
+numeric(0)
+
+$params[[856]]
+numeric(0)
+
+$params[[857]]
+numeric(0)
+
+$params[[858]]
+numeric(0)
+
+$params[[859]]
+numeric(0)
+
+$params[[860]]
+numeric(0)
+
+$params[[861]]
+numeric(0)
+
+$params[[862]]
+numeric(0)
+
+$params[[863]]
+numeric(0)
+
+$params[[864]]
+numeric(0)
+
+$params[[865]]
+numeric(0)
+
+$params[[866]]
+numeric(0)
+
+$params[[867]]
+numeric(0)
+
+$params[[868]]
+numeric(0)
+
+$params[[869]]
+numeric(0)
+
+$params[[870]]
+numeric(0)
+
+$params[[871]]
+numeric(0)
+
+$params[[872]]
+numeric(0)
+
+$params[[873]]
+numeric(0)
+
+$params[[874]]
+numeric(0)
+
+$params[[875]]
+numeric(0)
+
+$params[[876]]
+numeric(0)
+
+$params[[877]]
+numeric(0)
+
+$params[[878]]
+numeric(0)
+
+$params[[879]]
+numeric(0)
+
+$params[[880]]
+numeric(0)
+
+$params[[881]]
+numeric(0)
+
+$params[[882]]
+numeric(0)
+
+$params[[883]]
+numeric(0)
+
+$params[[884]]
+numeric(0)
+
+$params[[885]]
+numeric(0)
+
+$params[[886]]
+numeric(0)
+
+$params[[887]]
+numeric(0)
+
+$params[[888]]
+numeric(0)
+
+$params[[889]]
+numeric(0)
+
+$params[[890]]
+numeric(0)
+
+$params[[891]]
+numeric(0)
+
+$params[[892]]
+numeric(0)
+
+$params[[893]]
+numeric(0)
+
+$params[[894]]
+numeric(0)
+
+$params[[895]]
+numeric(0)
+
+$params[[896]]
+numeric(0)
+
+$params[[897]]
+numeric(0)
+
+$params[[898]]
+numeric(0)
+
+$params[[899]]
+numeric(0)
+
+$params[[900]]
+numeric(0)
+
+$params[[901]]
+numeric(0)
+
+$params[[902]]
+numeric(0)
+
+$params[[903]]
+numeric(0)
+
+$params[[904]]
+numeric(0)
+
+$params[[905]]
+numeric(0)
+
+$params[[906]]
+numeric(0)
+
+$params[[907]]
+numeric(0)
+
+$params[[908]]
+numeric(0)
+
+$params[[909]]
+numeric(0)
+
+$params[[910]]
+numeric(0)
+
+$params[[911]]
+numeric(0)
+
+$params[[912]]
+numeric(0)
+
+$params[[913]]
+numeric(0)
+
+$params[[914]]
+numeric(0)
+
+$params[[915]]
+numeric(0)
+
+$params[[916]]
+numeric(0)
+
+$params[[917]]
+numeric(0)
+
+$params[[918]]
+numeric(0)
+
+$params[[919]]
+numeric(0)
+
+$params[[920]]
+numeric(0)
+
+$params[[921]]
+numeric(0)
+
+$params[[922]]
+numeric(0)
+
+$params[[923]]
+numeric(0)
+
+$params[[924]]
+numeric(0)
+
+$params[[925]]
+numeric(0)
+
+$params[[926]]
+numeric(0)
+
+$params[[927]]
+numeric(0)
+
+$params[[928]]
+numeric(0)
+
+$params[[929]]
+numeric(0)
+
+$params[[930]]
+numeric(0)
+
+$params[[931]]
+numeric(0)
+
+$params[[932]]
+numeric(0)
+
+$params[[933]]
+numeric(0)
+
+$params[[934]]
+numeric(0)
+
+$params[[935]]
+numeric(0)
+
+$params[[936]]
+numeric(0)
+
+$params[[937]]
+numeric(0)
+
+$params[[938]]
+numeric(0)
+
+$params[[939]]
+numeric(0)
+
+$params[[940]]
+numeric(0)
+
+$params[[941]]
+numeric(0)
+
+$params[[942]]
+numeric(0)
+
+$params[[943]]
+numeric(0)
+
+$params[[944]]
+numeric(0)
+
+$params[[945]]
+numeric(0)
+
+$params[[946]]
+numeric(0)
+
+$params[[947]]
+numeric(0)
+
+$params[[948]]
+numeric(0)
+
+$params[[949]]
+numeric(0)
+
+$params[[950]]
+numeric(0)
+
+$params[[951]]
+numeric(0)
+
+$params[[952]]
+numeric(0)
+
+$params[[953]]
+numeric(0)
+
+$params[[954]]
+numeric(0)
+
+$params[[955]]
+numeric(0)
+
+$params[[956]]
+numeric(0)
+
+$params[[957]]
+numeric(0)
+
+$params[[958]]
+numeric(0)
+
+$params[[959]]
+numeric(0)
+
+$params[[960]]
+numeric(0)
+
+$params[[961]]
+numeric(0)
+
+$params[[962]]
+numeric(0)
+
+$params[[963]]
+numeric(0)
+
+$params[[964]]
+numeric(0)
+
+$params[[965]]
+numeric(0)
+
+$params[[966]]
+numeric(0)
+
+$params[[967]]
+numeric(0)
+
+$params[[968]]
+numeric(0)
+
+$params[[969]]
+numeric(0)
+
+$params[[970]]
+numeric(0)
+
+$params[[971]]
+numeric(0)
+
+$params[[972]]
+numeric(0)
+
+$params[[973]]
+numeric(0)
+
+$params[[974]]
+numeric(0)
+
+$params[[975]]
+numeric(0)
+
+$params[[976]]
+numeric(0)
+
+$params[[977]]
+numeric(0)
+
+$params[[978]]
+numeric(0)
+
+$params[[979]]
+numeric(0)
+
+$params[[980]]
+numeric(0)
+
+$params[[981]]
+numeric(0)
+
+$params[[982]]
+numeric(0)
+
+$params[[983]]
+numeric(0)
+
+$params[[984]]
+numeric(0)
+
+$params[[985]]
+numeric(0)
+
+$params[[986]]
+numeric(0)
+
+$params[[987]]
+numeric(0)
+
+$params[[988]]
+numeric(0)
+
+$params[[989]]
+numeric(0)
+
+$params[[990]]
+numeric(0)
+
+$params[[991]]
+numeric(0)
+
+$params[[992]]
+numeric(0)
+
+$params[[993]]
+numeric(0)
+
+$params[[994]]
+numeric(0)
+
+$params[[995]]
+numeric(0)
+
+$params[[996]]
+numeric(0)
+
+$params[[997]]
+numeric(0)
+
+$params[[998]]
+numeric(0)
+
+$params[[999]]
+numeric(0)
+
+$params[[1000]]
+numeric(0)
+
+$params[[1001]]
+numeric(0)
+
+$params[[1002]]
+numeric(0)
+
+$params[[1003]]
+numeric(0)
+
+$params[[1004]]
+numeric(0)
+
+$params[[1005]]
+numeric(0)
+
+$params[[1006]]
+numeric(0)
+
+$params[[1007]]
+numeric(0)
+
+$params[[1008]]
+numeric(0)
+
+$params[[1009]]
+numeric(0)
+
+$params[[1010]]
+numeric(0)
+
+$params[[1011]]
+numeric(0)
+
+$params[[1012]]
+numeric(0)
+
+$params[[1013]]
+numeric(0)
+
+$params[[1014]]
+numeric(0)
+
+$params[[1015]]
+numeric(0)
+
+$params[[1016]]
+numeric(0)
+
+$params[[1017]]
+numeric(0)
+
+$params[[1018]]
+numeric(0)
+
+$params[[1019]]
+numeric(0)
+
+$params[[1020]]
+numeric(0)
+
+$params[[1021]]
+numeric(0)
+
+$params[[1022]]
+numeric(0)
+
+$params[[1023]]
+numeric(0)
+
+$params[[1024]]
+numeric(0)
+
+$params[[1025]]
+numeric(0)
+
+$params[[1026]]
+numeric(0)
+
+$params[[1027]]
+numeric(0)
+
+$params[[1028]]
+numeric(0)
+
+$params[[1029]]
+numeric(0)
+
+$params[[1030]]
+numeric(0)
+
+$params[[1031]]
+numeric(0)
+
+$params[[1032]]
+numeric(0)
+
+$params[[1033]]
+numeric(0)
+
+$params[[1034]]
+numeric(0)
+
+$params[[1035]]
+numeric(0)
+
+$params[[1036]]
+numeric(0)
+
+$params[[1037]]
+numeric(0)
+
+$params[[1038]]
+numeric(0)
+
+$params[[1039]]
+numeric(0)
+
+$params[[1040]]
+numeric(0)
+
+$params[[1041]]
+numeric(0)
+
+$params[[1042]]
+numeric(0)
+
+$params[[1043]]
+numeric(0)
+
+$params[[1044]]
+numeric(0)
+
+$params[[1045]]
+numeric(0)
+
+$params[[1046]]
+numeric(0)
+
+$params[[1047]]
+numeric(0)
+
+$params[[1048]]
+numeric(0)
+
+$params[[1049]]
+numeric(0)
+
+$params[[1050]]
+numeric(0)
+
+$params[[1051]]
+numeric(0)
+
+$params[[1052]]
+numeric(0)
+
+$params[[1053]]
+numeric(0)
+
+$params[[1054]]
+numeric(0)
+
+$params[[1055]]
+numeric(0)
+
+$params[[1056]]
+numeric(0)
+
+$params[[1057]]
+numeric(0)
+
+$params[[1058]]
+numeric(0)
+
+$params[[1059]]
+numeric(0)
+
+$params[[1060]]
+numeric(0)
+
+$params[[1061]]
+numeric(0)
+
+$params[[1062]]
+numeric(0)
+
+$params[[1063]]
+numeric(0)
+
+$params[[1064]]
+numeric(0)
+
+$params[[1065]]
+numeric(0)
+
+$params[[1066]]
+numeric(0)
+
+$params[[1067]]
+numeric(0)
+
+$params[[1068]]
+numeric(0)
+
+$params[[1069]]
+numeric(0)
+
+$params[[1070]]
+numeric(0)
+
+$params[[1071]]
+numeric(0)
+
+$params[[1072]]
+numeric(0)
+
+$params[[1073]]
+numeric(0)
+
+$params[[1074]]
+numeric(0)
+
+$params[[1075]]
+numeric(0)
+
+$params[[1076]]
+numeric(0)
+
+$params[[1077]]
+numeric(0)
+
+$params[[1078]]
+numeric(0)
+
+$params[[1079]]
+numeric(0)
+
+$params[[1080]]
+numeric(0)
+
+$params[[1081]]
+numeric(0)
+
+$params[[1082]]
+numeric(0)
+
+$params[[1083]]
+numeric(0)
+
+$params[[1084]]
+numeric(0)
+
+$params[[1085]]
+numeric(0)
+
+$params[[1086]]
+numeric(0)
+
+$params[[1087]]
+numeric(0)
+
+$params[[1088]]
+numeric(0)
+
+$params[[1089]]
+numeric(0)
+
+$params[[1090]]
+numeric(0)
+
+$params[[1091]]
+numeric(0)
+
+$params[[1092]]
+numeric(0)
+
+$params[[1093]]
+numeric(0)
+
+$params[[1094]]
+numeric(0)
+
+$params[[1095]]
+numeric(0)
+
+$params[[1096]]
+numeric(0)
+
+$params[[1097]]
+numeric(0)
+
+$params[[1098]]
+numeric(0)
+
+$params[[1099]]
+numeric(0)
+
+$params[[1100]]
+numeric(0)
+
+$params[[1101]]
+numeric(0)
+
+$params[[1102]]
+numeric(0)
+
+$params[[1103]]
+numeric(0)
+
+$params[[1104]]
+numeric(0)
+
+$params[[1105]]
+numeric(0)
+
+$params[[1106]]
+numeric(0)
+
+$params[[1107]]
+numeric(0)
+
+$params[[1108]]
+numeric(0)
+
+$params[[1109]]
+numeric(0)
+
+$params[[1110]]
+numeric(0)
+
+$params[[1111]]
+numeric(0)
+
+$params[[1112]]
+numeric(0)
+
+$params[[1113]]
+numeric(0)
+
+$params[[1114]]
+numeric(0)
+
+$params[[1115]]
+numeric(0)
+
+$params[[1116]]
+numeric(0)
+
+$params[[1117]]
+numeric(0)
+
+$params[[1118]]
+numeric(0)
+
+$params[[1119]]
+numeric(0)
+
+$params[[1120]]
+numeric(0)
+
+$params[[1121]]
+numeric(0)
+
+$params[[1122]]
+numeric(0)
+
+$params[[1123]]
+numeric(0)
+
+$params[[1124]]
+numeric(0)
+
+$params[[1125]]
+numeric(0)
+
+$params[[1126]]
+numeric(0)
+
+$params[[1127]]
+numeric(0)
+
+$params[[1128]]
+numeric(0)
+
+$params[[1129]]
+numeric(0)
+
+$params[[1130]]
+numeric(0)
+
+$params[[1131]]
+numeric(0)
+
+$params[[1132]]
+numeric(0)
+
+$params[[1133]]
+numeric(0)
+
+$params[[1134]]
+numeric(0)
+
+$params[[1135]]
+numeric(0)
+
+$params[[1136]]
+numeric(0)
+
+$params[[1137]]
+numeric(0)
+
+$params[[1138]]
+numeric(0)
+
+$params[[1139]]
+numeric(0)
+
+$params[[1140]]
+numeric(0)
+
+$params[[1141]]
+numeric(0)
+
+$params[[1142]]
+numeric(0)
+
+$params[[1143]]
+numeric(0)
+
+$params[[1144]]
+numeric(0)
+
+$params[[1145]]
+numeric(0)
+
+$params[[1146]]
+numeric(0)
+
+$params[[1147]]
+numeric(0)
+
+$params[[1148]]
+numeric(0)
+
+$params[[1149]]
+numeric(0)
+
+$params[[1150]]
+numeric(0)
+
+$params[[1151]]
+numeric(0)
+
+$params[[1152]]
+numeric(0)
+
+$params[[1153]]
+numeric(0)
+
+$params[[1154]]
+numeric(0)
+
+$params[[1155]]
+numeric(0)
+
+$params[[1156]]
+numeric(0)
+
+$params[[1157]]
+numeric(0)
+
+$params[[1158]]
+numeric(0)
+
+$params[[1159]]
+numeric(0)
+
+$params[[1160]]
+numeric(0)
+
+$params[[1161]]
+numeric(0)
+
+$params[[1162]]
+numeric(0)
+
+$params[[1163]]
+numeric(0)
+
+$params[[1164]]
+numeric(0)
+
+$params[[1165]]
+numeric(0)
+
+$params[[1166]]
+numeric(0)
+
+$params[[1167]]
+numeric(0)
+
+$params[[1168]]
+numeric(0)
+
+$params[[1169]]
+numeric(0)
+
+$params[[1170]]
+numeric(0)
+
+$params[[1171]]
+numeric(0)
+
+$params[[1172]]
+numeric(0)
+
+$params[[1173]]
+numeric(0)
+
+$params[[1174]]
+numeric(0)
+
+$params[[1175]]
+numeric(0)
+
+$params[[1176]]
+numeric(0)
+
+$params[[1177]]
+numeric(0)
+
+$params[[1178]]
+numeric(0)
+
+$params[[1179]]
+numeric(0)
+
+$params[[1180]]
+numeric(0)
+
+$params[[1181]]
+numeric(0)
+
+$params[[1182]]
+numeric(0)
+
+$params[[1183]]
+numeric(0)
+
+$params[[1184]]
+numeric(0)
+
+$params[[1185]]
+numeric(0)
+
+$params[[1186]]
+numeric(0)
+
+$params[[1187]]
+numeric(0)
+
+$params[[1188]]
+numeric(0)
+
+$params[[1189]]
+numeric(0)
+
+$params[[1190]]
+numeric(0)
+
+$params[[1191]]
+numeric(0)
+
+$params[[1192]]
+numeric(0)
+
+$params[[1193]]
+numeric(0)
+
+$params[[1194]]
+numeric(0)
+
+$params[[1195]]
+numeric(0)
+
+$params[[1196]]
+numeric(0)
+
+$params[[1197]]
+numeric(0)
+
+$params[[1198]]
+numeric(0)
+
+$params[[1199]]
+numeric(0)
+
+$params[[1200]]
+numeric(0)
+
 
 attr(,"class")
 [1] "Events"
@@ -2770,7 +6713,10 @@ $ode_soil_substep_tol
 [1] 1e-09
 
 $ode_tol_scale_soil
-[1] 1
+[1] 3
+
+$ode_soil_uptake_response
+[1] TRUE
 
 $fixed_time_step
 [1] 0
@@ -2800,7 +6746,10 @@ $ci_niter
 [1] 1000
 
 $stochastic_death_interval
-[1] 0.05
+[1] 0.01
+
+$stochastic_patch_area
+[1] 100
 
 attr(,"class")
 [1] "Control"</code></pre>
@@ -2830,21 +6779,21 @@ attr(,"class")
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>data_species_tot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 202 × 33
+<pre><code># A tibble: 1,200 × 34
     step    time patch_density species   density min_height log_density   height
    &lt;int&gt;   &lt;dbl&gt;         &lt;dbl&gt; &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
- 1     2 0.00001         0.140 1       0.0000999     0.0351    0.000306  3.51e-6
- 2     2 0.00001         0.140 2       0.0000999     0.0239    0.000431  2.39e-6
+ 1     2 0.00001         0.140 1       0.0000999     0.0351    0.000307  3.51e-6
+ 2     2 0.00001         0.140 2       0.0000999     0.0239    0.000432  2.39e-6
  3     3 0.00002         0.140 1       0.000200      0.0351    0.000613  7.01e-6
- 4     3 0.00002         0.140 2       0.000200      0.0239    0.000862  4.77e-6
- 5     4 0.00003         0.140 1       0.000300      0.0351    0.000919  1.05e-5
- 6     4 0.00003         0.140 2       0.000300      0.0239    0.00129   7.16e-6
+ 4     3 0.00002         0.140 2       0.000200      0.0239    0.000864  4.77e-6
+ 5     4 0.00003         0.140 1       0.000300      0.0351    0.000920  1.05e-5
+ 6     4 0.00003         0.140 2       0.000300      0.0239    0.00130   7.16e-6
  7     5 0.00004         0.140 1       0.000400      0.0351    0.00123   1.40e-5
- 8     5 0.00004         0.140 2       0.000400      0.0239    0.00172   9.55e-6
+ 8     5 0.00004         0.140 2       0.000400      0.0239    0.00173   9.55e-6
  9     6 0.00005         0.140 1       0.000500      0.0351    0.00153   1.75e-5
-10     6 0.00005         0.140 2       0.000500      0.0239    0.00215   1.19e-5
-# ℹ 192 more rows
-# ℹ 25 more variables: mortality &lt;dbl&gt;, fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
+10     6 0.00005         0.140 2       0.000500      0.0239    0.00216   1.19e-5
+# ℹ 1,190 more rows
+# ℹ 26 more variables: mortality &lt;dbl&gt;, fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
 #   mass_heartwood &lt;dbl&gt;, storage &lt;dbl&gt;, log_area_leaf_departure &lt;dbl&gt;,
 #   log_area_sapwood_departure &lt;dbl&gt;, leaf_marginal_return_tracked &lt;dbl&gt;,
 #   offspring_produced_survival_weighted &lt;dbl&gt;, competition_effect &lt;dbl&gt;,
@@ -2871,21 +6820,21 @@ attr(,"class")
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>results_tidy_expand<span class="sc">$</span>species</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 10,506 × 46
+<pre><code># A tibble: 361,802 × 49
    species   time  step patch_density  node density log_density height mortality
    &lt;chr&gt;    &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;
- 1 1         0        1         0.140     1    21.4        3.07 0.0351   0      
- 2 1         1e-5     2         0.140     1    21.4        3.07 0.0351   1.00e-7
- 3 1         1e-5     2         0.140     2    21.4        3.07 0.0351   0      
- 4 1         2e-5     3         0.140     1    21.4        3.07 0.0351   6.47e-4
- 5 1         2e-5     3         0.140     2    21.4        3.07 0.0351   1.00e-7
- 6 1         2e-5     3         0.140     3    21.4        3.07 0.0351   0      
- 7 1         3e-5     4         0.140     1    21.4        3.06 0.0351   6.47e-4
- 8 1         3e-5     4         0.140     2    21.4        3.06 0.0351   6.46e-4
- 9 1         3e-5     4         0.140     3    21.4        3.06 0.0351   1.00e-7
-10 1         3e-5     4         0.140     4    21.4        3.07 0.0351   0      
-# ℹ 10,496 more rows
-# ℹ 37 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
+ 1 1         0        1         0.140     1    21.5        3.07 0.0351   0      
+ 2 1         1e-5     2         0.140     1    21.5        3.07 0.0351   1.00e-7
+ 3 1         1e-5     2         0.140     2    21.5        3.07 0.0351   0      
+ 4 1         2e-5     3         0.140     1    21.5        3.07 0.0351   6.47e-4
+ 5 1         2e-5     3         0.140     2    21.5        3.07 0.0351   1.00e-7
+ 6 1         2e-5     3         0.140     3    21.5        3.07 0.0351   0      
+ 7 1         3e-5     4         0.140     1    21.5        3.07 0.0351   6.47e-4
+ 8 1         3e-5     4         0.140     2    21.5        3.07 0.0351   6.47e-4
+ 9 1         3e-5     4         0.140     3    21.5        3.07 0.0351   1.00e-7
+10 1         3e-5     4         0.140     4    21.5        3.07 0.0351   0      
+# ℹ 361,792 more rows
+# ℹ 40 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
 #   mass_heartwood &lt;dbl&gt;, storage &lt;dbl&gt;, log_area_leaf_departure &lt;dbl&gt;,
 #   log_area_sapwood_departure &lt;dbl&gt;, leaf_marginal_return_tracked &lt;dbl&gt;,
 #   offspring_produced_survival_weighted &lt;dbl&gt;, competition_effect &lt;dbl&gt;,
@@ -2910,7 +6859,7 @@ attr(,"class")
 </div>
 </div>
 </div>
-<p>In this run, the thin-leaved strategy initially deploys more total leaf area but is later overtaken by the thicker-leaved strategy.</p>
+<p>In this run, the thin-leaved strategy deploys far more total leaf area throughout, and the thicker-leaved strategy stays suppressed beneath it. The yearly swing is the seasonal rain: each dry season the tallest plants run down their reserves and many of them die, a larger share as they grow taller (about 15 per cent of the first cohort still alive at the start of year 5 dies during it, and about 79 per cent of those alive at the start of year 24), and the growth of the plants below restores the leaf area by the next wet season.</p>
 <p>The expanded totals also show how above-ground biomass is divided among leaf, bark, sapwood, and heartwood through time:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"mass_heartwood"</span>, <span class="st">"mass_sapwood"</span>, <span class="st">"mass_bark"</span>, <span class="st">"mass_leaf"</span>)</span>
@@ -2931,7 +6880,7 @@ attr(,"class")
 <span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>() <span class="sc">+</span></span>
 <span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Patch age (yr)"</span>, <span class="at">y =</span> <span class="st">"Above ground mass (kg/m2)"</span>) <span class="sc">+</span></span>
 <span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>)) <span class="sc">+</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, max_patch_lifetime)) <span class="sc">+</span></span>
 <span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>species_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
@@ -2956,21 +6905,21 @@ attr(,"class")
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>tidy_species_new <span class="sc">%&gt;%</span> <span class="fu">drop_na</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 514 × 32
+<pre><code># A tibble: 1,154 × 33
    species  node  time patch_density density log_density height mortality
    &lt;chr&gt;   &lt;int&gt; &lt;dbl&gt;         &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;
- 1 1           1     1        0.138    1.44        0.366   3.18    0.0121
- 2 1           1     5        0.0953   0.413      -0.884   8.31    0.0982
- 3 1           1    10        0.0298   0.113      -2.18   14.3     0.281 
- 4 1           2     1        0.138    1.44        0.366   3.18    0.0121
- 5 1           2     5        0.0953   0.413      -0.885   8.31    0.0982
- 6 1           2    10        0.0298   0.113      -2.18   14.3     0.281 
- 7 1           3     1        0.138    1.44        0.366   3.18    0.0121
- 8 1           3     5        0.0953   0.413      -0.885   8.30    0.0982
- 9 1           3    10        0.0298   0.112      -2.18   14.3     0.282 
-10 1           4     1        0.138    1.44        0.365   3.18    0.0121
-# ℹ 504 more rows
-# ℹ 24 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
+ 1 1           1     1        0.138   1.47         0.387   3.38    0.0121
+ 2 1           1     5        0.0953  0.526       -0.642   6.95    0.406 
+ 3 1           1    10        0.0298  0.0739      -2.61    9.82    2.42  
+ 4 1           2     1        0.138   1.47         0.386   3.38    0.0121
+ 5 1           2     5        0.0953  0.526       -0.643   6.95    0.406 
+ 6 1           2    10        0.0298  0.0739      -2.61    9.82    2.42  
+ 7 1           3     1        0.138   1.47         0.386   3.38    0.0121
+ 8 1           3     5        0.0953  0.526       -0.643   6.95    0.406 
+ 9 1           3    10        0.0298  0.0738      -2.61    9.82    2.42  
+10 1           4     1        0.138   1.47         0.386   3.38    0.0121
+# ℹ 1,144 more rows
+# ℹ 25 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
 #   mass_heartwood &lt;dbl&gt;, storage &lt;dbl&gt;, log_area_leaf_departure &lt;dbl&gt;,
 #   log_area_sapwood_departure &lt;dbl&gt;, leaf_marginal_return_tracked &lt;dbl&gt;,
 #   offspring_produced_survival_weighted &lt;dbl&gt;, competition_effect &lt;dbl&gt;,
@@ -3022,21 +6971,21 @@ attr(,"class")
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>tidy_species_new <span class="sc">%&gt;%</span> <span class="fu">drop_na</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 278 × 32
+<pre><code># A tibble: 2,895 × 33
    species      time  step patch_density density log_density height   mortality
    &lt;chr&gt;       &lt;dbl&gt; &lt;int&gt;         &lt;dbl&gt;   &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;       &lt;dbl&gt;
- 1 1       0             1         0.140    21.4        3.07 0.0351 0          
- 2 1       0.00001       2         0.140    21.4        3.07 0.0351 0.000000100
- 3 1       0.00002       3         0.140    21.4        3.07 0.0351 0.000647   
- 4 1       0.00003       4         0.140    21.4        3.06 0.0351 0.000647   
- 5 1       0.00004       5         0.140    21.4        3.06 0.0351 0.000647   
- 6 1       0.00005       6         0.140    21.4        3.06 0.0351 0.000647   
- 7 1       0.00006       7         0.140    21.4        3.06 0.0351 0.000647   
- 8 1       0.00007       8         0.140    21.4        3.06 0.0351 0.000647   
- 9 1       0.00008       9         0.140    21.4        3.06 0.0351 0.000647   
-10 1       0.0000953    10         0.140    21.4        3.06 0.0351 0.000647   
-# ℹ 268 more rows
-# ℹ 24 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
+ 1 1       0             1         0.140    21.5        3.07 0.0351 0          
+ 2 1       0.00001       2         0.140    21.5        3.07 0.0351 0.000000100
+ 3 1       0.00002       3         0.140    21.5        3.07 0.0351 0.000647   
+ 4 1       0.00003       4         0.140    21.5        3.07 0.0351 0.000647   
+ 5 1       0.00004       5         0.140    21.5        3.07 0.0351 0.000647   
+ 6 1       0.00005       6         0.140    21.5        3.07 0.0351 0.000647   
+ 7 1       0.00006       7         0.140    21.5        3.07 0.0351 0.000647   
+ 8 1       0.00007       8         0.140    21.5        3.07 0.0351 0.000647   
+ 9 1       0.00008       9         0.140    21.5        3.07 0.0351 0.000647   
+10 1       0.0000953    10         0.140    21.5        3.07 0.0351 0.000647   
+# ℹ 2,885 more rows
+# ℹ 25 more variables: fecundity &lt;dbl&gt;, area_heartwood &lt;dbl&gt;,
 #   mass_heartwood &lt;dbl&gt;, storage &lt;dbl&gt;, log_area_leaf_departure &lt;dbl&gt;,
 #   log_area_sapwood_departure &lt;dbl&gt;, leaf_marginal_return_tracked &lt;dbl&gt;,
 #   offspring_produced_survival_weighted &lt;dbl&gt;, competition_effect &lt;dbl&gt;,
@@ -3556,8 +7505,8 @@ attr(,"class")
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../guides/calibration.html" class="pagination-link" aria-label="Calibration">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Calibration</span>
+      <a href="../guides/stochastic-runs.html" class="pagination-link" aria-label="Stochastic runs">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Stochastic runs</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

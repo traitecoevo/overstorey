@@ -441,9 +441,17 @@ Partial differential equation: rates of change with respect to more than one var
 <dd>
 One advance of every ODE state from time <span class="math inline">\(t\)</span> to <span class="math inline">\(t + h\)</span>, where <span class="math inline">\(h\)</span> is the step size.
 </dd>
+<dt><span id="rejected-step">Rejected step</span></dt>
+<dd>
+A step attempt the solver throws away and retries smaller, because its error estimate was too large or the state it reached was one the model refuses. A run’s <code>solver$ode_rejections</code> counts them; see <a href="./guides/when-a-run-fails-or-is-slow.html">when a run fails or is slow</a>.
+</dd>
 <dt><span id="stepper">Stepper</span></dt>
 <dd>
 The numerical method that takes one step and estimates that step’s error, such as RK45.
+</dd>
+<dt><span id="event">Event</span></dt>
+<dd>
+A <code>(time, action)</code> pair applied between solver legs: the solver stops at the time, the action changes the patch, and integration resumes. Node introductions are events, as are harvests, resource pulses and climate extremes; see <a href="./guides/events.html">events</a>.
 </dd>
 <dt><span id="solver">Solver</span></dt>
 <dd>
@@ -471,7 +479,7 @@ Quadrature that joins neighbouring points with straight lines. <code>plant</code
 </dd>
 <dt><span id="spline">Spline</span></dt>
 <dd>
-A smooth piecewise curve fitted through sampled points. <code>plant</code> computes canopy openness at an adaptively chosen set of heights and evaluates a spline elsewhere, rather than recomputing it for every node.
+A smooth piecewise curve fitted through sampled points. <code>plant</code> computes canopy openness at a fixed set of evenly spaced heights and evaluates a spline elsewhere, rather than recomputing it for every node.
 </dd>
 <dt><span id="finite-difference">Finite difference</span></dt>
 <dd>

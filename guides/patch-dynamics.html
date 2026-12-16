@@ -314,6 +314,24 @@ window.Quarto = {
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -472,11 +490,11 @@ window.Quarto = {
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "steps"                   "n_spp"                  
-[3] "species"                 "env"                    
-[5] "offspring_production"    "net_reproduction_ratios"
-[7] "p"                       "events"                 
-[9] "event_log"              </code></pre>
+<pre><code> [1] "steps"                   "n_spp"                  
+ [3] "species"                 "env"                    
+ [5] "offspring_production"    "net_reproduction_ratios"
+ [7] "p"                       "events"                 
+ [9] "event_log"               "control"                </code></pre>
 </div>
 </div>
 <table class="caption-top table">
@@ -543,7 +561,7 @@ window.Quarto = {
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>h[<span class="dv">10</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1] 0.3920954 0.3920902 0.3920850 0.3920798 0.3920746 0.3920694 0.3920642
+<pre><code> [1] 0.3920954 0.3920902 0.3920850 0.3920798 0.3920746 0.3920694 0.3920641
  [8] 0.3920589 0.3920537 0.3920458</code></pre>
 </div>
 </div>
@@ -790,7 +808,8 @@ To find the average value over the metapopulation we weight by patch abundance:
 
 ```{.r .cell-code}
 metapopulation <- function(x){
-  plant:::trapezium(t2, x*result_2sp$steps$patch_density)
+  y <- x * result_2sp$steps$patch_density
+  sum(diff(t2) * (head(y, -1) + tail(y, -1))) / 2
 }
 
 lai2_av <- metapopulation(lai2$total)

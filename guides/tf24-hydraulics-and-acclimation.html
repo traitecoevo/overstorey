@@ -314,6 +314,24 @@ window.Quarto = {
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -494,7 +512,7 @@ window.Quarto = {
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>p_f<span class="sc">$</span>strategies[[<span class="dv">1</span>]] <span class="ot">&lt;-</span> s</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>tf24f <span class="ot">&lt;-</span> <span class="fu">tidy</span>(<span class="fu">run</span>(p_f, <span class="at">record =</span> <span class="st">"steps"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>In this example, the two size structures remain very similar:</p>
+<p>In this example, the canopy cohorts of the two models follow nearly the same trajectories. The suppressed cohorts beneath them drift apart over the decades, and under TF24f the understorey ends the run shorter:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  tf24<span class="sc">$</span>species  <span class="sc">|&gt;</span> <span class="fu">drop_na</span>() <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"TF24 (optimised)"</span>),</span>
@@ -507,12 +525,12 @@ window.Quarto = {
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="tf24-hydraulics-and-acclimation_files/figure-html/size-distributions-1.png" class="img-fluid figure-img" alt="Node height trajectories for TF24 and TF24f, which closely overlap." width="672"></p>
+<p><img src="tf24-hydraulics-and-acclimation_files/figure-html/size-distributions-1.png" class="img-fluid figure-img" alt="Node height trajectories for TF24 and TF24f: the canopy cohorts closely overlap, and the understorey ends shorter under TF24f." width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>TF24f records its tracked position in the state <code>collar_position</code>, a dimensionless logit in which 0 is the middle of the bracket. Both models report the collar potential in MPa as <code>opt_root_psi</code>, in the same positive-magnitude convention: TF24’s newly optimised value, and the potential TF24f’s tracked position implies. Plotting them together shows how closely the state tracks: at this gain it lies on the optimum through the steep changes of the first years, and the acclimation lag shows only where the optimum turns sharply, as near year 25, before the two run close together again.</p>
+<p>TF24f records its tracked position in the state <code>collar_position</code>, a dimensionless logit in which 0 is the middle of the bracket. Both models report the collar potential in MPa as <code>opt_root_psi</code>, in the same positive-magnitude convention: TF24’s newly optimised value, and the potential TF24f’s tracked position implies. Plotting them together shows how closely the state tracks: at this gain it lies on the optimum through the steep changes of the first years, and the acclimation lag shows where the optimum turns, as between about years 12 and 22, where the tracked state cuts the corners of the optimum’s turns. Throughout the run the two stay within a few hundredths of an MPa.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>node1 <span class="ot">&lt;-</span> <span class="cf">function</span>(d) d <span class="sc">|&gt;</span> <span class="fu">filter</span>(node <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>

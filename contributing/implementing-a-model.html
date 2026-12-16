@@ -749,6 +749,7 @@ R(t, a, x0) = d_0 \cdot B_0 \cdot exp{-d_1 \cdot B(t, a, x_0)}
 <span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  results</span>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>Export the individual’s constructor and <code>expand_state</code>, but keep the parameters’ constructor internal: users reach it through <code>base_parameters("K93")</code>.</p>
 <p>The simplest <code>expand_state</code> returns its input. K93’s own, in <code>plant</code>, adds the columns its allometry derives from the size state: the stem’s diameter and basal area.</p>
 <p>Each <code>switch()</code> in <code>R/strategy_support.R</code> that has an arm per model needs one for K93. K93 has no trade-offs between its parameters, so its arm in <code>default_hyperpar()</code> (in <code>R/default_parameters.R</code>) is the identity. A model with trade-offs keeps a frozen testing copy of its trade-off function there; the recommended trade-off functions belong in the <code>fieldtrial</code> package.</p>
 <p>Add tests to <code>tests/testthat/test-model-k93.R</code></p>

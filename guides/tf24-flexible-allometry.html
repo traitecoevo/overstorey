@@ -314,6 +314,24 @@ window.Quarto = {
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -506,7 +524,7 @@ window.Quarto = {
 </details>
 </div>
 <p>Real plants under stress thin their canopies. TF24 could not: leaf area was pinned to height, so a struggling plant had no way to economise and no option but to die. It now has one.</p>
-<p>This page shows the new mechanism working — a plant thinning through a drought and rebuilding afterwards, and a suppressed plant doing the same in the shade — and then shows the problem with it. <strong>Through a single drought, thinning saves the plant nothing.</strong> We have tested two different triggers for it, and neither changes whether a plant survives, while thinning costs it metres of height. That rules the trigger out and points somewhere else, which is the useful part. In a stand under seasonal rain it <em>does</em> raise survivorship — and costs more in seed production than the survival is worth.</p>
+<p>This page shows the new mechanism working — a plant thinning through a drought and rebuilding afterwards, and a suppressed plant doing the same in the shade — and then shows the problem with it. <strong>Through a single drought, thinning saves the plant nothing.</strong> We have tested two different triggers for it, and neither changes whether a plant survives, while thinning costs it metres of height. That rules the trigger out and points somewhere else, which is the useful part. In a stand under seasonal rain it does not raise survivorship either, and it costs seed production.</p>
 <p>The mechanism is off by default. Everything here runs with it switched on.</p>
 <section id="principles" class="level2">
 <h2 class="anchored" data-anchor-id="principles">Principles</h2>
@@ -602,7 +620,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">model</td>
-<td style="text-align: left;">TF24@v18</td>
+<td style="text-align: left;">TF24@v19</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">number of states</td>
@@ -696,43 +714,43 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">2.894</td>
+<td style="text-align: right;">2.561</td>
 <td style="text-align: right;">0.862</td>
 <td style="text-align: right;">0.137</td>
-<td style="text-align: right;">1.894</td>
-<td style="text-align: right;">1.894</td>
+<td style="text-align: right;">1.561</td>
+<td style="text-align: right;">1.561</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">10</td>
-<td style="text-align: right;">26.424</td>
+<td style="text-align: right;">23.282</td>
 <td style="text-align: right;">8.614</td>
 <td style="text-align: right;">2.643</td>
-<td style="text-align: right;">15.168</td>
-<td style="text-align: right;">15.168</td>
+<td style="text-align: right;">12.026</td>
+<td style="text-align: right;">12.026</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">15</td>
-<td style="text-align: right;">94.961</td>
+<td style="text-align: right;">83.408</td>
 <td style="text-align: right;">33.559</td>
 <td style="text-align: right;">14.913</td>
-<td style="text-align: right;">46.489</td>
-<td style="text-align: right;">46.489</td>
+<td style="text-align: right;">34.936</td>
+<td style="text-align: right;">34.936</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">20</td>
-<td style="text-align: right;">233.073</td>
+<td style="text-align: right;">204.189</td>
 <td style="text-align: right;">88.867</td>
 <td style="text-align: right;">50.911</td>
-<td style="text-align: right;">93.296</td>
-<td style="text-align: right;">93.296</td>
+<td style="text-align: right;">64.412</td>
+<td style="text-align: right;">64.412</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">25</td>
-<td style="text-align: right;">464.214</td>
+<td style="text-align: right;">405.782</td>
 <td style="text-align: right;">190.370</td>
 <td style="text-align: right;">131.953</td>
-<td style="text-align: right;">141.891</td>
-<td style="text-align: right;">141.891</td>
+<td style="text-align: right;">83.459</td>
+<td style="text-align: right;">83.459</td>
 </tr>
 </tbody>
 </table>
@@ -781,50 +799,50 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">0.298</td>
-<td style="text-align: right;">0.702</td>
-<td style="text-align: right;">0.229</td>
-<td style="text-align: right;">1.804</td>
+<td style="text-align: right;">0.337</td>
+<td style="text-align: right;">0.663</td>
+<td style="text-align: right;">0.254</td>
+<td style="text-align: right;">1.381</td>
 <td style="text-align: left;">FALSE</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">10</td>
-<td style="text-align: right;">0.326</td>
-<td style="text-align: right;">0.674</td>
-<td style="text-align: right;">0.434</td>
-<td style="text-align: right;">0.866</td>
+<td style="text-align: right;">0.370</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.483</td>
+<td style="text-align: right;">0.470</td>
 <td style="text-align: left;">FALSE</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">15</td>
-<td style="text-align: right;">0.353</td>
-<td style="text-align: right;">0.647</td>
-<td style="text-align: right;">0.646</td>
-<td style="text-align: right;">0.002</td>
-<td style="text-align: left;">FALSE</td>
+<td style="text-align: right;">0.402</td>
+<td style="text-align: right;">0.598</td>
+<td style="text-align: right;">0.719</td>
+<td style="text-align: right;">-0.368</td>
+<td style="text-align: left;">TRUE</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">20</td>
-<td style="text-align: right;">0.381</td>
-<td style="text-align: right;">0.619</td>
-<td style="text-align: right;">0.867</td>
-<td style="text-align: right;">-0.822</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">0.968</td>
+<td style="text-align: right;">-1.168</td>
 <td style="text-align: left;">TRUE</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">25</td>
-<td style="text-align: right;">0.410</td>
-<td style="text-align: right;">0.590</td>
-<td style="text-align: right;">1.100</td>
-<td style="text-align: right;">-1.621</td>
+<td style="text-align: right;">0.469</td>
+<td style="text-align: right;">0.531</td>
+<td style="text-align: right;">1.230</td>
+<td style="text-align: right;">-1.942</td>
 <td style="text-align: left;">TRUE</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p><strong><span class="math inline">\(\eta\)</span> rises with height</strong>, because <span class="math inline">\(k_{\max}\)</span> falls with the stem’s path length — a taller plant is more supply-limited, so relieving that limitation is worth more. In this soil shedding first pays at 20 m, and above 20 m <span class="math inline">\(\eta\)</span> exceeds 1: TF24 says a tall plant assimilates <em>more</em> in total after shedding leaves.</p>
-<p>The effect is much milder than it was. Per-leaf assimilation falls only 1.10-fold between 5 m and 15 m, where it fell 46-fold before plant#617 replaced a stem resistance linear in height with a path integral, so <span class="math inline">\(\eta\)</span> crossed 1 near 10 m then and does so above 20 m now.</p>
+<p><strong><span class="math inline">\(\eta\)</span> rises with height</strong>, because <span class="math inline">\(k_{\max}\)</span> falls with the stem’s path length — a taller plant is more supply-limited, so relieving that limitation is worth more. In this soil shedding first pays at 15 m, and above 20 m <span class="math inline">\(\eta\)</span> exceeds 1: TF24 says a tall plant assimilates <em>more</em> in total after shedding leaves.</p>
+<p>The effect is much milder than it was. Per-leaf assimilation falls only 1.11-fold between 5 m and 15 m, where it fell 46-fold before plant#617 replaced a stem resistance linear in height with a path integral, so <span class="math inline">\(\eta\)</span> crossed 1 near 10 m then and does so above 20 m now.</p>
 </section>
 <section id="what-this-settles-and-what-it-does-not" class="level3">
 <h3 class="anchored" data-anchor-id="what-this-settles-and-what-it-does-not">What this settles, and what it does not</h3>
@@ -861,11 +879,11 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td style="text-align: left;">solvent, keep</td>
-<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">solvent, SHEDDING PAYS</td>
-<td style="text-align: right;">5</td>
+<td style="text-align: right;">9</td>
 </tr>
 </tbody>
 </table>
@@ -897,37 +915,37 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">1.00</td>
-<td style="text-align: right;">93.3</td>
+<td style="text-align: right;">64.4</td>
 <td style="text-align: left;">yes</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">1.35</td>
-<td style="text-align: right;">122.1</td>
+<td style="text-align: right;">92.1</td>
 <td style="text-align: left;">no</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">1.60</td>
-<td style="text-align: right;">128.3</td>
+<td style="text-align: right;">97.8</td>
 <td style="text-align: left;">no</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2.00</td>
-<td style="text-align: right;">130.5</td>
+<td style="text-align: right;">99.6</td>
 <td style="text-align: left;">no</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">2.50</td>
-<td style="text-align: right;">128.1</td>
+<td style="text-align: right;">96.9</td>
 <td style="text-align: left;">no</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">3.00</td>
-<td style="text-align: right;">123.1</td>
+<td style="text-align: right;">91.7</td>
 <td style="text-align: left;">no</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">4.00</td>
-<td style="text-align: right;">109.9</td>
+<td style="text-align: right;">78.3</td>
 <td style="text-align: left;">no</td>
 </tr>
 </tbody>
@@ -1020,7 +1038,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Filled circles mark where growth peaks. <strong>The signal crosses zero where growth peaks</strong> — that is the property the whole derivation exists to produce, and it is asserted in <code>test-model-tf24.R</code> on the grid rather than by interpolation, so that a controller built on production instead fails rather than passing on a tolerance.</p>
-<p>The optimum moves with soil water — 0.93x in wet soil, 0.95x in moist and 1.25x as it dries. <strong>A drier plant wants more stem per leaf</strong>, which is the hydraulic acclimation a single fixed <span class="math inline">\(\theta\)</span> cannot express, and it is why the pipe model is wrong in a way no re-tuning of <span class="math inline">\(\theta\)</span> could fix: a 10 m plant in wet soil wants <em>less</em> stem than the pipe model gives it, and the same plant in drying soil wants more.</p>
+<p>The optimum moves with soil water — 0.98x in wet soil, 1.00x in moist and 1.42x as it dries. <strong>A drier plant wants more stem per leaf</strong>, which is the hydraulic acclimation a single fixed <span class="math inline">\(\theta\)</span> cannot express, and it is why the pipe model is wrong in a way no re-tuning of <span class="math inline">\(\theta\)</span> could fix: a 10 m plant in wet soil wants no more stem than the pipe model gives it, and the same plant in drying soil wants more.</p>
 <p>One honest wart sits just off the dry end of this plot. At soil 0.12 a 10 m plant cannot grow at any stem ratio (<code>dh/dt</code> at most 4.8e-07 m/yr), so the availability factor switches the controller off — <span class="math inline">\(R_s\)</span> is at most 3.5e-07 — and it can only start acclimating once it has some carbon to acclimate with. That is the correct accounting, but it does mean the plant that would benefit most from more stem is the one least able to build it.</p>
 <div class="cell">
 <details class="code-fold">
@@ -1029,7 +1047,7 @@ window.Quarto = {
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>wet_sw <span class="ot">&lt;-</span> <span class="fu">allometry_self_thinning</span>(<span class="at">a_pl0 =</span> <span class="dv">0</span>, <span class="at">a_sw =</span> <span class="fl">0.5</span>)<span class="sc">$</span>R0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Turning it on is not a small effect. On the wet stand of the self-thinning section, <span class="math inline">\(a_{sw} = 0.5\)</span> raises lifetime offspring production from <strong>892.2 to 1002</strong>, because the default pipe-model ratio is simply not where growth is maximised.</p>
+<p>Turning it on is not a small effect. On the wet stand of the self-thinning section, <span class="math inline">\(a_{sw} = 0.5\)</span> raises lifetime offspring production from <strong>440.1 to 520.9</strong>, because the default pipe-model ratio is simply not where growth is maximised.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1087,7 +1105,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The two departure curves have <strong>opposite signs</strong> — that is the acclimation, and it is <code>k_l &gt; k_s</code> showing up. And the response is switch-like in soil water, because the quantity it reads crosses zero sharply: between 0.15 and 0.13 the marginal leaf goes from 134 per cent in profit to 115 per cent in loss.</p>
+<p>The two departure curves have <strong>opposite signs</strong> — that is the acclimation, and it is <code>k_l &gt; k_s</code> showing up. And the response is switch-like in soil water, because the quantity it reads crosses zero sharply: between 0.15 and 0.13 the marginal leaf goes from 96 per cent in profit to 130 per cent in loss.</p>
 </section>
 <section id="through-a-drought-and-out-the-other-side" class="level3">
 <h3 class="anchored" data-anchor-id="through-a-drought-and-out-the-other-side">Through a drought and out the other side</h3>
@@ -1179,7 +1197,7 @@ window.Quarto = {
 </div>
 </div>
 <p>These two panels are the clearest statement of what the change does. The fixed plant cannot leave the dashed curve — that was the whole constraint. The flexible one tracks it while conditions are good, drops <strong>below</strong> it during the drought as the canopy thins at constant height — a vertical fall, since height is frozen — and then climbs back onto it as the canopy rebuilds.</p>
-<p>The sapwood panel shows the asymmetry — but compare the two <em>relative</em> to their own curves rather than by eye, since the y-axes differ by four orders of magnitude. At the worst of the drought, leaf area falls to <strong>16 per cent</strong> of what its height implies while sapwood area falls only to <strong>45 per cent</strong>, because sapwood is lost at <code>k_s</code> and leaf area at the faster <code>k_l</code>. That gap between the two is exactly the rise in conducting area per unit leaf area.</p>
+<p>The sapwood panel shows the asymmetry — but compare the two <em>relative</em> to their own curves rather than by eye, since the y-axes differ by four orders of magnitude. At the worst of the drought, leaf area falls to <strong>16 per cent</strong> of what its height implies while sapwood area falls only to <strong>44 per cent</strong>, because sapwood is lost at <code>k_s</code> and leaf area at the faster <code>k_l</code>. That gap between the two is exactly the rise in conducting area per unit leaf area.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1208,56 +1226,56 @@ window.Quarto = {
 <td style="text-align: right;">0.30</td>
 <td style="text-align: right;">1.000</td>
 <td style="text-align: right;">1.000</td>
-<td style="text-align: right;">10.68</td>
+<td style="text-align: right;">9.57</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">3.0</td>
 <td style="text-align: right;">0.11</td>
-<td style="text-align: right;">0.694</td>
-<td style="text-align: right;">1.228</td>
-<td style="text-align: right;">10.68</td>
+<td style="text-align: right;">0.687</td>
+<td style="text-align: right;">1.235</td>
+<td style="text-align: right;">9.57</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">4.0</td>
 <td style="text-align: right;">0.11</td>
-<td style="text-align: right;">0.440</td>
-<td style="text-align: right;">1.587</td>
-<td style="text-align: right;">10.68</td>
+<td style="text-align: right;">0.435</td>
+<td style="text-align: right;">1.596</td>
+<td style="text-align: right;">9.57</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">5.0</td>
 <td style="text-align: right;">0.11</td>
-<td style="text-align: right;">0.279</td>
-<td style="text-align: right;">2.051</td>
-<td style="text-align: right;">10.68</td>
+<td style="text-align: right;">0.276</td>
+<td style="text-align: right;">2.063</td>
+<td style="text-align: right;">9.57</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">6.0</td>
 <td style="text-align: right;">0.11</td>
-<td style="text-align: right;">0.176</td>
-<td style="text-align: right;">2.650</td>
-<td style="text-align: right;">10.68</td>
+<td style="text-align: right;">0.175</td>
+<td style="text-align: right;">2.666</td>
+<td style="text-align: right;">9.57</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">6.5</td>
 <td style="text-align: right;">0.30</td>
-<td style="text-align: right;">0.222</td>
-<td style="text-align: right;">2.191</td>
-<td style="text-align: right;">10.73</td>
+<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">2.300</td>
+<td style="text-align: right;">9.63</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">7.5</td>
 <td style="text-align: right;">0.30</td>
-<td style="text-align: right;">0.804</td>
-<td style="text-align: right;">1.192</td>
-<td style="text-align: right;">10.86</td>
+<td style="text-align: right;">0.711</td>
+<td style="text-align: right;">1.225</td>
+<td style="text-align: right;">9.67</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">8.0</td>
 <td style="text-align: right;">0.30</td>
-<td style="text-align: right;">0.983</td>
-<td style="text-align: right;">1.106</td>
-<td style="text-align: right;">11.82</td>
+<td style="text-align: right;">0.958</td>
+<td style="text-align: right;">1.114</td>
+<td style="text-align: right;">10.23</td>
 </tr>
 </tbody>
 </table>
@@ -1268,7 +1286,7 @@ window.Quarto = {
 <li>the canopy thins to about <strong>16 per cent</strong> of what its height implies, and can thin no faster than <code>k_l</code>, because the mechanism is <em>declining to replace</em> rather than actively shedding;</li>
 <li>conducting area per unit leaf area rises to about <strong>2.8 times</strong> its preferred value, purely because <code>k_l &gt; k_s</code>;</li>
 <li><strong>height never falls</strong> — it stops, and resumes when the drought breaks;</li>
-<li>on recovery the canopy rebuilds to about <strong>98 per cent</strong>, smoothly, with no jump as the gap closes.</li>
+<li>on recovery the canopy rebuilds to about <strong>96 per cent</strong>, smoothly, with no jump as the gap closes.</li>
 </ul>
 <p>So the mechanism does what it was designed to do.</p>
 </section>
@@ -1337,40 +1355,40 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: right;">18.04</td>
+<td style="text-align: right;">17.91</td>
 <td style="text-align: right;">1.0000</td>
 <td style="text-align: right;">1.00</td>
-<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.76</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">18.03</td>
+<td style="text-align: right;">17.91</td>
 <td style="text-align: right;">1.0000</td>
 <td style="text-align: right;">1.00</td>
-<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.76</td>
 </tr>
 <tr class="odd">
-<td style="text-align: right;">18.02</td>
+<td style="text-align: right;">17.89</td>
 <td style="text-align: right;">1.0000</td>
 <td style="text-align: right;">1.00</td>
-<td style="text-align: right;">0.77</td>
+<td style="text-align: right;">0.76</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">8.56</td>
+<td style="text-align: right;">9.52</td>
 <td style="text-align: right;">0.0500</td>
 <td style="text-align: right;">1.00</td>
 <td style="text-align: right;">0.00</td>
 </tr>
 <tr class="odd">
-<td style="text-align: right;">3.67</td>
-<td style="text-align: right;">0.1050</td>
+<td style="text-align: right;">3.99</td>
+<td style="text-align: right;">0.0779</td>
 <td style="text-align: right;">1.00</td>
 <td style="text-align: right;">0.00</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">0.62</td>
-<td style="text-align: right;">0.0792</td>
-<td style="text-align: right;">7.31</td>
-<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.76</td>
+<td style="text-align: right;">0.2390</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">0.73</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">0.39</td>
@@ -1401,11 +1419,11 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">fixed</td>
-<td style="text-align: right;">892.1579</td>
+<td style="text-align: right;">440.0542</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">flexible</td>
-<td style="text-align: right;">900.8032</td>
+<td style="text-align: right;">443.1900</td>
 </tr>
 </tbody>
 </table>
@@ -1481,29 +1499,29 @@ window.Quarto = {
 <tr class="even">
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">0.11</td>
-<td style="text-align: right;">3.49e-05</td>
-<td style="text-align: right;">3.51e-05</td>
-<td style="text-align: right;">1.0047</td>
+<td style="text-align: right;">3.34e-05</td>
+<td style="text-align: right;">3.35e-05</td>
+<td style="text-align: right;">1.0050</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">6</td>
 <td style="text-align: right;">0.11</td>
 <td style="text-align: right;">0.00e+00</td>
 <td style="text-align: right;">0.00e+00</td>
-<td style="text-align: right;">1.0047</td>
+<td style="text-align: right;">1.0050</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">0.30</td>
 <td style="text-align: right;">0.00e+00</td>
 <td style="text-align: right;">0.00e+00</td>
-<td style="text-align: right;">0.9714</td>
+<td style="text-align: right;">0.9702</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p><strong>There is no gain at all — the ratio ends at 0.971</strong>, against a survivorship that falls to 5.4e-10 either way. And thinning <em>costs</em> something real: the flexible plant finishes about <strong>4 metres shorter</strong> (11.8 m against 16.3 m), having spent its recovery carbon on canopy instead of height.</p>
+<p><strong>There is no gain at all — the ratio ends at 0.970</strong>, against a survivorship that falls to 5.1e-10 either way. And thinning <em>costs</em> something real: the flexible plant finishes about <strong>4 metres shorter</strong> (10.2 m against 14.4 m), having spent its recovery carbon on canopy instead of height.</p>
 <p>At the stand level the answer depends on the rain. Each stand is the one the self-thinning section uses — 25 years, a birth rate of 20 — with the rainfall named; “seasonal” is <span class="math inline">\(\bar r\,(1 + \sin 2\pi t)\)</span>, wet half the year and dry the other half.</p>
 <div class="cell">
 <details class="code-fold">
@@ -1517,13 +1535,14 @@ window.Quarto = {
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>stand_cfg <span class="sc">|&gt;</span></span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">r0_fixed =</span> <span class="fu">vapply</span>(stands, <span class="cf">function</span>(x) x[[<span class="dv">1</span>]]<span class="sc">$</span>R0, <span class="dv">0</span>),</span>
 <span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">r0_flex =</span> <span class="fu">vapply</span>(stands, <span class="cf">function</span>(x) x[[<span class="dv">2</span>]]<span class="sc">$</span>R0, <span class="dv">0</span>),</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">ratio =</span> <span class="fu">signif</span>(r0_flex <span class="sc">/</span> r0_fixed, <span class="dv">3</span>),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">ratio =</span> <span class="fu">formatC</span>(r0_flex <span class="sc">/</span> r0_fixed, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">format =</span> <span class="st">"g"</span>),</span>
 <span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>         <span class="co"># Each column formatted on its own, so a dry stand's tiny R0 prints</span></span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>         <span class="co"># rather than rounding to the wet stand's decimal places.</span></span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">a_pl0 = 0</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">formatC</span>(r0_fixed, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">format =</span> <span class="st">"g"</span>),</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">a_pl0 = 1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">formatC</span>(r0_flex, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">format =</span> <span class="st">"g"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(stand, rain, amplitude, <span class="st">`</span><span class="at">a_pl0 = 0</span><span class="st">`</span>, <span class="st">`</span><span class="at">a_pl0 = 1</span><span class="st">`</span>, ratio) <span class="sc">|&gt;</span></span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrrr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>         <span class="co"># rather than rounding to the wet stand's decimal places; the ratio is</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>         <span class="co"># formatted the same way, so its notation does not depend on the other rows.</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">a_pl0 = 0</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">formatC</span>(r0_fixed, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">format =</span> <span class="st">"g"</span>),</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">a_pl0 = 1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">formatC</span>(r0_flex, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">format =</span> <span class="st">"g"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(stand, rain, amplitude, <span class="st">`</span><span class="at">a_pl0 = 0</span><span class="st">`</span>, <span class="st">`</span><span class="at">a_pl0 = 1</span><span class="st">`</span>, ratio) <span class="sc">|&gt;</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrrr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1542,33 +1561,33 @@ window.Quarto = {
 <td style="text-align: left;">wet</td>
 <td style="text-align: right;">1.5</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">892.2</td>
-<td style="text-align: right;">900.8</td>
-<td style="text-align: right;">1.01e+00</td>
+<td style="text-align: right;">440.1</td>
+<td style="text-align: right;">443.2</td>
+<td style="text-align: right;">1.01</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">seasonal</td>
 <td style="text-align: right;">1.0</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">26.67</td>
-<td style="text-align: right;">1.325</td>
-<td style="text-align: right;">4.97e-02</td>
+<td style="text-align: right;">29.58</td>
+<td style="text-align: right;">26.75</td>
+<td style="text-align: right;">0.904</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">seasonal</td>
 <td style="text-align: right;">0.6</td>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">1.568</td>
-<td style="text-align: right;">0.0001375</td>
-<td style="text-align: right;">8.77e-05</td>
+<td style="text-align: right;">0.06934</td>
+<td style="text-align: right;">8.342e-07</td>
+<td style="text-align: right;">1.2e-05</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">dry</td>
 <td style="text-align: right;">0.6</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">3.134e-13</td>
-<td style="text-align: right;">2.641e-13</td>
-<td style="text-align: right;">8.43e-01</td>
+<td style="text-align: right;">5.026e-13</td>
+<td style="text-align: right;">3.538e-13</td>
+<td style="text-align: right;">0.704</td>
 </tr>
 </tbody>
 </table>
@@ -1604,21 +1623,21 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">fixed</td>
-<td style="text-align: right;">17.96</td>
+<td style="text-align: right;">17.75</td>
 <td style="text-align: right;">1.000</td>
-<td style="text-align: right;">1.0e-07</td>
+<td style="text-align: right;">0.00046</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">flexible</td>
-<td style="text-align: right;">16.67</td>
-<td style="text-align: right;">0.297</td>
-<td style="text-align: right;">1.4e-04</td>
+<td style="text-align: right;">17.70</td>
+<td style="text-align: right;">0.947</td>
+<td style="text-align: right;">0.00041</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>The shedding plants <strong>survive better</strong> — by a factor of 1210 at 25 years, the one place on this page where thinning buys survival — but they do it by thinning every dry season and rebuilding every wet one out of the growth flux, so they finish with 30 per cent of a canopy and shorter, and make far fewer seeds. Why that trade comes out so badly, and whether the survival bought this way would count for anything in competition, is open.</p>
+<p>The shedding plants do not survive better: at 25 years their survivorship is 0.00041, against 0.00046 for the fixed plants. They thin every dry season and rebuild every wet one out of the growth flux, so they finish with 95 per cent of a canopy and shorter, and the stand makes fewer seeds. Why thinning buys no survival here, as it buys none through a drought, is open.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1705,44 +1724,44 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td style="text-align: right;">1.0000</td>
-<td style="text-align: right;">-2.07</td>
+<td style="text-align: right;">-2.19</td>
 <td style="text-align: right;">1.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">0.5000</td>
-<td style="text-align: right;">-1.78</td>
+<td style="text-align: right;">-1.93</td>
 <td style="text-align: right;">1.3</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">0.2000</td>
-<td style="text-align: right;">-1.56</td>
+<td style="text-align: right;">-1.74</td>
 <td style="text-align: right;">1.8</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">0.1000</td>
-<td style="text-align: right;">-1.45</td>
+<td style="text-align: right;">-1.64</td>
 <td style="text-align: right;">2.2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">0.0500</td>
-<td style="text-align: right;">-1.37</td>
+<td style="text-align: right;">-1.58</td>
 <td style="text-align: right;">2.9</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">0.0180</td>
-<td style="text-align: right;">-1.33</td>
+<td style="text-align: right;">-1.57</td>
 <td style="text-align: right;">4.1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">0.0067</td>
-<td style="text-align: right;">-1.39</td>
+<td style="text-align: right;">-1.64</td>
 <td style="text-align: right;">5.8</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Thinning <em>does</em> improve the per-leaf carbon balance — by 36 per cent between a full canopy and the best one, at 2 per cent of full — because the remaining leaves inherit the whole stem’s hydraulic supply. But the improvement saturates, reverses, and never reaches zero.</p>
+<p>Thinning <em>does</em> improve the per-leaf carbon balance — by 29 per cent between a full canopy and the best one, at 2 per cent of full — because the remaining leaves inherit the whole stem’s hydraulic supply. But the improvement saturates, reverses, and never reaches zero.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1776,6 +1795,15 @@ window.Quarto = {
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">soil water, 4-yr drought</th>
@@ -1792,25 +1820,25 @@ window.Quarto = {
 <td style="text-align: left;">survivorship, 10 m</td>
 <td style="text-align: left;">0.92</td>
 <td style="text-align: left;">0.92</td>
-<td style="text-align: left;">0.92</td>
-<td style="text-align: left;">1.1e-08</td>
-<td style="text-align: left;">9.1e-10</td>
-<td style="text-align: left;">6.5e-10</td>
+<td style="text-align: left;">0.89</td>
+<td style="text-align: left;">4.2e-09</td>
+<td style="text-align: left;">8.3e-10</td>
+<td style="text-align: left;">6.2e-10</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">survivorship, 20 m</td>
 <td style="text-align: left;">0.92</td>
 <td style="text-align: left;">0.92</td>
-<td style="text-align: left;">0.91</td>
-<td style="text-align: left;">1.5e-08</td>
-<td style="text-align: left;">1.5e-09</td>
-<td style="text-align: left;">9.7e-10</td>
+<td style="text-align: left;">7.7e-06</td>
+<td style="text-align: left;">6.9e-09</td>
+<td style="text-align: left;">1.4e-09</td>
+<td style="text-align: left;">9.5e-10</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Everything happens between 0.15 and 0.14. Nearly eight orders of magnitude of survivorship are crossed in one hundredth of volumetric soil water.</p>
+<p>For the 10 m plant everything happens between 0.15 and 0.14: more than eight orders of magnitude of survivorship are crossed in one hundredth of volumetric soil water. The 20 m plant collapses a little earlier, between 0.17 and 0.15.</p>
 <p><strong>And the two thresholds are in the wrong order in time.</strong> This is the decisive measurement. Sweeping intensity at three sizes, and reading the lowest canopy the shedding plant reaches beside the survivorship each plant ends with:</p>
 <div class="cell">
 <details class="code-fold">
@@ -1832,7 +1860,7 @@ window.Quarto = {
 <col style="width: 27%">
 <col style="width: 31%">
 <col style="width: 15%">
-<col style="width: 6%">
+<col style="width: 8%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1848,80 +1876,80 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: left;">10 m</td>
 <td style="text-align: right;">0.150</td>
-<td style="text-align: left;">0.92</td>
-<td style="text-align: left;">0.92</td>
+<td style="text-align: left;">0.89</td>
+<td style="text-align: left;">0.89</td>
 <td style="text-align: right;">1.000</td>
 <td style="text-align: right;">1.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">10 m</td>
 <td style="text-align: right;">0.145</td>
-<td style="text-align: left;">0.00062</td>
-<td style="text-align: left;">0.00062</td>
-<td style="text-align: right;">1.000</td>
-<td style="text-align: right;">1.00</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">10 m</td>
-<td style="text-align: right;">0.140</td>
-<td style="text-align: left;">1.1e-08</td>
-<td style="text-align: left;">2.8e-08</td>
-<td style="text-align: right;">0.479</td>
-<td style="text-align: right;">2.59</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">20 m</td>
-<td style="text-align: right;">0.150</td>
-<td style="text-align: left;">0.91</td>
-<td style="text-align: left;">0.91</td>
-<td style="text-align: right;">1.000</td>
-<td style="text-align: right;">1.00</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">20 m</td>
-<td style="text-align: right;">0.145</td>
-<td style="text-align: left;">1.2e-06</td>
-<td style="text-align: left;">1.2e-06</td>
-<td style="text-align: right;">1.000</td>
-<td style="text-align: right;">1.00</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">20 m</td>
-<td style="text-align: right;">0.140</td>
-<td style="text-align: left;">1.5e-08</td>
 <td style="text-align: left;">1.1e-07</td>
-<td style="text-align: right;">0.345</td>
-<td style="text-align: right;">7.41</td>
+<td style="text-align: left;">1.1e-07</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">1.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10 m</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: left;">4.2e-09</td>
+<td style="text-align: left;">8e-09</td>
+<td style="text-align: right;">0.298</td>
+<td style="text-align: right;">1.87</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20 m</td>
+<td style="text-align: right;">0.150</td>
+<td style="text-align: left;">7.7e-06</td>
+<td style="text-align: left;">7.7e-06</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">20 m</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: left;">5.1e-08</td>
+<td style="text-align: left;">3.5e-07</td>
+<td style="text-align: right;">0.523</td>
+<td style="text-align: right;">6.97</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20 m</td>
+<td style="text-align: right;">0.140</td>
+<td style="text-align: left;">6.9e-09</td>
+<td style="text-align: left;">2.1e-08</td>
+<td style="text-align: right;">0.204</td>
+<td style="text-align: right;">3.10</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">24 m</td>
 <td style="text-align: right;">0.150</td>
-<td style="text-align: left;">0.00017</td>
-<td style="text-align: left;">0.00017</td>
-<td style="text-align: right;">1.000</td>
+<td style="text-align: left;">3.6e-07</td>
+<td style="text-align: left;">3.6e-07</td>
+<td style="text-align: right;">0.996</td>
 <td style="text-align: right;">1.00</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">24 m</td>
 <td style="text-align: right;">0.145</td>
-<td style="text-align: left;">1.4e-07</td>
-<td style="text-align: left;">1.6e-07</td>
-<td style="text-align: right;">0.850</td>
-<td style="text-align: right;">1.17</td>
+<td style="text-align: left;">2.6e-08</td>
+<td style="text-align: left;">7.4e-07</td>
+<td style="text-align: right;">0.374</td>
+<td style="text-align: right;">28.67</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">24 m</td>
 <td style="text-align: right;">0.140</td>
-<td style="text-align: left;">1.1e-08</td>
-<td style="text-align: left;">6.6e-08</td>
-<td style="text-align: right;">0.273</td>
-<td style="text-align: right;">6.12</td>
+<td style="text-align: left;">6.1e-09</td>
+<td style="text-align: left;">2.1e-08</td>
+<td style="text-align: right;">0.189</td>
+<td style="text-align: right;">3.37</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>At soil 0.150 no plant thins: its leaves are still profitable, so it has no reason to — quite right — and yet the 24 m plant dies there anyway. At 0.145 the 10 m and 20 m plants die too, with canopies that have barely moved, and only the 24 m plant thins, slightly. At 0.140 every plant thins, and every plant dies. Following the 10 m plant through that drought shows the order:</p>
+<p>At soil 0.150 no plant thins appreciably: its leaves are still profitable, so it has no reason to — quite right — and yet the 20 m and 24 m plants die there anyway. At 0.145 the 10 m plant dies too, with a canopy that has barely moved, while the two taller plants thin to about half and a third of a full canopy and die regardless. At 0.140 every plant thins, and every plant dies. Following the 10 m plant through that drought shows the order:</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -1946,58 +1974,58 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: right;">0.2</td>
 <td style="text-align: right;">1.000</td>
-<td style="text-align: right;">0.9900</td>
+<td style="text-align: right;">0.98000</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">0.4</td>
 <td style="text-align: right;">1.000</td>
-<td style="text-align: right;">0.9000</td>
+<td style="text-align: right;">0.80000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">0.6</td>
-<td style="text-align: right;">1.000</td>
-<td style="text-align: right;">0.6300</td>
+<td style="text-align: right;">0.990</td>
+<td style="text-align: right;">0.45000</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">0.8</td>
-<td style="text-align: right;">0.998</td>
-<td style="text-align: right;">0.3300</td>
+<td style="text-align: right;">0.907</td>
+<td style="text-align: right;">0.20000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">1.0</td>
-<td style="text-align: right;">0.946</td>
-<td style="text-align: right;">0.1500</td>
+<td style="text-align: right;">0.828</td>
+<td style="text-align: right;">0.07900</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">1.2</td>
-<td style="text-align: right;">0.868</td>
-<td style="text-align: right;">0.0590</td>
+<td style="text-align: right;">0.756</td>
+<td style="text-align: right;">0.03000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">1.4</td>
-<td style="text-align: right;">0.794</td>
-<td style="text-align: right;">0.0230</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.01100</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">1.6</td>
-<td style="text-align: right;">0.727</td>
-<td style="text-align: right;">0.0089</td>
+<td style="text-align: right;">0.630</td>
+<td style="text-align: right;">0.00390</td>
 </tr>
 <tr class="odd">
 <td style="text-align: right;">1.8</td>
-<td style="text-align: right;">0.671</td>
-<td style="text-align: right;">0.0033</td>
+<td style="text-align: right;">0.575</td>
+<td style="text-align: right;">0.00130</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">2.0</td>
-<td style="text-align: right;">0.631</td>
-<td style="text-align: right;">0.0012</td>
+<td style="text-align: right;">0.524</td>
+<td style="text-align: right;">0.00046</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>By the time the canopy has moved by a tenth of a per cent, survivorship is already down to 0.33: two-thirds of the plants have died before the canopy moves. By the time it is below 0.9, survivorship is 0.059. <strong>Mortality saturates ahead of shedding</strong>, so there is no intensity at which a plant is both stressed enough to thin and alive enough to profit from it.</p>
+<p>By the time the canopy has moved by a tenth of a per cent, survivorship is already down to 0.45: more than half of the plants have died before the canopy moves. By the time it is below 0.9, survivorship is 0.13. <strong>Mortality saturates ahead of shedding</strong>, so there is no intensity at which a plant is both stressed enough to thin and alive enough to profit from it.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2008,10 +2036,10 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>An earlier version of this table read the canopy <em>after the recovery</em> and called it the minimum, so a 10 m plant at 0.140 appeared never to thin at all. It thins, to 0.48 of a full canopy. The argument survives on the order in time rather than on the absence of thinning.</p>
+<p>An earlier version of this table read the canopy <em>after the recovery</em> and called it the minimum, so a 10 m plant at 0.140 appeared never to thin at all. It thins, to 0.3 of a full canopy. The argument survives on the order in time rather than on the absence of thinning.</p>
 </div>
 </div>
-<p>The largest gain in the grid is 7-fold, and it takes survivorship from 1.5e-08 to 1.1e-07. Both of those are dead. In this grid, and in a 90-cell sweep of size, intensity and duration taken before v13, there is <strong>no cell</strong> where the fixed plant dies and the shedding plant lives.</p>
+<p>The largest gain in the grid is 29-fold, and it takes survivorship from 2.6e-08 to 7.4e-07. Both of those are dead. In this grid, and in a 90-cell sweep of size, intensity and duration taken before v13, there is <strong>no cell</strong> where the fixed plant dies and the shedding plant lives.</p>
 <p>No gate can fix this, because the ordering is not the gate’s doing: mortality collapses as soon as net production turns slightly negative, since the pool has no resting point and drains completely.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2130,13 +2158,13 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td style="text-align: left;">The canopy rebuilds after a drought</td>
-<td style="text-align: left;">measured: to 98 per cent of preferred, smoothly</td>
+<td style="text-align: left;">measured: to 96 per cent of preferred, smoothly</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>The open questions are the sections above: through a drought thinning does not buy survival, under seasonal rain the survival it does buy costs more seed than it is worth, and nothing bounds the departures for a plant that never recovers.</p>
+<p>The open questions are the sections above: thinning buys no survival, through a drought or under seasonal rain, and costs seed under seasonal rain; and nothing bounds the departures for a plant that never recovers.</p>
 </section>
 <section id="future-refinements" class="level2">
 <h2 class="anchored" data-anchor-id="future-refinements">Future refinements</h2>

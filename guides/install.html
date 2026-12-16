@@ -285,6 +285,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -419,7 +437,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="before-you-install" class="level2">
 <h2 class="anchored" data-anchor-id="before-you-install">Before you install</h2>
 <p>You need R 4.5.0 or newer and a compiler that supports C++20. Recent versions of clang and gcc work on macOS and Linux. On Windows, install the version of <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools</a> that matches your R installation.</p>
-<p><code>plant</code> is installed from GitHub rather than CRAN, and it is built on <code>odelia</code> and <code>phylloptim</code>. The guides also use <code>fieldtrial</code>, which supplies the recommended trait trade-offs (<code>plant</code> applies none unless they are attached), and a few CRAN packages such as <code>deSolve</code>. Install them all with the block on <a href="../family.html#install">the family page</a>. It installs the packages at commits that work together and leaves one known <code>plant</code> in your library, whereas installing <code>plant</code> and then <code>fieldtrial</code> in the usual way replaces the <code>plant</code> you installed first. There is no tagged release of the set yet, and the oldest <code>plant</code> tag, <code>v2.0.0</code>, predates <code>odelia</code>, so the block pins commits.</p>
+<p><code>plant</code> is installed from GitHub rather than CRAN, and it is built on <code>odelia</code> and <code>phylloptim</code>. The guides also use <code>fieldtrial</code>, which supplies the recommended trait trade-offs (<code>plant</code> applies none unless they are attached), and a few CRAN packages such as <code>deSolve</code>. Install them all with the block on <a href="../family.html#install">the family page</a>. It installs the packages at commits that work together and leaves one known <code>plant</code> in your library, whereas installing <code>plant</code> and then <code>fieldtrial</code> in the usual way replaces the <code>plant</code> you installed first. The block installs <code>plant</code> 3.0.0, the current release, with <code>remotes::install_github("traitecoevo/plant@v3.0.0")</code>, together with the <code>odelia</code> and <code>phylloptim</code> releases it was built with.</p>
 </section>
 <section id="check-the-installation" class="level2">
 <h2 class="anchored" data-anchor-id="check-the-installation">Check the installation</h2>

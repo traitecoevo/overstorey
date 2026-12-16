@@ -285,6 +285,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Calibration</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/when-a-run-fails-or-is-slow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">When a run fails or is slow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Events: harvests, pulses and extremes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../guides/stochastic-runs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stochastic runs</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -449,6 +467,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     compute_competition: function (h) 
     compute_rates: function (environment) 
     establishment_probability: function (environment) 
+    grow_to_sizes: function (environment, sizes, index, time_max) 
+    grow_to_times: function (environment, times) 
     initialize: function (ptr) 
     internals: active binding
     mortality_probability: active binding
@@ -634,9 +654,9 @@ Figure&nbsp;3: Internal ODE solver (line) against the deSolve result (grey point
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>time</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1]  0.000000  1.545697  2.523397  3.365035  4.155086  4.926508  5.696593
- [8]  6.476387  7.274124  8.096767  8.950785  9.842774 10.779776 11.769682
-[15] 12.821689 13.946797 15.158669 16.476692 17.957498 20.137321</code></pre>
+<pre><code> [1]  0.000000  1.545681  2.523396  3.365033  4.155092  4.926514  5.696593
+ [8]  6.476388  7.274125  8.096758  8.950785  9.842774 10.779771 11.769681
+[15] 12.821689 13.946797 15.158668 16.476692 17.957497 20.137320</code></pre>
 </div>
 </div>
 <p>the complete state at each of those times,</p>
@@ -645,11 +665,11 @@ Figure&nbsp;3: Internal ODE solver (line) against the deSolve result (grey point
 <div class="cell-output cell-output-stdout">
 <pre><code>        height  mortality    fecundity area_heartwood mass_heartwood
 [1,] 0.3441948 0.00000000 0.000000e+00   0.000000e+00   0.000000e+00
-[2,] 1.1995586 0.01545698 7.755441e-20   1.280320e-07   6.544472e-05
-[3,] 2.0548993 0.02523399 5.654115e-18   9.826679e-07   8.617511e-04
-[4,] 2.9102507 0.03365041 2.253273e-16   3.837317e-06   4.790961e-03
-[5,] 3.7655989 0.04155097 6.750510e-15   1.081675e-05   1.755415e-02
-[6,] 4.6209512 0.04926531 1.709940e-13   2.510437e-05   5.019027e-02</code></pre>
+[2,] 1.1995460 0.01545682 7.754842e-20   1.280269e-07   6.544146e-05
+[3,] 2.0548984 0.02523398 5.654109e-18   9.826663e-07   8.617492e-04
+[4,] 2.9102488 0.03365039 2.252981e-16   3.837307e-06   4.790946e-03
+[5,] 3.7656062 0.04155103 6.750278e-15   1.081684e-05   1.755432e-02
+[6,] 4.6209573 0.04926537 1.710412e-13   2.510451e-05   5.019061e-02</code></pre>
 </div>
 </div>
 <p>and an individual object for each target. Here the tenth object has the tenth requested height:</p>
@@ -667,6 +687,8 @@ Figure&nbsp;3: Internal ODE solver (line) against the deSolve result (grey point
     compute_competition: function (h) 
     compute_rates: function (environment) 
     establishment_probability: function (environment) 
+    grow_to_sizes: function (environment, sizes, index, time_max) 
+    grow_to_times: function (environment, times) 
     initialize: function (ptr) 
     internals: active binding
     mortality_probability: active binding
@@ -686,7 +708,7 @@ Figure&nbsp;3: Internal ODE solver (line) against the deSolve result (grey point
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>individual[[<span class="dv">10</span>]]<span class="sc">$</span><span class="fu">state</span>(<span class="st">"height"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 8.042366</code></pre>
+<pre><code>[1] 8.042357</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>heights[[<span class="dv">10</span>]]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -815,7 +837,7 @@ Figure&nbsp;5: Height trajectories for both species in high (black) and low (red
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setNames</span>(indv<span class="sc">$</span>ode_state, indv<span class="sc">$</span>ode_names)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        height      mortality      fecundity area_heartwood mass_heartwood 
-  8.412120e+00   7.797210e-02   9.998961e-08   3.403727e-04   1.262008e+00 </code></pre>
+  8.412120e+00   7.797210e-02   9.999187e-08   3.403727e-04   1.262008e+00 </code></pre>
 </div>
 </div>
 <p>while the ODE rates record how those states are changing:</p>

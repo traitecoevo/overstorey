@@ -680,7 +680,10 @@ $ode_soil_substep_tol
 [1] 1e-09
 
 $ode_tol_scale_soil
-[1] 1</code></pre>
+[1] 3
+
+$ode_soil_uptake_response
+[1] TRUE</code></pre>
 </div>
 </div>
 <p>These fields have the following effects:</p>
@@ -689,6 +692,9 @@ $ode_tol_scale_soil
 <li><code>ode_step_size_min</code>, <code>ode_step_size_max</code>: The permitted minimum and maximum step sizes. An attempted step outside these bounds is limited to the relevant bound.</li>
 <li><code>ode_tol_abs</code>, <code>ode_tol_rel</code>: The allowed absolute and relative error for an individual equation in a step. Excess error causes a smaller attempted step; error well below the target permits expansion at the next step.</li>
 <li><code>ode_a_y</code>, <code>ode_a_dydt</code>: Weights on y and dy/dt when calculating allowable relative error (see <code>OdeControl::errlevel</code>).</li>
+<li><code>ode_tol_scale_soil</code>: TF24 only. Multiplies the tolerance on the soil layers, 3 by default, so the soil’s step control is looser than the plants’. Set it to 1 when soil water is the result of interest, as <code>control_accurate()</code> does.</li>
+<li><code>ode_soil_substep</code>, <code>ode_soil_substep_tol</code>: TF24 only. Whether the soil is stepped in substeps of its own where a step is past the stepper’s stability limit on it, and the relative tolerance that chooses those substeps. A step that spans a change in rain is substepped either way.</li>
+<li><code>ode_soil_uptake_response</code>: TF24 only. Whether a step that substeps the soil lets the uptake from each layer follow that layer’s own water through the substeps, using the slopes each plant’s leaf gives. On by default; with it off, the uptake is held on a line in time across the step, and roots that move water between dry layers hold the step to about a day. Turn it off for a run that is to be differentiated.</li>
 </ul>
 <p>Changing these values can change the number of steps taken.</p>
 <p>Unlike a conventional ODE solver, however, node introduction also affects the step count. The stepper cannot extend a step beyond the next node-introduction event for any species. Node scheduling therefore sets an additional upper bound on step size. In the default setup it mainly determines time steps during the first months of a simulation; later, the ODE stepper has more control.</p>
@@ -904,8 +910,8 @@ Figure&nbsp;1: Work-precision diagram. Lower and to the left is better (less wor
 </section>
 <section id="a-run-that-completes-has-not-necessarily-converged" class="level3">
 <h3 class="anchored" data-anchor-id="a-run-that-completes-has-not-necessarily-converged">A run that completes has not necessarily converged</h3>
-<p>Fixed-step integration removes one of the solver’s safeguards. Forward Euler will march across <em>anything</em>, including a discontinuous right-hand side that the adaptive solver correctly refuses. It may still return numbers, but those numbers can be artefacts of where the step grid falls rather than an approximation that improves as the grid is refined.</p>
-<p><code>plant</code>’s experimental <strong>PPA hard-step</strong> shading variant (<code>ppa_layer_smoothing = 0</code>, the literal field discretisation) is exactly such a case: its light profile is discontinuous in height, so the adaptive solver fails with <em>“Cannot achieve the desired accuracy”</em>. Under a fixed step it runs. The test of whether that result <em>means</em> anything is convergence: does it settle as the step shrinks? We compare it with the smoothed variant (<code>ppa_layer_smoothing = 0.3</code>), which is a well-posed, continuous problem.</p>
+<p>Fixed-step integration removes one of the solver’s safeguards. Forward Euler will march across <em>anything</em>, including a discontinuous right-hand side that the adaptive solver can cross only by shrinking its step to the jump. It may still return numbers, but those numbers can be artefacts of where the step grid falls rather than an approximation that improves as the grid is refined.</p>
+<p><code>plant</code>’s experimental <strong>PPA hard-step</strong> shading variant (<code>ppa_layer_smoothing = 0</code>, the literal field discretisation) is exactly such a case: its light profile is discontinuous in height, so the adaptive solver finishes only after many times the steps of the smoothed run (see <a href="../../theory/implementation/canopy-models.html">canopy models</a>). Under a fixed step it runs cheaply. The test of whether that result <em>means</em> anything is convergence: does it settle as the step shrinks? We compare it with the smoothed variant (<code>ppa_layer_smoothing = 0.3</code>), which is a well-posed, continuous problem.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>seed_output <span class="ot">&lt;-</span> <span class="cf">function</span>(steps_per_year, smoothing) {</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  ctrl <span class="ot">&lt;-</span> <span class="fu">Control</span>(<span class="at">fixed_time_step =</span> <span class="dv">1</span> <span class="sc">/</span> steps_per_year)</span>
