@@ -494,5 +494,6 @@ abline(h = 0, col = "grey")
 On this common scale, refinement clearly reduces the variation caused by
 inserting an extra node. The largest remaining relative change is only 0.0017.
 The refined schedule also reaches offspring production close to that of the
-561-node uniform schedule found above with 210 nodes. That is the central benefit of adaptive spacing: accuracy close
-to a much finer schedule at substantially lower computational cost.
+finest uniform schedule above, with 210 nodes where that schedule has 561. That
+is the central benefit of adaptive spacing: accuracy close to a much finer
+schedule at substantially lower computational cost.
