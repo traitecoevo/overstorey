@@ -96,18 +96,18 @@ fieldtrial, regnans and plantpress each name a `plant` of their own in their
 `DESCRIPTION`, so
 installing them one after another from their READMEs replaces the `plant` you
 installed before, and nothing tells you. The block below installs the
-packages in an order that avoids this, at the commits this site's guides were
-rendered against, and ends with a check that says which `plant` is loaded.
+packages in an order that avoids this, at the versions this site's guides
+were rendered against, and ends with a check that says which `plant` is loaded.
 
 ```r
-# The family at the commits the guides were rendered against.
+# The family at the versions the guides were rendered against.
 install.packages("remotes")
 
 # 1. plant, with the two packages compiled into it.
 remotes::install_github(
-  c("traitecoevo/odelia@v0.12.10",
-    "traitecoevo/phylloptim@2a1b7e951f33c5ac9d2ece43bbac61aeee49855e",
-    "traitecoevo/plant@5fbfad12bba99d0fd93c12468a299418c8027b11"),
+  c("traitecoevo/odelia@v0.13.1",
+    "traitecoevo/phylloptim@v0.42.4",
+    "traitecoevo/plant@v3.0.0"),
   upgrade = "never")
 
 # 2. The packages that use plant. With upgrade = "never" they leave the plant
@@ -137,7 +137,7 @@ for (pkg in family) {
 }
 library(plant)
 cat("plant loaded from", find.package("plant"), "\n")
-stopifnot(startsWith(packageDescription("plant")$RemoteSha, "5fbfad12"))
+stopifnot(startsWith(packageDescription("plant")$RemoteSha, "0bff102c"))
 ```
 
 A first install compiles `plant`, `odelia`, `phylloptim` and `regnans` from
@@ -146,13 +146,13 @@ source and needs R 4.5.0 or newer and a C++20 compiler, as on the
 minutes, most of it dependencies from CRAN.
 
 ::: {.callout-note}
-## Pinned to commits for now
+## Releases and commits
 
-No family package has a release that includes the others yet, so the block
-pins commits. When the family is released as a set, with matching tags, this
-block will move to those tags and the check will compare against the tag.
-Until then, if you install any one of these packages by itself from its
-README, run the check again: it shows which `plant` you now have.
+`plant` 3.0.0 is a release, and it pins the `odelia` and `phylloptim` releases
+it was built with, so the block installs those three by their tags. fieldtrial,
+regnans and plantpress have no release that names `plant` 3.0.0 yet, so the
+block pins them to commits. If you install any one of these packages by itself
+from its README, run the check again: it shows which `plant` you now have.
 :::
 
 ## Names that two packages export
