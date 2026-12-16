@@ -534,6 +534,10 @@ K93_expand_state <- function(results) {
 }
 ```
 
+Export the individual's constructor and `expand_state`, but keep the
+parameters' constructor internal: users reach it through
+`base_parameters("K93")`.
+
 The simplest `expand_state` returns its input. K93's own, in `plant`, adds the
 columns its allometry derives from the size state: the stem's diameter and
 basal area.

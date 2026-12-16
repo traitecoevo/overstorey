@@ -25,8 +25,9 @@ a few CRAN packages such as `deSolve`. Install them all with the block on
 [the family page](../family.qmd#install). It installs the packages at commits
 that work together and leaves one known `plant` in your library, whereas
 installing `plant` and then `fieldtrial` in the usual way replaces the `plant`
-you installed first. There is no tagged release of the set yet, and the oldest
-`plant` tag, `v2.0.0`, predates `odelia`, so the block pins commits.
+you installed first. The block installs `plant` 3.0.0, the current release,
+with `remotes::install_github("traitecoevo/plant@v3.0.0")`, together with the
+`odelia` and `phylloptim` releases it was built with.
 
 ## Check the installation
 

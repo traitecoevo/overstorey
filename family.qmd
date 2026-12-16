@@ -34,6 +34,7 @@ flowchart TB
     plant --> phylloptim
     fieldtrial --> plant
     regnans --> plant
+    regnans --> odelia
     plantpress --> plant
 ```
 
@@ -77,10 +78,9 @@ the guides call `fieldtrial::tradeoffs()`.
 
 Community assembly on top of `plant`: solving a community to its demographic
 equilibrium, selection gradients, viable trait bounds, and the evolutionary
-attractors that assembly leads to. Reach for it when the question is which
-strategies coexist or evolve, and not how one stand grows. The commit in the
-install block below is from July 2026, and regnans's current `master` has
-since added more, such as a canonical-equation solver that uses odelia.
+attractors that assembly leads to, which it can follow with a
+canonical-equation solver built on odelia. Reach for it when the question is
+which strategies coexist or evolve, and not how one stand grows.
 [Source](https://github.com/traitecoevo/regnans)
 
 ### plantpress {#plantpress}
@@ -96,26 +96,26 @@ fieldtrial, regnans and plantpress each name a `plant` of their own in their
 `DESCRIPTION`, so
 installing them one after another from their READMEs replaces the `plant` you
 installed before, and nothing tells you. The block below installs the
-packages in an order that avoids this, at the commits this site's guides were
-rendered against, and ends with a check that says which `plant` is loaded.
+packages in an order that avoids this, at the versions this site's guides
+were rendered against, and ends with a check that says which `plant` is loaded.
 
 ```r
-# The family at the commits the guides were rendered against.
+# The family at the versions the guides were rendered against.
 install.packages("remotes")
 
 # 1. plant, with the two packages compiled into it.
 remotes::install_github(
-  c("traitecoevo/odelia@v0.12.4",
-    "traitecoevo/phylloptim@1272b903742a0bce71bf76a32361806a30bf2e2c",
-    "traitecoevo/plant@cbc3be0c47ee5846ef8de9bd92a0a63d51515987"),
+  c("traitecoevo/odelia@v0.13.1",
+    "traitecoevo/phylloptim@v0.42.4",
+    "traitecoevo/plant@v3.0.0"),
   upgrade = "never")
 
 # 2. The packages that use plant. With upgrade = "never" they leave the plant
 #    above alone and add only what they need besides it.
 remotes::install_github(
-  c("traitecoevo/fieldtrial@4eba1976f336d440ee142a4b726b2033f2500ebc",
-    "traitecoevo/regnans@e1d30718703efb942ef42cc223d94a2b10f30007",
-    "traitecoevo/plantpress@474600e81d6a0071935c5db6269c3123e8a083e2"),
+  c("traitecoevo/fieldtrial@d48063d3a0b7f3fcba3b037e80f2a736bac052ea",
+    "traitecoevo/regnans@86f617c1201b427326e5bdaa9a8dfbc7400432a8",
+    "traitecoevo/plantpress@68b3bb30ae11b64120bb6fc56be004f00dc6b0ae"),
   upgrade = "never")
 
 # 3. The packages the guides call besides the family. The last three are for
@@ -137,7 +137,7 @@ for (pkg in family) {
 }
 library(plant)
 cat("plant loaded from", find.package("plant"), "\n")
-stopifnot(startsWith(packageDescription("plant")$RemoteSha, "cbc3be0c"))
+stopifnot(startsWith(packageDescription("plant")$RemoteSha, "0bff102c"))
 ```
 
 A first install compiles `plant`, `odelia`, `phylloptim` and `regnans` from
@@ -146,19 +146,19 @@ source and needs R 4.5.0 or newer and a C++20 compiler, as on the
 minutes, most of it dependencies from CRAN.
 
 ::: {.callout-note}
-## Pinned to commits for now
+## Releases and commits
 
-No family package has a release that includes the others yet, so the block
-pins commits. When the family is released as a set, with matching tags, this
-block will move to those tags and the check will compare against the tag.
-Until then, if you install any one of these packages by itself from its
-README, run the check again: it shows which `plant` you now have.
+`plant` 3.0.0 is a release, and it pins the `odelia` and `phylloptim` releases
+it was built with, so the block installs those three by their tags. fieldtrial,
+regnans and plantpress have no release that names `plant` 3.0.0 yet, so the
+block pins them to commits. If you install any one of these packages by itself
+from its README, run the check again: it shows which `plant` you now have.
 :::
 
 ## Names that two packages export
 
-`plant` and `regnans` both export `trait_matrix`, and `plant` and `phylloptim`
-both export `Leaf`, `model_registry` and `registry_values`. Attach one of each
-pair at a time, or write `plant::trait_matrix()` and `regnans::trait_matrix()`
-so that it is clear which one you call. No guide attaches `regnans` or
-`phylloptim`, so the guides do not meet the clash.
+`plant` and `regnans` both export `trait_matrix`. Attach one of the two at a
+time, or write `plant::trait_matrix()` and `regnans::trait_matrix()` so that it
+is clear which one you call. No guide attaches `regnans`, so the guides do not
+meet the clash. `plant` no longer shares a name with `phylloptim`: its registry
+is `plant_registry()`, and `Leaf` is phylloptim's alone.

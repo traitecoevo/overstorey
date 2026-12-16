@@ -4,9 +4,9 @@
 # applied by hand before this marker existed (#44); the keys below are those
 # applied after it. Posts are pinned to the plant they were built with and are
 # not migrated.
-migrated_on: 2026-11-23
-plant_version: 2.0.0.9002
-plant_ref: develop@cbc3be0c (2026-11-23; odelia 0.12.4 @v0.12.4, phylloptim 0.42.0 @1272b90, plantpress 0.1.0 @474600e)
+migrated_on: 2026-12-16
+plant_version: 3.0.0
+plant_ref: v3.0.0 (0bff102c, 2026-12-16, TF24 v19; odelia 0.13.1 @v0.13.1, phylloptim 0.42.4 @v0.42.4, fieldtrial @d48063d3, regnans @86f617c1, plantpress 0.1.0 @68b3bb30)
 baseline_before_marker: develop@fc1ccc86
 applied_breaking_changes:
   - one-run-verb  # plant#779: run_scm(), grow_individual_to_*() -> run(); scm_base_parameters() -> base_parameters()
@@ -17,16 +17,81 @@ applied_breaking_changes:
   - plotting-in-plantpress  # plant's plot_size_distribution() -> plantpress::plot_size_distribution(); four pages
   - individual-run-in-cxx  # plant#869: the OdeRunner and IndividualRunner R6 classes -> run(individual, times = ); tf24t-thermal-damage's running-mean chunk, and ode-stepping's prose on how run() drives the C++ IndividualRunner
   - tf24f-collar-position  # plant#808: TF24f's state opt_root_psi_state (a potential) -> collar_position (the logit of the collar's position in its feasible bracket); tf24-hydraulics-and-acclimation reads the collar potential from the aux opt_root_psi, and its prose and theory/models/tf24.qmd's describe the new state
-  - tf24-theta-tip  # plant#881: TF24's s$pars$theta -> s$pars$theta_tip (the old name reads NULL, without an error); tf24-nsc-storage's capacity helper
-# Pending: Node and Species read-only (plant#873). The one call site,
-# node-spacing.qmd's compute_competition_effect_by_nodes_error(), moves to the
-# patch's method in overstorey#56; add the key when it lands.
-# Pending, prose only: guides/tf24-stand-gradients.qmd names the `theta` column,
-# which plant#881 renamed theta_tip. Its code runs at this pin and its freeze is
-# from before the rename, so the prose matches what the page shows; update it
-# when the page is re-rendered.
-# Every non-post page's R code was run at this pin (knitr::purl, then Rscript).
-# All run, except node-spacing (above) and the three regnans pages
+  - tf24-theta-tip  # plant#881: TF24's s$pars$theta -> s$pars$theta_tip (the old name reads NULL, without an error); tf24-nsc-storage's capacity helper, and tf24-stand-gradients' prose on the theta_tip column
+  - node-species-read-only  # plant#873: node-spacing.qmd's compute_competition_effect_by_nodes_error() reads the patch's method (overstorey#56)
+  - unexported-internals  # plant#953: K93_Parameters() -> base_parameters("K93") in theory/models/k93.qmd; Leaf() -> plant:::Leaf() in theory/assimilation-hydraulics.qmd, which uses plant's own member names; family.qmd's paragraph on names two packages export
+  - plant-registry  # plant#953: plant::model_registry() -> plant::plant_registry() in R/registry-display.R
+  - fixed-light-knots  # no NEWS key: the light field's adaptive spline and its light_availability_spline_* settings were replaced by 65 fixed knots in height / height_max with a Hermite interpolant; characteristic-method, implementation/index and the glossary describe it (overstorey#48)
+  - unexported-internals-guides  # plant#953: plant:::trapezium and plant:::pad_list_to_array in emergent-properties, initialising-a-patch and patch-dynamics -> a line of base R each, so no guide calls an internal function; theory/assimilation-hydraulics -> phylloptim::Leaf() with set_supply_multilayer() and that binding's member names (its outputs agree with plant:::Leaf()'s to 3e-15)
+# Every non-post page's R code was run at plant v3.0.0 (knitr::purl, then
+# Rscript from the page's directory, against plant 3.0.0, odelia 0.13.1 and
+# phylloptim 0.42.4 with the lock's fieldtrial, regnans and plantpress). All 42
+# run; the warnings they print are plotting noise, and initialising-a-patch's
+# refusal is shown on purpose. Between develop@5fbfad12 and v3.0.0 the only
+# model change is plant#956 (issue #954; ode_soil_uptake_response, on by
+# default): TF24's substepped soil takes the root uptake's slopes, and
+# stand_gradient() refuses a run whose substeps took them. Checked and not affected: no page needed
+# ode_soil_uptake_response = FALSE, because guides/tf24-stand-gradients
+# differentiates a constant-rain stand that never substeps its soil (0 refused
+# at this pin), and no other page differentiates a TF24 stand. plant's model
+# registry is unchanged between the two pins, and phylloptim 2a1b7e95 ->
+# v0.42.4 changes documentation and CI only; every registry_display() id's
+# LaTeX at this pin appears in its page's freeze. Every executed non-post page
+# was re-rendered at this pin.
+#
+# Earlier pin, develop@5fbfad12 (2026-12-16):
+# Every non-post page's R code was run at plant develop@5fbfad12 (knitr::purl,
+# then Rscript, against the lock's six family commits built into one library).
+# All run. The warnings they print are plotting noise or are already in their
+# freezes (DD99's continuation stopping at sigma_C = 1.05; initialising-a-patch's
+# refusal, which the page shows on purpose).
+# The family page's install block was run at the new commits into an empty
+# library for the family (CRAN packages from the site library), and its check
+# passed with plant 5fbfad12 still installed after the three users of plant.
+# Checked and not affected (no call sites): the other 24 names plant#953
+# unexported (run_plant_benchmarks() appears in contributing/profiling.qmd's
+# prose only); TF24w's bare column (plant#931); events adding introductions
+# (plant#913, absorbed by re-rendering guides/events); the drivers shared
+# between copies (plant#928, C++ only); schedule_utils.h and
+# stochastic_utils.h folded (plant#915, C++ only). No equation in plant's or
+# phylloptim's registry changed between the two pins. Every page that displays
+# registry equations was checked against the registry at this pin: only
+# theory/size-structured-pde still showed an older canopy_openness, from a
+# freeze older than the previous pin, and it is re-rendered here.
+# FF16 (v4) and K93 (v3) are unchanged between the pins, so FF16 and K93
+# pages keep their freezes.
+# Absorbed by re-rendering, no source change: TF24 v19 (plant#930: fine roots
+# at root_depth_shape_eta = 1, the soil tolerance 3, odelia 0.12.10's coupling
+# estimate for a substepped soil, TF24w's bare column) and phylloptim 0.42.4
+# move numbers on every page that runs TF24, all re-rendered at this pin:
+# guides/tf24-flexible-allometry, guides/tf24-stand-gradients,
+# guides/tf24-hydraulics-and-acclimation, guides/tf24-nsc-storage,
+# guides/tf24t-thermal-damage, guides/tf24-penman-monteith,
+# guides/example-analysis, guides/extrinsic-drivers, guides/events,
+# guides/when-a-run-fails-or-is-slow, theory/models/tf24,
+# theory/models/tf24t-thermal-damage, theory/models/scientific-versioning,
+# theory/soil-water and theory/assimilation-hydraulics. Also re-rendered, for
+# edits: guides/stochastic-runs (first render), theory/models/k93 and
+# theory/implementation/characteristic-method; and theory/size-structured-pde,
+# for its registry display. Every other page keeps the freeze of an earlier pin
+# until it is next edited.
+# Prose read against the new numbers on every re-rendered page. Changed where
+# v19 moved the result: flexible-allometry (survival under seasonal rain, the
+# drought thresholds by height, the stem the wet plant wants), example-analysis
+# (the thin-leaved strategy now leads throughout; its run now introduces a node
+# at least every 0.05 yr, because a run records the stand once per
+# introduction and the coarser default schedule aliased the yearly rainfall
+# cycle into a sawtooth, which master's figure also showed), hydraulics-and-acclimation
+# (the understorey differs between TF24 and TF24f; where the lag shows), and
+# stand-gradients (the leading raw-partial ratio, now computed inline), and
+# canopy-models (a hard PPA step, ppa_layer_smoothing = 0, now finishes, at
+# about 65 times the smoothed run's steps, where the page said it failed; the
+# flat-top box is refused for having no slope, as the fixed-knot light field
+# needs one).
+#
+# Earlier pin, develop@cbc3be0c (2026-11-23):
+# Every non-post page's R code was run at that pin (knitr::purl, then Rscript).
+# All run, except node-spacing (since migrated, above) and the three regnans pages
 # (theory/adaptive-dynamics/assembly_fitmax, assembly_stochastic,
 # solving_attractors), which fail at the lock's regnans e1d30718: it calls
 # plant's scm_base_parameters(), removed by plant#779 before the previous pin.
@@ -43,7 +108,7 @@ applied_breaking_changes:
 # Absorbed by re-rendering, no source change: expand_state()'s
 # conduit_widening_base column (plant#887); TF24 v18 and FF16 v4 (plant#892:
 # the stem's gravitational head on by default, and the rest of both batches)
-# move numbers on the pages re-rendered at this pin, which are
+# move numbers on the pages re-rendered at that pin, which are
 # guides/tf24-flexible-allometry, guides/tf24t-thermal-damage,
 # guides/tf24-hydraulics-and-acclimation, guides/tf24-nsc-storage,
 # theory/models/tf24 and theory/implementation/ode-stepping. Every other page
@@ -54,10 +119,3 @@ applied_breaking_changes:
 # TF24 numbers on the pages re-rendered here. The C++ headers regrouped into
 # folders (plant#794) and merged source files (plant#797) have no NEWS entry;
 # the contributing pages that listed them are updated.
-# Of the five TF24 pages brought from plant's overstorey_staging/ (#47),
-# guides/tf24-flexible-allometry and guides/tf24t-thermal-damage are rendered at
-# the pin above. The other three (guides/tf24-penman-monteith,
-# guides/tf24-stand-gradients, theory/models/tf24t-thermal-damage) keep freezes
-# rendered at plant develop@edeb632f (plant#789's merge), before TF24 v18, so
-# their numbers predate the stem's gravitational head. Re-render them at the pin
-# when next edited.

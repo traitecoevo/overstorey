@@ -1,10 +1,5 @@
 ---
 title: "Stochastic runs"
-# Not yet rendered: the pinned plant predates the functions this page calls.
-# Set both to their defaults when renv.lock moves to a plant that has them.
-execute:
-  eval: false
-  freeze: false
 ---
 
 ::: {.eyebrow}

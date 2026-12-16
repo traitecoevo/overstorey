@@ -133,6 +133,11 @@
       "Version": "1.1.2",
       "Source": "Repository"
     },
+    "RcppParallel": {
+      "Package": "RcppParallel",
+      "Version": "6.2.1",
+      "Source": "Repository"
+    },
     "S7": {
       "Package": "S7",
       "Version": "0.2.2",
@@ -1236,8 +1241,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "fieldtrial",
-      "RemoteRef": "4eba1976f336d440ee142a4b726b2033f2500ebc",
-      "RemoteSha": "4eba1976f336d440ee142a4b726b2033f2500ebc"
+      "RemoteRef": "d48063d3a0b7f3fcba3b037e80f2a736bac052ea",
+      "RemoteSha": "d48063d3a0b7f3fcba3b037e80f2a736bac052ea"
     },
     "fontawesome": {
       "Package": "fontawesome",
@@ -2368,14 +2373,14 @@
     },
     "odelia": {
       "Package": "odelia",
-      "Version": "0.12.4",
+      "Version": "0.13.1",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "odelia",
-      "RemoteRef": "v0.12.4",
-      "RemoteSha": "732c665f4f1c64071417ff68c17fbdc4c559015b"
+      "RemoteRef": "v0.13.1",
+      "RemoteSha": "d5f44f892b8505202113319eee52be8954799cb4"
     },
     "openssl": {
       "Package": "openssl",
@@ -2456,14 +2461,14 @@
     },
     "phylloptim": {
       "Package": "phylloptim",
-      "Version": "0.42.0",
+      "Version": "0.42.4",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "phylloptim",
-      "RemoteRef": "1272b903742a0bce71bf76a32361806a30bf2e2c",
-      "RemoteSha": "1272b903742a0bce71bf76a32361806a30bf2e2c"
+      "RemoteRef": "v0.42.4",
+      "RemoteSha": "39949f10306ddf3fd5fd8976408a28352ff01644"
     },
     "pillar": {
       "Package": "pillar",
@@ -2548,14 +2553,14 @@
     },
     "plant": {
       "Package": "plant",
-      "Version": "2.0.0.9002",
+      "Version": "3.0.0",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "plant",
-      "RemoteRef": "cbc3be0c47ee5846ef8de9bd92a0a63d51515987",
-      "RemoteSha": "cbc3be0c47ee5846ef8de9bd92a0a63d51515987"
+      "RemoteRef": "v3.0.0",
+      "RemoteSha": "0bff102c6c6247b06452b78f85482bb52ec18600"
     },
     "plantpress": {
       "Package": "plantpress",
@@ -2565,8 +2570,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "plantpress",
-      "RemoteRef": "474600e81d6a0071935c5db6269c3123e8a083e2",
-      "RemoteSha": "474600e81d6a0071935c5db6269c3123e8a083e2"
+      "RemoteRef": "68b3bb30ae11b64120bb6fc56be004f00dc6b0ae",
+      "RemoteSha": "68b3bb30ae11b64120bb6fc56be004f00dc6b0ae"
     },
     "prettyunits": {
       "Package": "prettyunits",
@@ -2958,7 +2963,7 @@
       "RemoteUsername": "traitecoevo",
       "RemoteRepo": "regnans",
       "RemoteRef": "master",
-      "RemoteSha": "314697682a9f7561bc01c7ea3f8d5a6d2429a514"
+      "RemoteSha": "86f617c1201b427326e5bdaa9a8dfbc7400432a8"
     },
     "rematch": {
       "Package": "rematch",

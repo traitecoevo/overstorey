@@ -245,6 +245,19 @@ These fields have the following effects:
   error well below the target permits expansion at the next step.
 - `ode_a_y`, `ode_a_dydt`: Weights on y and dy/dt when calculating allowable
   relative error (see `OdeControl::errlevel`).
+- `ode_tol_scale_soil`: TF24 only. Multiplies the tolerance on the soil layers,
+  3 by default, so the soil's step control is looser than the plants'. Set it
+  to 1 when soil water is the result of interest, as `control_accurate()` does.
+- `ode_soil_substep`, `ode_soil_substep_tol`: TF24 only. Whether the soil is
+  stepped in substeps of its own where a step is past the stepper's stability
+  limit on it, and the relative tolerance that chooses those substeps. A step
+  that spans a change in rain is substepped either way.
+- `ode_soil_uptake_response`: TF24 only. Whether a step that substeps the soil
+  lets the uptake from each layer follow that layer's own water through the
+  substeps, using the slopes each plant's leaf gives. On by default; with it
+  off, the uptake is held on a line in time across the step, and roots that
+  move water between dry layers hold the step to about a day. Turn it off for a
+  run that is to be differentiated.
 
 Changing these values can change the number of steps taken.
 
@@ -511,14 +524,15 @@ adaptive solver.
 
 Fixed-step integration removes one of the solver's safeguards. Forward Euler
 will march across *anything*, including a discontinuous right-hand side that the
-adaptive solver correctly refuses. It may still return numbers, but those
-numbers can be artefacts of where the step grid falls rather than an
-approximation that improves as the grid is refined.
+adaptive solver can cross only by shrinking its step to the jump. It may still
+return numbers, but those numbers can be artefacts of where the step grid falls
+rather than an approximation that improves as the grid is refined.
 
 `plant`'s experimental **PPA hard-step** shading variant
 (`ppa_layer_smoothing = 0`, the literal field discretisation) is exactly such a
-case: its light profile is discontinuous in height, so the adaptive solver fails
-with *"Cannot achieve the desired accuracy"*. Under a fixed step it runs. The
+case: its light profile is discontinuous in height, so the adaptive solver
+finishes only after many times the steps of the smoothed run (see
+[canopy models](canopy-models.qmd)). Under a fixed step it runs cheaply. The
 test of whether that result *means* anything is convergence: does it settle as
 the step shrinks? We compare it with the smoothed variant
 (`ppa_layer_smoothing = 0.3`), which is a well-posed, continuous problem.

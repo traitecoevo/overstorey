@@ -81,7 +81,7 @@ them; use this table to find the input relevant to your scenario.
 | `rainfall`     | Rainfall, driving the soil-water balance    | `1` |
 | `atm_vpd`      | Atmospheric vapour-pressure deficit (kPa)   | `1` |
 | `ca`           | Atmospheric CO$_2$ partial pressure (Pa — so the default `40` is $\approx$ 400 ppm) | `40` |
-| `leaf_temp`    | Leaf temperature ($^\circ$C)                | `25` |
+| `leaf_temp`    | Leaf temperature ($^\circ$C); the air temperature when `use_energy_balance` is on, and the leaf temperature is then solved | `25` |
 | `atm_o2_kpa`   | Atmospheric O$_2$ partial pressure (kPa)    | `21` |
 | `atm_kpa`      | Atmospheric pressure (kPa)                  | `101.3` |
 | `wind_speed`   | Wind speed, read only by the leaf energy balance (m s$^{-1}$) | `2` |
