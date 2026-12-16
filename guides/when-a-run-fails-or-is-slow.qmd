@@ -222,13 +222,14 @@ the schedule threshold, and puts the soil tolerance back to that of every other
 state. Use it once, on the final parameters, to see whether the default moved
 the answer. Refine the schedule on both sides: without refinement the schedule
 threshold is never read, and the two controls can agree closely while both are
-half a per cent from the refined answer.
+a per cent from the accurate control's refined answer, as the third row shows.
 
 ```{r}
 #| label: accurate
 default <- run(p, refine_schedule = TRUE)
 accurate <- run(p, control = control_accurate(), refine_schedule = TRUE)
-rbind(default = cost(default), accurate = cost(accurate))
+rbind(default = cost(default), accurate = cost(accurate),
+      "accurate, unrefined" = cost(run(p, control = control_accurate())))
 ```
 
 If the offspring production agrees to the accuracy you need, the default was
