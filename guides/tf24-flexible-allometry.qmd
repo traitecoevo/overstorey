@@ -761,9 +761,10 @@ stands <- lapply(seq_len(nrow(stand_cfg)), function(i) lapply(c(0, 1), function(
 stand_cfg |>
   mutate(r0_fixed = vapply(stands, function(x) x[[1]]$R0, 0),
          r0_flex = vapply(stands, function(x) x[[2]]$R0, 0),
-         ratio = signif(r0_flex / r0_fixed, 3),
+         ratio = formatC(r0_flex / r0_fixed, digits = 3, format = "g"),
          # Each column formatted on its own, so a dry stand's tiny R0 prints
-         # rather than rounding to the wet stand's decimal places.
+         # rather than rounding to the wet stand's decimal places; the ratio is
+         # formatted the same way, so its notation does not depend on the other rows.
          `a_pl0 = 0` = formatC(r0_fixed, digits = 4, format = "g"),
          `a_pl0 = 1` = formatC(r0_flex, digits = 4, format = "g")) |>
   select(stand, rain, amplitude, `a_pl0 = 0`, `a_pl0 = 1`, ratio) |>
@@ -790,8 +791,8 @@ data.frame(allometry = c("fixed", "flexible"),
 ```
 
 The shedding plants do not survive better: at 25 years their survivorship is
-`r signif(seasonal[[2]]$survivorship, 2)`, against
-`r signif(seasonal[[1]]$survivorship, 2)` for the fixed plants. They thin every
+`r formatC(seasonal[[2]]$survivorship, digits = 2, format = "g")`, against
+`r formatC(seasonal[[1]]$survivorship, digits = 2, format = "g")` for the fixed plants. They thin every
 dry season and rebuild every wet one out of the growth flux, so they finish with
 `r round(100 * seasonal[[2]]$canopy_fraction)` per cent of a canopy and shorter,
 and the stand makes fewer seeds. Why thinning buys no survival here, as it buys

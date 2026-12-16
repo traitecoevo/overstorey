@@ -604,7 +604,7 @@ data %>%
   ggplot(aes(x = psi_leaf, y = value)) +
   geom_line(aes(colour = name, group = name)) +
   theme_classic() +
-  geom_vline(xintercept = 2.05, linetype = "dashed")
+  geom_vline(xintercept = data$psi_leaf[which.max(data$P)], linetype = "dashed")
 ```
 
 The explicit calculation is useful for seeing where the three curves come from.

@@ -252,6 +252,12 @@ These fields have the following effects:
   stepped in substeps of its own where a step is past the stepper's stability
   limit on it, and the relative tolerance that chooses those substeps. A step
   that spans a change in rain is substepped either way.
+- `ode_soil_uptake_response`: TF24 only. Whether a step that substeps the soil
+  lets the uptake from each layer follow that layer's own water through the
+  substeps, using the slopes each plant's leaf gives. On by default; with it
+  off, the uptake is held on a line in time across the step, and roots that
+  move water between dry layers hold the step to about a day. Turn it off for a
+  run that is to be differentiated.
 
 Changing these values can change the number of steps taken.
 

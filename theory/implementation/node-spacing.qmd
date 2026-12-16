@@ -181,17 +181,18 @@ factor of six. Using eight times as many nodes takes roughly 26 times as long
 
 ```{r}
 #| label: offspring-vs-nodes
-#| fig-cap: "Offspring production saturates as node introductions become finer."
+#| fig-cap: "Offspring production at the default, 2x and 4x node introductions."
 plot(x = node_range, y = offspring_production_range,
      xlab="Number of node introductions", ylab="Offspring production", las=1)
 ```
 
-Estimated offspring production rises as the schedule becomes finer, but the
-curve begins to level off. Each additional round of refinement therefore buys
-less improvement than the previous one.
+Estimated offspring production does not change steadily as the schedule
+becomes finer: it falls slightly at twice the nodes and then rises at four
+times, so three uniform schedules do not show it settling.
 
-The total difference in offspring production is modest---about 1% in this
-example. The more important warning sign is that adding a node at some specific
+The total difference in offspring production is modest---about
+`r sprintf("%.1f", 100 * diff(range(offspring_production_range)) / offspring_production_default)`%
+in this example. The more important warning sign is that adding a node at some specific
 positions can produce irregular changes in the result. Those local
 instabilities motivate the adaptive refinement procedure.
 
@@ -492,7 +493,6 @@ abline(h = 0, col = "grey")
 
 On this common scale, refinement clearly reduces the variation caused by
 inserting an extra node. The largest remaining relative change is only 0.0017.
-The refined schedule also reaches offspring production close to the saturating
-value found above with 210 nodes, compared with 561 nodes under naive uniform
-interpolation. That is the central benefit of adaptive spacing: accuracy close
+The refined schedule also reaches offspring production close to that of the
+561-node uniform schedule found above with 210 nodes. That is the central benefit of adaptive spacing: accuracy close
 to a much finer schedule at substantially lower computational cost.

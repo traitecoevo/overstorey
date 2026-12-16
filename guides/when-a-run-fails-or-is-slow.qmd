@@ -222,7 +222,7 @@ the schedule threshold, and puts the soil tolerance back to that of every other
 state. Use it once, on the final parameters, to see whether the default moved
 the answer. Refine the schedule on both sides: without refinement the schedule
 threshold is never read, and the two controls can agree closely while both are
-a per cent from the refined answer.
+half a per cent from the refined answer.
 
 ```{r}
 #| label: accurate

@@ -224,12 +224,26 @@ data_species_tot %>%
   geom_line()
 ```
 
+```{r}
+#| label: first-cohort-loss
+#| include: false
+# The first cohort's survival is the exponential of its cumulative mortality.
+first_cohort <- results$species %>%
+  filter(species == "1", node == 1) %>%
+  arrange(time)
+alive <- exp(-cumsum(c(0, diff(first_cohort$time)) * first_cohort$mortality))
+alive_at <- function(t) alive[which.min(abs(first_cohort$time - t))]
+loss_in_year <- function(y) 100 * (1 - alive_at(y) / alive_at(y - 1))
+```
+
 In this run, the thin-leaved strategy deploys far more total leaf area
 throughout, and the thicker-leaved strategy stays suppressed beneath it. The
 yearly swing is the seasonal rain: each dry season the tallest plants run down
 their reserves and many of them die, a larger share as they grow taller (about
-a quarter of the first cohort in year 5, nearly three-quarters by year 24), and
-the growth of the plants below restores the leaf area by the next wet season.
+`r round(loss_in_year(5))` per cent of the first cohort still alive at the
+start of year 5 dies during it, and about `r round(loss_in_year(10))` per cent
+of those alive at the start of year 10), and the growth of the plants below
+restores the leaf area by the next wet season.
 
 The expanded totals also show how above-ground biomass is divided among leaf,
 bark, sapwood, and heartwood through time:
