@@ -129,9 +129,9 @@ registry_display("K93.basal_area_above", "eq-k93-competition")
 
 The integral sums the basal area of trees with diameters between the focal
 tree's diameter, $x$, and the largest diameter in the stand, $x_{max}$. The
-function $f(t,a,y)$ describes the density of trees of size $y$, and dividing by
-the patch area, $A_{\rm P}$, gives basal area per unit ground area; Kohyama's
-Eq. 8 writes this scaling as $s(t,a)$.
+function $f(t,a,y)$ describes the density of trees of size $y$ per unit ground
+area, so the integral is already basal area per unit ground area; Kohyama's
+Eq. 8 writes that scaling to ground area as $s(t,a)$.
 
 Each larger tree is weighted by $Q(x, y) = (1 - (x/y)^\eta)^2$, the crown
 profile that FF16 uses for leaf area, with a smoothing parameter

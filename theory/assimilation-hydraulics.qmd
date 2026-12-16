@@ -238,8 +238,9 @@ the maximum electron transport rate.
 
 The curvature of the co-limitation below is $\theta$ (`curv_fact_colim`),
 while the light-response curvature above is $\theta_J$
-(`curv_fact_elec_trans`). The Huber value in the cost section is also written
-$\theta$, in `plant`'s notation; the two are unrelated.
+(`curv_fact_elec_trans`). The Huber value in the cost section is written
+$\theta_{\rm tip}$ (`theta_tip`), in `plant`'s notation; it is unrelated to
+either.
 :::
 
 The Rubisco-limited rate, and the net assimilation that combines the two
@@ -266,10 +267,10 @@ to hold the fixed parameters. Unlike an `Individual` or a patch, this object
 represents the physiology of a unit of leaf area rather than a whole plant or
 population.
 
-The following executable example uses `plant`'s `Leaf()` interface, whose
-arguments carry the names `phylloptim` gives them. Each vulnerability curve is
-given by its P50 and shape, and the root resistances are not `Leaf()`
-arguments: they reach the leaf with the conditions below.
+The following executable example uses `phylloptim::Leaf()`, the R binding of
+the leaf that `plant` compiles in. Each vulnerability curve is given by its P50
+and shape, and the root resistances are not `Leaf()` arguments: they reach the
+leaf with the conditions below.
 
 ```{r}
 sw <- list(
@@ -292,7 +293,7 @@ sw <- list(
   beta_R_V = 9.4e3
 )
 
-leaf <- plant:::Leaf(
+leaf <- phylloptim::Leaf(
   vcmax_25 = sw$vcmax_25,
   stem_c = sw$stem_c,
   stem_P50 = sw$stem_P50,
@@ -335,6 +336,9 @@ root_network <- phylloptim::root_network_from_carbon(
   mass_root_prop_ / area_leaf_, soil_depth = soil_depth,
   beta_R_H = sw$beta_R_H, beta_R_V = sw$beta_R_V)
 
+# phylloptim's leaf starts on the single-potential supply path; a root network
+# needs the multi-layer one.
+leaf$set_supply_multilayer()
 leaf$set_physiology(root_network = root_network, PPFD = PPFD, psi_soil = psi_soil, soil_depth = soil_depth, leaf_specific_conductance_max = leaf_specific_conductance_max, atm_vpd = atm_vpd, ca = ca, leaf_temp = leaf_temp_, atm_o2_kpa = atm_o2_kpa_, atm_kpa = atm_kpa_)
 
 ```
@@ -447,19 +451,19 @@ registry_display("TF24.leaf_specific_conductance")
 ```
 
 Here, $K_{\rm s}$ is the sapwood-specific conductivity of the terminal segment,
-$\theta~(m^2~sapwood~m^{-2}~leaf~area)$ is the Huber value, and
-$e^{\delta_{\rm s}}$ scales it to the Huber value the plant carries, which
-departs from $\theta$ when its canopy has thinned. $L_{\rm eff}$ is the stem's
-effective hydraulic path length. It runs from the stem base to the mean height
-of leaf area, $\eta_c H$, where $H$ is plant height and
+$\theta_{\rm tip}~(m^2~sapwood~m^{-2}~leaf~area)$ is the Huber value at the
+tip, and $e^{\delta_{\rm s}}$ scales it to the Huber value the plant carries,
+which departs from $\theta_{\rm tip}$ when its canopy has thinned. $L_{\rm eff}$
+is the stem's effective hydraulic path length. It runs from the stem base to
+the mean height of leaf area, $\eta_c H$, where $H$ is plant height and
 $\eta_c~(unitless)[0,1]$ describes the average relative position of leaves
 within the canopy. Because conduits widen towards the base, $L_{\rm eff}$ is
 much shorter than $\eta_c H$ in a tall plant; it equals $\eta_c H$ only with
 no widening and no terminal segment. The [TF24 strategy](models/tf24.qmd)
-provides more context for these quantities. $K_{\rm s}$, $\theta$, and $c$
-parameterise the hydraulic relationships, while the TF24 hyper-parameterisation
-handles the remaining parameter links. Plant height is a dynamic state, so
-$k_{max}$ can change as the plant grows.
+provides more context for these quantities. $K_{\rm s}$, $\theta_{\rm tip}$,
+and $c$ parameterise the hydraulic relationships, while the TF24
+hyper-parameterisation handles the remaining parameter links. Plant height is
+a dynamic state, so $k_{max}$ can change as the plant grows.
 
 For a given upstream potential and candidate leaf water potential, the water
 that the stem can supply per unit leaf area is the integral of conductance
@@ -581,23 +585,23 @@ The first example calculates the revenue, cost, and profit curves step by step.
 
 
 ```{r}
-f <- function(psi_stem) {
-  leaf$set_leaf_states_rates_from_psi_stem(psi_stem, psi_soil)
+f <- function(psi_leaf) {
+  leaf$set_leaf_states_rates_from_psi_leaf(psi_leaf, psi_soil)
   R = leaf$assim_colimited_
-  H = leaf$hydraulic_cost_TF(psi_stem)
+  H = leaf$hydraulic_cost_TF24(psi_leaf)
   P = R-H
   tibble(R, H, P)
 }
 
 data <-
-  tibble(psi_stem = seq(1, 4, length.out = 100)) %>%
-  mutate(outcomes = map(psi_stem, f)) %>%
+  tibble(psi_leaf = seq(1, 4, length.out = 100)) %>%
+  mutate(outcomes = map(psi_leaf, f)) %>%
   unnest(outcomes)
 
 
 data %>%
   pivot_longer(cols = c(P, R, H)) %>%
-  ggplot(aes(x = psi_stem, y = value)) +
+  ggplot(aes(x = psi_leaf, y = value)) +
   geom_line(aes(colour = name, group = name)) +
   theme_classic() +
   geom_vline(xintercept = 2.05, linetype = "dashed")
@@ -605,24 +609,24 @@ data %>%
 
 The explicit calculation is useful for seeing where the three curves come from.
 The leaf object also performs the same sequence in a single call,
-`profit_psi_stem_TF`, used below. A TF24 plant in a stand does not call it: it
+`profit_psi_leaf_TF24`, used below. A TF24 plant in a stand does not call it: it
 solves on the collar route, by the leaf's `find_root_collar_psi_for()`, with
 the `TF24_floor` cost curve.
 
 ```{r}
-f <- function(psi_stem){
-  leaf$profit_psi_stem_TF(psi_stem, psi_soil)
+f <- function(psi_leaf){
+  leaf$profit_psi_leaf_TF24(psi_leaf, psi_soil)
   tibble(H = leaf$hydraulic_cost_, R = leaf$assim_colimited_, P = R-H)
   }
 
 data <-
-  tibble(psi_stem = seq(1, 4, length.out = 100)) %>%
-  mutate(outcomes = map(psi_stem, f))%>%
+  tibble(psi_leaf = seq(1, 4, length.out = 100)) %>%
+  mutate(outcomes = map(psi_leaf, f))%>%
   unnest(outcomes)
 
 data  %>%
   pivot_longer(cols = c(H,R,P)) %>%
-  ggplot(aes(x = psi_stem, y = value)) +
+  ggplot(aes(x = psi_leaf, y = value)) +
   geom_line(aes(colour = name, group = name)) +
   theme_classic()
 ```
@@ -670,8 +674,8 @@ bound_d = bound_a + (bound_b - bound_a) / gr;
 
 while (abs(bound_b - bound_a) > delta_crit) {
 
-  profit_at_c = leaf$profit_psi_stem_TF(bound_c, psi_soil);
-  profit_at_d = leaf$profit_psi_stem_TF(bound_d, psi_soil);
+  profit_at_c = leaf$profit_psi_leaf_TF24(bound_c, psi_soil);
+  profit_at_d = leaf$profit_psi_leaf_TF24(bound_d, psi_soil);
 
   if (profit_at_c > profit_at_d) {
         bound_b = bound_d;
@@ -685,7 +689,7 @@ while (abs(bound_b - bound_a) > delta_crit) {
       }
 
 (opt_psi_leaf = ((bound_b + bound_a) / 2))
-(profit = leaf$profit_psi_stem_TF(opt_psi_leaf, psi_soil))
+(profit = leaf$profit_psi_leaf_TF24(opt_psi_leaf, psi_soil))
 (transpiration = leaf$transpiration_)
 ```
 

@@ -96,7 +96,9 @@ ln_dist <- function(mean_height = 6, log_sd = 0.5, density = 1,
                     min_h = 0.5, max_h = 10, n = 40) {
   h <- seq(min_h, max_h, length.out = n)
   d <- dlnorm(h, log(mean_height), log_sd)
-  list(heights = h, densities = d / plant:::trapezium(h, d) * density)
+  # the trapezium rule's integral of d over h, which the scaling divides out
+  integral <- sum(diff(h) * (head(d, -1) + tail(d, -1))) / 2
+  list(heights = h, densities = d / integral * density)
 }
 
 dist <- ln_dist(mean_height = 6, density = 1)
